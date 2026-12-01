@@ -608,7 +608,7 @@ const ServicesNew: React.FC = () => {
                 },
                 {
                   q: 'When do I pay the remaining amount?',
-                  a: 'Payment milestones are clearly outlined in your contract. For our Pay After packages, you pay a small advance to begin and the balance is due only after you receive an admission offer (Pay After Admission) or after your visa is approved (Pay After Visa).',
+                  a: 'Every package starts with a ₹5,000 advance. For Pay After packages, the remaining balance is due after an admission offer or visa approval. For Standard packages, the remaining balance is due before application or visa processing begins.',
                 },
                 {
                   q: 'Are university application fees included in your packages?',
