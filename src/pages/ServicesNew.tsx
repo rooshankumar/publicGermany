@@ -608,7 +608,7 @@ const ServicesNew: React.FC = () => {
                 },
                 {
                   q: 'When do I pay the remaining amount?',
-                  a: 'Every package starts with a ₹5,000 advance. For Pay After packages, the remaining balance is due after an admission offer or visa approval. For Standard packages, the remaining balance is due before application or visa processing begins.',
+                  a: 'Pay After packages start with a ₹5,000 advance, with the remaining balance due after an admission offer or visa approval. Standard packages require full payment before application or visa processing begins.',
                 },
                 {
                   q: 'Are university application fees included in your packages?',
@@ -631,8 +631,8 @@ const ServicesNew: React.FC = () => {
                   a: 'The timeline depends on your profile and the package you choose. Our team provides a personalized timeline after the initial profile evaluation. Generally, the full process from evaluation to visa can take 4-8 months.',
                 },
                 {
-                  q: 'Is the advance amount refundable?',
-                  a: 'No, the advance amount is not refundable. It covers the initial work we do for you, including profile evaluation and document preparation.',
+                  q: 'Is the Pay After advance refundable?',
+                  a: 'Refund requests for Pay After advances follow our Refund and Cancellation Policy. Requests made before personalized consultation or customized work begins may be eligible; fees are generally non-refundable after work begins, subject to applicable law.',
                 },
                 {
                   q: 'Do you help with blocked account and health insurance?',

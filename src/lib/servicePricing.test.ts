@@ -6,10 +6,15 @@ import {
 } from './servicePricing';
 
 describe('service package advances', () => {
-  it('uses ₹5,000 when a package has no configured advance', () => {
+  it('defaults Pay After packages to ₹5,000 when no advance is configured', () => {
     expect(SERVICE_ADVANCE_AMOUNT).toBe(5000);
-    expect(resolveServiceAdvanceAmount(null)).toBe(5000);
-    expect(resolveServiceAdvanceAmount(undefined)).toBe(5000);
+    expect(resolveServiceAdvanceAmount('pay-after-admission', null)).toBe(5000);
+    expect(resolveServiceAdvanceAmount('pay-after-visa', undefined)).toBe(5000);
+  });
+
+  it('does not apply an advance to Standard packages', () => {
+    expect(resolveServiceAdvanceAmount('standard-admission', 5000)).toBeNull();
+    expect(resolveServiceAdvanceAmount('standard-visa', null)).toBeNull();
   });
 
   it('formats the requested advance as ₹5,000 to begin', () => {

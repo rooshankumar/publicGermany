@@ -97,7 +97,7 @@ const PROCESS_STEPS_VISA = [
 ];
 
 const FAQS_DEFAULT: PackageFAQ[] = [
-  { question: 'When do I pay the remaining amount?', answer: 'Every package starts with a ₹5,000 advance. For Pay After packages, the remaining balance is due after an admission offer or visa approval. For Standard packages, the remaining balance is due before application or visa processing begins.' },
+  { question: 'When do I pay the remaining amount?', answer: 'Pay After packages start with a ₹5,000 advance, with the remaining balance due after an admission offer or visa approval. Standard packages require full payment before application or visa processing begins.' },
   { question: 'Are university application fees included?', answer: 'No, university application fees are paid directly by the student to the respective university. Our service fee covers consultation, documentation, and application support only.' },
   { question: 'How many universities will you apply to?', answer: 'We typically apply to 7–8 universities per student, selected based on your profile, preferences, and admission chances.' },
   { question: 'Can I change my university preferences?', answer: 'Yes, you can update your preferences during the shortlisting phase. Changes after applications are submitted may incur additional fees.' },
@@ -114,15 +114,13 @@ const FULL_DESCS: Record<string, string> = {
 const PAYMENT_TERMS: Record<string, string> = {
   'pay-after-admission': '\u2022 {advance} advance payable to begin the process\n\u2022 Remaining amount payable only after receiving an admission offer',
   'pay-after-visa': '\u2022 {advance} advance payable to begin the process\n\u2022 Remaining amount payable only after visa approval',
-  'standard-admission': '\u2022 {advance} advance payable to begin the process\n\u2022 Remaining balance payable before the application process begins\n\u2022 No hidden fees during the process',
-  'standard-visa': '\u2022 {advance} advance payable to begin the process\n\u2022 Remaining balance payable before the visa process begins\n\u2022 No hidden fees during the process',
+  'standard-admission': '\u2022 Full payment required before the application process begins\n\u2022 No hidden fees during the process',
+  'standard-visa': '\u2022 Full payment required before the visa process begins\n\u2022 No hidden fees during the process',
 };
 
 const PAYMENT_SUMMARY_SUFFIX: Record<string, string> = {
   'pay-after-admission': ' • Pay remaining after admission',
   'pay-after-visa': ' • Pay remaining after visa approval',
-  'standard-admission': 'Paid before we begin',
-  'standard-visa': 'Paid before we begin',
 };
 
 const CORE_SLUGS = new Set([
@@ -153,20 +151,25 @@ export function useServicePackages() {
             .sort((a: any, b: any) => a.display_order - b.display_order);
           const highlighted = row.slug === 'pay-after-admission' || row.slug === 'pay-after-visa';
           const slug = row.slug || '';
-          const advanceAmount = resolveServiceAdvanceAmount(row.advance_amount);
-          const advanceLabel = formatServiceAdvance(advanceAmount);
+          const advanceAmount = resolveServiceAdvanceAmount(slug, row.advance_amount);
+          const paymentLabel = advanceAmount === null
+            ? 'Paid before we begin'
+            : formatServiceAdvance(advanceAmount);
           const popular = true; // all core packages are popular
           return {
             ...row,
             advance_amount: advanceAmount,
             features,
             priceLabel: inr(row.price),
-            paymentLabel: advanceLabel,
+            paymentLabel,
             highlighted,
             shortDescription: row.description || '',
             fullDescription: FULL_DESCS[slug] || row.description || '',
-            paymentSummary: `${advanceLabel}${PAYMENT_SUMMARY_SUFFIX[slug] || ''}`,
-            paymentTerms: (PAYMENT_TERMS[slug] || '').replace(/\{advance\}/g, inr(advanceAmount)),
+            paymentSummary: `${paymentLabel}${PAYMENT_SUMMARY_SUFFIX[slug] || ''}`,
+            paymentTerms: (PAYMENT_TERMS[slug] || '').replace(
+              /\{advance\}/g,
+              advanceAmount === null ? '' : inr(advanceAmount),
+            ),
             includedFeatures: features.map((f) => f.feature),
             exclusions: slug.includes('admission') ? EXCLUSIONS_ADMISSION : EXCLUSIONS_VISA,
             processSteps: slug.includes('admission') ? PROCESS_STEPS_ADMISSION : PROCESS_STEPS_VISA,

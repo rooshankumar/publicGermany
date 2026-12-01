@@ -46,6 +46,12 @@ export const ContactForm = () => {
         : 'General Inquiry';
       const generatedSubject = `${prettyInquiry} - Message from ${formData.name}`;
 
+      const { error } = await supabase
+        .from('contact_submissions')
+        .insert([{ ...formData, subject: generatedSubject }]);
+
+      if (error) throw error;
+
       // Send two emails via EmailJS using separate templates: admin + user receipt
       const timestamp = new Date().toLocaleString();
 
@@ -71,7 +77,7 @@ export const ContactForm = () => {
         timestamp,
       };
 
-      await Promise.allSettled([
+      const emailResults = await Promise.allSettled([
         emailjs.send(
           EMAILJS_SERVICE_ID,
           EMAILJS_ADMIN_TEMPLATE_ID,
@@ -85,16 +91,14 @@ export const ContactForm = () => {
           { publicKey: EMAILJS_PUBLIC_KEY }
         )
       ]);
-
-      const { error } = await supabase
-        .from('contact_submissions')
-        .insert([{ ...formData, subject: generatedSubject }]);
-
-      if (error) throw error;
+      const emailDeliveryFailed = emailResults.some((result) => result.status === 'rejected');
 
       toast({
-        title: "Message sent!",
-        description: "We've received your message and sent a confirmation email. We'll get back to you within 24 hours.",
+        title: emailDeliveryFailed ? "Message received" : "Message sent!",
+        description: emailDeliveryFailed
+          ? "We've received your message, but couldn't send all email notifications. For a faster response, email publicgermany@outlook.com."
+          : "We've received your message and sent a confirmation email. We'll get back to you within 24 hours.",
+        ...(emailDeliveryFailed ? { variant: "destructive" as const } : {}),
       });
 
       setFormData({
@@ -191,7 +195,7 @@ export const ContactForm = () => {
             >
               {isSubmitting ? "Sending..." : "Send Message"}
             </Button>
-            <p className="text-xs text-muted-foreground text-center">We'll email you a copy of your message.</p>
+            <p className="text-xs text-muted-foreground text-center">We'll use your email address to respond to your inquiry.</p>
           </form>
         </CardContent>
       </Card>
