@@ -28,14 +28,28 @@ const staticEntries: SitemapEntry[] = [
 ]
 
 function loadEnv(): Record<string, string> {
-  const env: Record<string, string> = { ...process.env } as Record<string, string>
+  const env: Record<string, string> = {}
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value) env[key] = normalizeEnvValue(value)
+  }
   if (existsSync(".env")) {
     for (const line of readFileSync(".env", "utf8").split("\n")) {
       const m = line.match(/^([A-Z0-9_]+)=(.*)$/)
-      if (m && !env[m[1]]) env[m[1]] = m[2].trim()
+      if (m && !env[m[1]]) env[m[1]] = normalizeEnvValue(m[2])
     }
   }
   return env
+}
+
+function normalizeEnvValue(value: string): string {
+  const trimmed = value.trim()
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim()
+  }
+  return trimmed
 }
 
 async function fetchBlogEntries(): Promise<SitemapEntry[]> {
@@ -48,7 +62,7 @@ async function fetchBlogEntries(): Promise<SitemapEntry[]> {
   }
   try {
     const res = await fetch(
-      `${url}/rest/v1/blogs?select=slug,updated_at,created_at&status=eq.published`,
+      `${url.replace(/\/+$/, "")}/rest/v1/blogs?select=slug,updated_at,created_at&status=eq.published`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     )
     if (!res.ok) throw new Error(`blogs fetch failed: ${res.status}`)
