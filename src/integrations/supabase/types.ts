@@ -23,6 +23,7 @@ export type Database = {
           student_id: string
           visibility: Database["public"]["Enums"]["admin_note_visibility"]
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           created_at?: string
@@ -73,15 +74,16 @@ export type Database = {
       app_settings: {
         Row: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -110,6 +112,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           application_end_date?: string | null
           application_method?: string | null
@@ -195,6 +198,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           category: string
@@ -262,6 +266,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_id?: string | null
@@ -313,6 +318,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -368,6 +374,7 @@ export type Database = {
           student_signed_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_signature_url?: string | null
           admin_signed_at?: string | null
@@ -452,6 +459,7 @@ export type Database = {
           id: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           day_offset: number
@@ -492,6 +500,7 @@ export type Database = {
           upload_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           category: string
@@ -555,6 +564,7 @@ export type Database = {
           id: string
           student_user_id: string
         }
+        ComputedFields: never
         Insert: {
           can_view_applications?: boolean
           can_view_contracts?: boolean
@@ -590,6 +600,7 @@ export type Database = {
           template: string | null
           to_email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -623,6 +634,7 @@ export type Database = {
           subject: string
           to_email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           html: string
@@ -656,6 +668,7 @@ export type Database = {
           metadata: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -690,6 +703,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_message?: string | null
           created_at?: string
@@ -728,6 +742,7 @@ export type Database = {
           video_url: string | null
           youtube_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -773,6 +788,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -821,6 +837,7 @@ export type Database = {
           type: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -857,6 +874,7 @@ export type Database = {
           id: string
           package_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -890,6 +908,7 @@ export type Database = {
           student_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -932,6 +951,7 @@ export type Database = {
           section_content: string | null
           section_title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -976,6 +996,7 @@ export type Database = {
           profile_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           certificate_url?: string | null
           created_at?: string
@@ -1033,6 +1054,7 @@ export type Database = {
           thesis_title: string | null
           total_credits: number | null
         }
+        ComputedFields: never
         Insert: {
           academic_highlights?: string | null
           country: string
@@ -1101,6 +1123,7 @@ export type Database = {
           speaking: Database["public"]["Enums"]["cefr_level"] | null
           writing: Database["public"]["Enums"]["cefr_level"] | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1154,6 +1177,7 @@ export type Database = {
           title: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1206,6 +1230,7 @@ export type Database = {
           order_index: number | null
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           contact?: string | null
           created_at?: string
@@ -1261,6 +1286,7 @@ export type Database = {
           profile_id: string
           start_date: string | null
         }
+        ComputedFields: never
         Insert: {
           city_country?: string | null
           created_at?: string
@@ -1351,6 +1377,7 @@ export type Database = {
           work_experience_field: string | null
           work_experience_years: number | null
         }
+        ComputedFields: never
         Insert: {
           address_city?: string | null
           address_country?: string | null
@@ -1451,17 +1478,18 @@ export type Database = {
           body: string | null
           created_at: string
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           referral_id: string
           title: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           body?: string | null
           created_at?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           referral_id: string
           title?: string | null
           type: string
@@ -1471,7 +1499,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           referral_id?: string
           title?: string | null
           type?: string
@@ -1498,6 +1526,7 @@ export type Database = {
           size: number | null
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -1537,6 +1566,7 @@ export type Database = {
           referral_id: string
           service_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1570,6 +1600,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_date?: string | null
@@ -1632,6 +1663,7 @@ export type Database = {
           verified_by_admin: boolean
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           commission_status?: string
@@ -1724,6 +1756,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -1783,6 +1816,7 @@ export type Database = {
           updated_at: string | null
           view_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string | null
@@ -1831,6 +1865,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1885,6 +1920,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advance_amount?: number | null
           badge?: string | null
@@ -1931,6 +1967,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -1997,6 +2034,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_response?: string | null
           created_at?: string
@@ -2061,6 +2099,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -2099,6 +2138,7 @@ export type Database = {
           slug: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -2138,6 +2178,7 @@ export type Database = {
           id: string
           student_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_id?: string | null
           created_at?: string | null
@@ -2189,6 +2230,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -2218,6 +2260,7 @@ export type Database = {
           name: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -2258,6 +2301,7 @@ export type Database = {
           user_id: string | null
           work_experiences: Json | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_service_requests_with_payments: {
@@ -2283,6 +2327,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "service_requests_user_id_fkey"

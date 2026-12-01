@@ -1,4 +1,6 @@
-- [ ] Update public business details, contact information, and social links.
-- [ ] Publish terms, privacy, refund/cancellation, and digital-delivery disclosures.
-- [ ] Add policy links to the main public footers.
-- [ ] Validate the public pages in the preview.
+- [x] Update public business details, contact information, and social links.
+- [x] Publish terms, privacy, refund/cancellation, and digital-delivery disclosures.
+- [x] Add policy links to the main public footers.
+- [x] Validate the public pages in the preview.
+- [ ] Set every service package advance to ₹5,000 across public and student-facing views.
+- [ ] Resolve the PWA runtime error in the development preview.

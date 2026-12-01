@@ -23,8 +23,7 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'logo.png', 'logos.png'],
-      // Self-destruct in dev mode: registers a SW that immediately unregisters,
-      // replacing any stale SW from a previous build session
+      // Remove any stale development worker when the development server runs.
       selfDestroying: mode === 'development',
       manifest: {
         name: 'Roshn - publicGermany',
@@ -55,9 +54,8 @@ export default defineConfig(({ mode }) => ({
           }
         ]
       },
-      // Enable SW in dev mode so the self-destroying SW can replace stale ones
       devOptions: {
-        enabled: true,
+        enabled: false,
         suppressWarnings: true,
       },
       workbox: {
