@@ -8,6 +8,7 @@ import { useAuth, AuthProvider } from "@/hooks/useAuth";
 import React, { Suspense, lazy, useEffect } from "react";
 import AppShellFallback from "./components/AppShellFallback";
 const Index = lazy(() => import("./pages/Index"));
+const About = lazy(() => import("./pages/About"));
 const Auth = lazy(() => import("./pages/Auth"));
 const AuthCallback = lazy(() => import("./components/AuthCallback"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -47,6 +48,7 @@ const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Documents = lazy(() => import("./pages/Documents"));
 const Reviews = lazy(() => import("./pages/Reviews"));
+const ReviewsFeed = lazy(() => import("./pages/ReviewsFeed"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
@@ -135,6 +137,7 @@ const AppRoutes = () => {
         <Route path="/auth" element={!user ? <Auth /> : <Navigate to={profile?.role === 'admin' ? '/admin' : profile?.role === 'editor' ? '/editor' : '/dashboard'} replace />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/about" element={<About />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />
@@ -310,6 +313,7 @@ const AppRoutes = () => {
             <Notifications />
           </ProtectedRoute>
         } />
+        <Route path="/reviews/all" element={<ReviewsFeed />} />
         <Route path="/reviews" element={
           <ProtectedRoute disallowRole="admin">
             <Reviews />

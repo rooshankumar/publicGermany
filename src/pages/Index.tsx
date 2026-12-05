@@ -233,6 +233,14 @@ const Testimonials: React.FC = () => {
       <div className="pg-carousel flex items-start gap-3 overflow-x-auto snap-x snap-mandatory px-6 pb-2">
         {reviews.map((r) => <ReviewCard key={r.id} r={r} />)}
       </div>
+      <div className="max-w-[1080px] mx-auto px-6 mt-4 text-right">
+        <Link
+          to="/reviews/all"
+          className="inline-flex items-center gap-1 text-[13px] font-semibold text-pg-accent hover:underline"
+        >
+          Read all reviews <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </section>
 
   );
@@ -801,6 +809,7 @@ const Footer: React.FC = () => (
       <div className="flex justify-between items-center flex-wrap gap-3.5">
         <PgLogo />
         <div className="flex gap-5 flex-wrap">
+          <Link to="/about" className="text-[13px] text-pg-label2 hover:text-pg-label">About us</Link>
           <Link to="/services" className="text-[13px] text-pg-label2 hover:text-pg-label">Services</Link>
           <a href="#stories" className="text-[13px] text-pg-label2 hover:text-pg-label">Stories</a>
           <Link to="/resources" className="text-[13px] text-pg-label2 hover:text-pg-label">Resources</Link>
@@ -814,7 +823,7 @@ const Footer: React.FC = () => (
         </div>
       </div>
       <div className="text-[12.5px] text-pg-label3 mt-4.5">
-        <p>© {new Date().getFullYear()} Public Germany · Operated by ROSHN GLOBAL, sole proprietorship · Udyam: UDYAM-BR-26-0260208 · Patna, Bihar, India</p>
+        <p>© {new Date().getFullYear()} Public Germany · Operated by ROSHN GLOBAL</p>
         <a href="mailto:publicgermany@outlook.com" className="inline-block mt-1 hover:text-pg-label">publicgermany@outlook.com</a>
       </div>
     </div>

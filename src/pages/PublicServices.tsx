@@ -164,9 +164,9 @@ const PublicServices: React.FC = () => {
       <footer className="border-t border-border py-6 text-xs text-muted-foreground">
         <div className="max-w-6xl mx-auto px-4 text-center space-y-2">
           <p>Your Partner for German Public Universities · © {new Date().getFullYear()} Public Germany</p>
-          <p>ROSHN GLOBAL · Sole Proprietorship / Micro Enterprise · NIC 85500 · Udyam: UDYAM-BR-26-0260208</p>
-          <p>Incorporated 01/09/2025 · Udyam registered/classified 20/11/2026 · Patna, Bihar, India 800003</p>
+          <p>Operated by ROSHN GLOBAL</p>
           <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+            <Link to="/about" className="hover:underline">About us</Link>
             <Link to="/privacy" className="hover:underline">Privacy</Link>
             <Link to="/terms" className="hover:underline">Terms</Link>
             <Link to="/refund-policy" className="hover:underline">Refund &amp; Cancellation</Link>

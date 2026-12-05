@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Instagram, Mail, MapPin, Send } from 'lucide-react';
+import { ArrowLeft, Instagram, Mail, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ContactForm } from '@/components/ContactForm';
 
@@ -23,24 +23,6 @@ const Contact: React.FC = () => (
           <p className="mt-3 text-muted-foreground">
             Questions about admissions, student visa documentation, or our services? Write to us or use the contact form.
           </p>
-
-          <div className="mt-8 border-t border-border">
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 border-b border-border py-3 text-sm">
-              <span className="text-muted-foreground">Legal business name</span><strong>ROSHN GLOBAL</strong>
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 border-b border-border py-3 text-sm">
-              <span className="text-muted-foreground">Trade name</span><strong>Public Germany</strong>
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 border-b border-border py-3 text-sm">
-              <span className="text-muted-foreground">Business type</span><strong>Sole proprietorship</strong>
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 border-b border-border py-3 text-sm">
-              <span className="text-muted-foreground">Udyam registration</span><strong>UDYAM-BR-26-0260208</strong>
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 border-b border-border py-3 text-sm">
-              <span className="text-muted-foreground">Registered location</span><strong className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />Patna, Bihar, India</strong>
-            </div>
-          </div>
 
           <div className="mt-6 flex flex-col items-start gap-3 text-sm">
             <a href="mailto:publicgermany@outlook.com" className="inline-flex items-center gap-2 text-primary hover:underline">
@@ -65,6 +47,7 @@ const Contact: React.FC = () => (
           <Link to="/terms" className="hover:underline">Terms</Link>
           <Link to="/privacy" className="hover:underline">Privacy</Link>
           <Link to="/refund-policy" className="hover:underline">Refund &amp; Cancellation</Link>
+          <Link to="/about" className="hover:underline">About us</Link>
         </div>
       </footer>
     </main>
