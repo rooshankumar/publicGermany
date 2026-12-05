@@ -626,7 +626,7 @@ export default function Contracts() {
                     <div className="space-y-2">
                       <Label>Service Package *</Label>
                       <Input 
-                        placeholder="e.g., Admission Package"
+                        placeholder="e.g., Standard Admission"
                         value={formData.servicePackage}
                         onChange={(e) => setFormData(prev => ({ ...prev, servicePackage: e.target.value }))}
                       />

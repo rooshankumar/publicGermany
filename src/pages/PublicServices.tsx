@@ -5,15 +5,17 @@ import { ArrowLeft } from 'lucide-react';
 import PackagesShowcase from '@/components/PackagesShowcase';
 import LandingFAQ from '@/components/LandingFAQ';
 import logos from '@/assets/logos.png';
-import type { ServicePackageRow } from '@/hooks/useServiceData';
+import { useServicesCatalog, type ServicePackageRow } from '@/hooks/useServiceData';
 
 const PublicServices: React.FC = () => {
   const navigate = useNavigate();
+  const { data: services = [] } = useServicesCatalog();
+  const individualServices = services.filter((service) => service.kind === 'individual');
 
   // Set SEO meta tags
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = 'Service Packages & Pricing — publicgermany | Germany Study Abroad';
+    document.title = 'Germany Study Abroad Service Packages | publicgermany';
 
     const setMeta = (name: string, content: string, attr: 'name' | 'property' = 'name') => {
       let el = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
@@ -26,9 +28,9 @@ const PublicServices: React.FC = () => {
     };
 
     const desc =
-      'Transparent admission & visa packages for studying in Germany. Visa Application Only ₹20,000, Admission Package ₹30,000, Admission + Visa ₹50,000, Pay After Admission ₹60,000.';
+      'Standard Admission ₹35,000; Pay After Admission ₹60,000 (₹5,000 advance); Standard Visa ₹20,000; Pay After Visa ₹25,000 (₹5,000 advance). Individual services from ₹1,000.';
     setMeta('description', desc);
-    setMeta('og:title', 'Service Packages — publicgermany', 'property');
+    setMeta('og:title', 'Germany Study Abroad Service Packages — publicgermany', 'property');
     setMeta('og:description', desc, 'property');
     setMeta('og:type', 'website', 'property');
 
@@ -88,7 +90,7 @@ const PublicServices: React.FC = () => {
               Study in Germany — Service Packages
             </h1>
             <p className="text-muted-foreground md:text-lg">
-              Transparent pricing. End-to-end admission and visa support. Pick the package that fits your stage.
+              Your Partner for German Public Universities. Transparent pricing and personalized admission and visa support.
             </p>
           </div>
 
@@ -100,19 +102,58 @@ const PublicServices: React.FC = () => {
           />
 
           <section
-            id="individual-services-info"
-            className="mt-12 rounded-lg border border-border bg-card p-6 text-center"
+            aria-labelledby="third-party-costs-heading"
+            className="rounded-xl border-2 border-amber-300 bg-amber-50 p-5 sm:p-7"
           >
-            <h2 className="text-xl md:text-2xl font-bold mb-2">
-              Need only one service?
+            <h2 id="third-party-costs-heading" className="text-xl font-bold text-amber-950">
+              Third-Party Fees Not Included
             </h2>
-            <p className="text-muted-foreground mb-4 max-w-xl mx-auto">
-              We also offer individual à-la-carte services like SOP review, university shortlisting,
-              APS support, document review and more. Sign in to browse the full catalog.
+            <p className="mt-2 text-sm leading-relaxed text-amber-950">
+              These external costs are separate from our service fees and are paid by the student. Amounts below are estimates or reference rates, can change, and should be confirmed with the relevant authority or provider before payment.
             </p>
-            <Button asChild>
-              <Link to="/auth">Sign in to see all services</Link>
-            </Button>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 text-sm text-amber-950">
+              <li>University and uni-assist application fees: estimated ₹15,000–₹25,000 depending on applications</li>
+              <li>APS Certificate fee: ₹18,000</li>
+              <li>dMAT exam fee: €150 (for affected Master's fields; required before APS where applicable)</li>
+              <li>TestAS exam fee</li>
+              <li>IELTS, PTE, and Goethe-Institut language exam fees</li>
+              <li>Blocked Account (Sperrkonto) deposit: €12,153, plus setup charges</li>
+              <li>German health insurance</li>
+              <li>Visa application fee: €75; CSP charges: approximately ₹1,100</li>
+              <li>VFS service charges: ₹1,000–₹3,500</li>
+              <li>Courier, notarization, and postage charges</li>
+            </ul>
+            <p className="mt-4 text-xs leading-relaxed text-amber-950">
+              Optional INR-to-EUR application-fee coordination may be available. The related third-party fee remains separate from the service package; payment evidence and confirmation are shared.
+            </p>
+          </section>
+
+          <section id="individual-services-info" className="mt-12">
+            <div className="mb-5 text-center">
+              <h2 className="text-2xl md:text-3xl font-bold">Individual Services</h2>
+              <p className="mt-2 text-muted-foreground">Focused, à-la-carte support starting at ₹1,000.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {individualServices.map((service) => (
+                <article key={service.id} className="rounded-xl border border-border bg-card p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-semibold">{service.name}</h3>
+                    <span className="shrink-0 font-bold">{service.priceLabel}</span>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{service.fullDescription}</p>
+                  <Button asChild variant="outline" size="sm" className="mt-4 w-full">
+                    <Link to="/auth?next=%2Fservices">Sign in to request</Link>
+                  </Button>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-12 rounded-lg border border-border bg-card p-5 text-center">
+            <h2 className="text-xl font-bold">Estimated Study Budget</h2>
+            <p className="mt-2 text-muted-foreground">
+              Estimated total from preparation to arrival: <strong>₹15.9 lakh–₹16.8 lakh</strong>, using a reference rate of €1 = ₹102 (20 November 2026). This excludes consultancy fees; private-university applicants should add tuition fees. Actual costs and exchange rates vary.
+            </p>
           </section>
         </div>
 
@@ -122,7 +163,9 @@ const PublicServices: React.FC = () => {
 
       <footer className="border-t border-border py-6 text-xs text-muted-foreground">
         <div className="max-w-6xl mx-auto px-4 text-center space-y-2">
-          <p>© {new Date().getFullYear()} Public Germany · Operated by ROSHN GLOBAL · Udyam: UDYAM-BR-26-0260208 · Patna, Bihar, India</p>
+          <p>Your Partner for German Public Universities · © {new Date().getFullYear()} Public Germany</p>
+          <p>ROSHN GLOBAL · Sole Proprietorship / Micro Enterprise · NIC 85500 · Udyam: UDYAM-BR-26-0260208</p>
+          <p>Incorporated 01/09/2025 · Udyam registered/classified 20/11/2026 · Patna, Bihar, India 800003</p>
           <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             <Link to="/privacy" className="hover:underline">Privacy</Link>
             <Link to="/terms" className="hover:underline">Terms</Link>

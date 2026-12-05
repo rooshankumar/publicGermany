@@ -11,13 +11,14 @@ import {
   Download,
   Eye,
   Trash2,
-  X,  AlertCircle, Sparkles, ShieldCheck, ChevronRight, CircleAlert,
+  X, AlertCircle, Sparkles, ChevronRight,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { sendEmail } from '@/lib/sendEmail';
 import { useAuth } from '@/hooks/useAuth';
 import { useServicePackages, useServicesCatalog, type ServicePackageRow, type CatalogService } from '@/hooks/useServiceData';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import ServicePackageDetails from '@/components/ServicePackageDetails';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -344,9 +345,9 @@ const ServicesNew: React.FC = () => {
                             <Sparkles className="h-3 w-3" /> Popular
                           </span>
                         )}
-                        {pkg.riskFree && (
+                        {pkg.deferredBalance && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-pg-green/10 px-2.5 py-0.5 text-[10px] font-semibold text-pg-green">
-                            <ShieldCheck className="h-3 w-3" /> Risk-Free
+                            Deferred Balance
                           </span>
                         )}
                       </div>
@@ -608,7 +609,7 @@ const ServicesNew: React.FC = () => {
                 },
                 {
                   q: 'When do I pay the remaining amount?',
-                  a: 'Pay After packages start with a ₹5,000 advance, with the remaining balance due after an admission offer or visa approval. Standard packages require full payment before application or visa processing begins.',
+                  a: 'Pay After Admission requires a ₹5,000 advance and ₹55,000 within 7 days of the first university admission offer. Pay After Visa requires a ₹5,000 advance and ₹20,000 within 7 days of visa grant. Standard packages require full payment before their process begins.',
                 },
                 {
                   q: 'Are university application fees included in your packages?',
@@ -616,15 +617,15 @@ const ServicesNew: React.FC = () => {
                 },
                 {
                   q: 'What do I get with a service package?',
-                  a: 'Every package includes personalized guidance from our team. This covers profile evaluation, document preparation (SOP, LOR, CV), university shortlisting and applications, admission support, and visa process guidance where applicable.',
+                  a: 'Admission packages cover onboarding and document organization, profile evaluation, German-standard Europass CV preparation, research and shortlisting of approximately 8 programmes, SOP/LOR and application-document guidance, portal and deadline management, pre-submission student review, student ownership of application portals, and optional INR-to-EUR fee coordination. Visa packages cover visa SOP and file verification, blocked-account and housing guidance, CSP support, VFS appointment booking, and arrival guidance.',
                 },
                 {
-                  q: 'How many universities will you apply to?',
-                  a: 'We typically apply to 7-8 universities per student, selected based on your profile, preferences, and chances of admission.',
+                  q: 'How many programmes are shortlisted?',
+                  a: 'Admission support typically includes approximately 8 shortlisted programmes, ordered by assessed admission prospects. Shortlisting is different from submitting applications; extra applications or changes after submission may incur additional charges. Admission is not guaranteed.',
                 },
                 {
                   q: 'Can I change my university preferences after submitting?',
-                  a: 'Yes, you can update your preferences during the shortlisting phase. Changes after applications have been submitted may incur additional university application fees.',
+                  a: 'You can update preferences during shortlisting. Post-submission preference changes or additional applications may incur additional charges and third-party application fees.',
                 },
                 {
                   q: 'How long does the whole process take?',
@@ -632,7 +633,11 @@ const ServicesNew: React.FC = () => {
                 },
                 {
                   q: 'Is the Pay After advance refundable?',
-                  a: 'Refund requests for Pay After advances follow our Refund and Cancellation Policy. Requests made before personalized consultation or customized work begins may be eligible; fees are generally non-refundable after work begins, subject to applicable law.',
+                  a: 'Before onboarding, eligible cancellation requests receive a full refund. After onboarding, the 50% withdrawal rule applies regardless of payment path. See the Refund and Cancellation Policy for the exact treatment of each package.',
+                },
+                {
+                  q: 'What happens if my visa is refused?',
+                  a: 'For Pay After Visa, if the visa is refused despite complete service delivery, the ₹5,000 advance is retained for work performed and the ₹20,000 outcome balance is not charged, subject to applicable law.',
                 },
                 {
                   q: 'Do you help with blocked account and health insurance?',
@@ -708,71 +713,22 @@ const ServicesNew: React.FC = () => {
             <DialogTitle className="text-[20px] font-bold text-pg-label">{selectedPackage?.title}</DialogTitle>
             <p className="text-[13px] text-pg-label2 mt-1">{selectedPackage?.fullDescription}</p>
           </DialogHeader>
+          {selectedPackage && <ServicePackageDetails pkg={selectedPackage} />}
           {selectedPackage && (
-            <div className="space-y-4">
-              {/* What's Included */}
-              <div className="rounded-[12px] bg-pg-bg2 p-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-2">Includes</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedPackage.includedFeatures.map((feature) => (
-                    <span key={feature} className="inline-flex items-center gap-1 rounded-full bg-pg-green/10 px-2.5 py-1 text-[11.5px] font-medium text-pg-green">
-                      <CheckCircle className="w-3 h-3" /> {feature}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Payment & Process */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-[12px] bg-pg-bg2 p-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-pg-label3 mb-1.5">Payment</div>
-                  <p className="text-[12.5px] text-pg-label2 leading-[1.5]">
-                    {selectedPackage.paymentTerms.split('\n').map((line, i) => (
-                      <span key={i}>{line}<br /></span>
-                    ))}
-                  </p>
-                </div>
-                <div className="rounded-[12px] bg-pg-bg2 p-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-pg-label3 mb-1.5">Process</div>
-                  <div className="flex flex-wrap items-center gap-1 text-[12px] text-pg-label2">
-                    {selectedPackage.processSteps.map((step, i) => (
-                      <span key={step} className="inline-flex items-center gap-1">
-                        {i > 0 && <span className="text-pg-accent mx-0.5">&rarr;</span>}
-                        <span>{step}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Not Included */}
-              <div className="rounded-[12px] border border-pg-gold/20 bg-pg-gold/[0.04] p-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-pg-gold mb-1.5">Not Included (paid by you)</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedPackage.exclusions.map((item) => (
-                    <span key={item} className="inline-flex items-center gap-1 rounded-full bg-pg-gold/10 px-2 py-0.5 text-[11px] font-medium text-pg-gold">
-                      <CircleAlert className="w-3 h-3" /> {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* CTA */}
-              <div className="flex gap-2 pt-1">
-                <button
-                  onClick={() => {
-                    setPackageRequestName(selectedPackage.title);
-                    setSelectedPackage(null);
-                    setShowRequestDialog(true);
-                  }}
-                  className="pg-btn pg-btn-primary flex-1"
-                >
-                  Request This Package
-                </button>
-                <button onClick={() => setSelectedPackage(null)} className="pg-btn pg-btn-secondary">
-                  Close
-                </button>
-              </div>
+            <div className="flex gap-2 pt-1">
+              <button
+                onClick={() => {
+                  setPackageRequestName(selectedPackage.title);
+                  setSelectedPackage(null);
+                  setShowRequestDialog(true);
+                }}
+                className="pg-btn pg-btn-primary flex-1"
+              >
+                Request This Package
+              </button>
+              <button onClick={() => setSelectedPackage(null)} className="pg-btn pg-btn-secondary">
+                Close
+              </button>
             </div>
           )}
         </DialogContent>

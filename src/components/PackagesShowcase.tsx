@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useServicePackages, type ServicePackageRow } from '@/hooks/useServiceData';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import ServicePackageDetails from '@/components/ServicePackageDetails';
 
 interface PackagesShowcaseProps {
   onRequest?: (pkg: ServicePackageRow) => void;
@@ -14,7 +16,11 @@ interface PackagesShowcaseProps {
   showViewAllLink?: boolean;
 }
 
-const PackageCard: React.FC<{ pkg: ServicePackageRow; onRequest: () => void }> = ({ pkg, onRequest }) => (
+const PackageCard: React.FC<{
+  pkg: ServicePackageRow;
+  onRequest: () => void;
+  onDetails: () => void;
+}> = ({ pkg, onRequest, onDetails }) => (
   <div
     className={cn(
       'flex flex-col h-full relative rounded-2xl border bg-pg-bg p-4 md:p-5 transition-shadow',
@@ -34,7 +40,7 @@ const PackageCard: React.FC<{ pkg: ServicePackageRow; onRequest: () => void }> =
       {pkg.title}
     </div>
     <div className="mt-1 text-[24px] font-bold leading-none text-pg-label">{pkg.priceLabel}</div>
-    <div className="mt-1 text-[11.5px] text-pg-label3">{pkg.paymentLabel}</div>
+    <div className="mt-1 text-[11.5px] text-pg-label3">{pkg.paymentSummary}</div>
     {pkg.description && (
       <p className="mt-2.5 text-[12.5px] leading-snug text-pg-label2 line-clamp-3" itemProp="description">
         {pkg.description}
@@ -48,6 +54,9 @@ const PackageCard: React.FC<{ pkg: ServicePackageRow; onRequest: () => void }> =
         </li>
       ))}
     </ul>
+    <Button size="sm" variant="outline" className="mb-2 w-full" onClick={onDetails}>
+      View full details
+    </Button>
     <Button
       size="sm"
       onClick={onRequest}
@@ -66,6 +75,7 @@ const PackagesShowcase: React.FC<PackagesShowcaseProps> = ({
   showViewAllLink = false,
 }) => {
   const navigate = useNavigate();
+  const [selectedPackage, setSelectedPackage] = useState<ServicePackageRow | null>(null);
   const { data: packages = [], isLoading } = useServicePackages();
 
   const handleRequest = (pkg: ServicePackageRow) => {
@@ -122,9 +132,28 @@ const PackagesShowcase: React.FC<PackagesShowcaseProps> = ({
                 <Skeleton key={i} className="h-[280px] rounded-2xl" />
               ))
             : packages.map((pkg) => (
-                <PackageCard key={pkg.id} pkg={pkg} onRequest={() => handleRequest(pkg)} />
+                <PackageCard
+                  key={pkg.id}
+                  pkg={pkg}
+                  onRequest={() => handleRequest(pkg)}
+                  onDetails={() => setSelectedPackage(pkg)}
+                />
               ))}
         </div>
+
+        <Dialog open={Boolean(selectedPackage)} onOpenChange={(open) => !open && setSelectedPackage(null)}>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{selectedPackage?.title}</DialogTitle>
+            </DialogHeader>
+            {selectedPackage && <ServicePackageDetails pkg={selectedPackage} />}
+            {selectedPackage && (
+              <Button className="w-full" onClick={() => handleRequest(selectedPackage)}>
+                Request package
+              </Button>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {showViewAllLink && (
           <div className="mt-5 text-center">

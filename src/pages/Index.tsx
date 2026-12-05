@@ -604,7 +604,7 @@ const Pricing: React.FC = () => {
             )}
             <div className="text-[14px] sm:text-[15px] font-semibold mb-1 text-pg-label">{p.title}</div>
             <div className="text-[22px] sm:text-[26px] font-bold text-pg-label leading-none mb-0.5">{p.priceLabel}</div>
-            <div className="text-[11px] sm:text-[11.5px] text-pg-label3 mb-3.5">{p.paymentLabel}</div>
+            <div className="text-[11px] sm:text-[11.5px] text-pg-label3 mb-3.5">{p.paymentSummary}</div>
             <ul className="mb-4 space-y-1.5">
               {p.features.slice(0, 4).map((f) => (
                 <li key={f.id} className="flex gap-1.5 text-[12px] sm:text-[12.5px] text-pg-label">
@@ -656,7 +656,7 @@ const FAQ_GROUPS: FaqGroup[] = [
     items: [
       { tag: 'What', q: 'Do I need an APS certificate?', a: "Most Indian applicants need APS certification before German universities process their application. We'll confirm if it applies to your specific course and university." },
       { tag: 'What', q: 'Which documents do I need for applications?', a: 'Academic transcripts, degree certificates, SOP, LORs, CV, language proof (IELTS/German), and APS certificate — the exact list depends on your university and course.' },
-      { tag: 'How', q: 'Can I apply to multiple universities at once?', a: 'Yes — most students apply to 6–10 universities to balance ambition with safety options. We help shortlist based on your grades, budget, and course fit.' },
+      { tag: 'How', q: 'How many programmes are shortlisted?', a: 'Admission support typically includes approximately 8 shortlisted programmes based on your grades, budget, and course fit. Shortlisting is different from submitting applications; extra applications or changes after submission may incur additional charges.' },
       { tag: 'When', q: 'How long does APS take?', a: 'Typically 4–8 weeks from document submission to certificate, depending on your certificate type and current processing volumes.' },
     ],
   },

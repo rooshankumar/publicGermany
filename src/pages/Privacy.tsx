@@ -17,12 +17,14 @@ const Privacy: React.FC = () => {
           </Button>
         </div>
         <h1 className="text-3xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-muted-foreground mb-8">Effective Date: November 2026</p>
+        <p className="text-muted-foreground mb-8">Effective Date: December 2026 (Version 2)</p>
 
         <p className="mb-6">
-          Public Germany is the trade name of <strong>ROSHN GLOBAL</strong>, a sole proprietorship registered in Patna, Bihar, India
-          (Udyam Registration Number: <strong>UDYAM-BR-26-0260208</strong>). In this notice, “we” means ROSHN GLOBAL. It explains how we
-          handle personal information when you use our website and services at
+          Public Germany (`publicgermany`) is operated by <strong>ROSHN GLOBAL</strong>, a sole proprietorship and Micro Enterprise
+          registered under the Ministry of Micro, Small and Medium Enterprises, Government of India (Udyam Registration Number:
+          <strong> UDYAM-BR-26-0260208</strong>; NIC 85500 — Educational support services). The stated incorporation date is
+          01/09/2025 and Udyam registration/classification date is 20/11/2026. Registered location: Patna, Bihar, India 800003.
+          In this notice, “we” means ROSHN GLOBAL. It explains how we handle personal information when you use our website and services at
           <a className="text-primary hover:underline ml-1" href="https://publicgermany.vercel.app" target="_blank" rel="noreferrer">https://publicgermany.vercel.app</a>.
         </p>
 
@@ -89,6 +91,11 @@ const Privacy: React.FC = () => {
         <p className="mb-6">
           For privacy questions, contact ROSHN GLOBAL at
           <a className="text-primary hover:underline ml-1" href="mailto:publicgermany@outlook.com">publicgermany@outlook.com</a>.
+        </p>
+        <p className="mb-6">
+          Your Partner for German Public Universities · Website:{' '}
+          <a className="text-primary hover:underline" href="https://publicgermany.vercel.app">publicgermany.vercel.app</a> · Telegram:{' '}
+          <a className="text-primary hover:underline" href="https://t.me/publicgermany" target="_blank" rel="noreferrer">publicgermany</a>.
         </p>
       </div>
     </div>

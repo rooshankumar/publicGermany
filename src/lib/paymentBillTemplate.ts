@@ -437,7 +437,7 @@ export function generatePaymentBillHTML(data: PaymentBillData): string {
   </div>
 
   <div class="footer-note">
-    This is a computer-generated bill for services rendered by an independent freelancer.
+    This is a computer-generated bill for services rendered by ROSHN GLOBAL (Public Germany).
     No tax invoice is issued unless specifically mentioned.
   </div>
 

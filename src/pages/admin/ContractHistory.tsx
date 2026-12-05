@@ -342,7 +342,7 @@ export default function ContractHistory() {
                 <Input
                   value={editForm.servicePackage}
                   onChange={(e) => setEditForm(prev => ({ ...prev, servicePackage: e.target.value }))}
-                  placeholder="e.g., Admission Package"
+                  placeholder="e.g., Standard Admission"
                 />
               </div>
 

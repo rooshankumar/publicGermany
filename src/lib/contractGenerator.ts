@@ -307,7 +307,7 @@ export function generateContractHTML(data: ContractData): string {
   <div class="header">
     <img src="https://rzbnrlfujjxyrypbafdp.supabase.co/storage/v1/object/public/avatars/logo.png" crossorigin="anonymous">
     <div class="title">publicgermany</div>
-    <div class="subtitle">Freelancing Service Agreement</div>
+    <div class="subtitle">Service Agreement — Version 2</div>
   </div>
 
   <div class="section-title">Client Declaration</div>
@@ -330,8 +330,12 @@ export function generateContractHTML(data: ContractData): string {
   </div>
 
   <div class="info-row">
-    <div class="label">Freelancer:</div>
-    <div class="value"><strong>publicgermany</strong><br>publicgermany@outlook.com</div>
+    <div class="label">Service Provider:</div>
+    <div class="value"><strong>ROSHN GLOBAL</strong> (Public Germany / publicgermany)<br>
+      Sole Proprietorship / Micro Enterprise under the Ministry of MSME, Government of India · Udyam UDYAM-BR-26-0260208 · NIC 85500<br>
+      Incorporated 01/09/2025 · Udyam registered/classified 20/11/2026<br>
+      Patna, Bihar, India 800003 · publicgermany@outlook.com
+    </div>
   </div>
 
   <div class="section-title">Service Specifications</div>
@@ -343,7 +347,7 @@ export function generateContractHTML(data: ContractData): string {
 
   <div class="success-box">
     <strong>Service Confirmation: </strong>
-    Client engages publicgermany for specialized Germany study-abroad guidance.
+    The Client engages ROSHN GLOBAL, operating as Public Germany, for the service specified in this agreement.
   </div>
 
   <!-- SIGNATURE (Physical Required) -->
@@ -354,22 +358,12 @@ export function generateContractHTML(data: ContractData): string {
     <span>Date: ______________________</span>
   </div>
 
-  <!-- MOVED SECTION BELOW SIGNATURE -->
-  <div class="section-title" style="margin-top:35px;">Verification & Referral</div>
-
-  <p><strong>Identity Verification:</strong> Please attach a passport copy for KYC.</p>
-
-  <p>
-    <strong>Referral Bonus:</strong>
-    Use referral code <span class="highlight">${contractRef}</span>
-    to receive 10% off when someone you refer purchases a service.
-  </p>
-
+  <div class="section-title" style="margin-top:35px;">Agreement</div>
   <p style="text-align:center; margin-top:18px; font-size:11px; color:#6b7280;">
-    This online version is valid and enforceable between the Client and Freelancer as per mutual agreement.
+    This agreement records the selected service and payment structure between the Client and ROSHN GLOBAL, subject to applicable law.
   </p>
 
-  <div class="page-number">Page 1 of 2</div>
+  <div class="page-number">Page 1 of 3</div>
 </div>
 
 <!-- PAGE 2 -->
@@ -392,43 +386,64 @@ export function generateContractHTML(data: ContractData): string {
       </tr>
     </thead>
     <tbody>
-      <tr><td>General Profile Evaluation</td><td>Quick profile review + next steps</td><td class="price">₹1,000</td></tr>
-      <tr><td>APS Assistance</td><td>APS help + tracking</td><td class="price">₹2,000</td></tr>
-      <tr><td>SOP (1st Draft)</td><td>Statement of Purpose draft + revisions</td><td class="price">₹2,500</td></tr>
-      <tr><td>SOP (Additional)</td><td>Extra SOP for new program/university</td><td class="price">₹2,000</td></tr>
-      <tr><td>CV Preparation</td><td>German-format CV + 2 revisions</td><td class="price">₹3,000</td></tr>
-      <tr><td>LOR Samples</td><td>Customizable templates + guidance</td><td class="price">₹3,000</td></tr>
-      <tr><td>University Shortlisting</td><td>10+ universities based on your profile</td><td class="price">₹5,000</td></tr>
-      <tr><td>Visa SOP</td><td>Visa-specific motivation letter</td><td class="price">₹5,000</td></tr>
-      <tr><td>Visa Application Only</td><td>CSP + documentation + VFS support</td><td class="price">₹10,000</td></tr>
-      <tr><td>Admission Package</td><td>Full support till admission (SOP, LOR, CV, shortlisting)</td><td class="price">₹25,000 – ₹30,000</td></tr>
-      <tr><td>Visa Package</td><td>Admission + complete visa processing</td><td class="price">₹40,000</td></tr>
+      <tr><td>Standard Admission</td><td>Admission support; full payment before the application process</td><td class="price">₹35,000</td></tr>
+      <tr><td>Pay After Admission</td><td>₹5,000 at onboarding + ₹55,000 within 7 days of first admission offer</td><td class="price">₹60,000</td></tr>
+      <tr><td>Standard Visa Application</td><td>Visa application support; full payment before the visa process</td><td class="price">₹20,000</td></tr>
+      <tr><td>Pay After Visa</td><td>₹5,000 at onboarding + ₹20,000 within 7 days of visa grant</td><td class="price">₹25,000</td></tr>
+      <tr><td>General Profile Evaluation</td><td>Academic profile evaluation and actionable feedback</td><td class="price">₹1,000</td></tr>
+      <tr><td>APS Help</td><td>Help preparing and submitting an APS application</td><td class="price">₹2,000</td></tr>
+      <tr><td>SOP (University Application)</td><td>Tailored SOP for the target programme</td><td class="price">₹2,500</td></tr>
+      <tr><td>Document Review &amp; Verification</td><td>Review and verification of application documents</td><td class="price">₹2,500</td></tr>
+      <tr><td>CV / Europass CV Preparation</td><td>Professionally formatted CV for submissions</td><td class="price">₹3,000</td></tr>
+      <tr><td>LOR Preparation</td><td>Guided drafting of Letters of Recommendation</td><td class="price">₹3,000</td></tr>
+      <tr><td>SOP (Visa Application)</td><td>Visa-specific Statement of Purpose</td><td class="price">₹4,000</td></tr>
+      <tr><td>University Shortlisting</td><td>Curated shortlist of approximately 8 programmes</td><td class="price">₹5,000</td></tr>
+      <tr><td>VFS Appointment Booking</td><td>Booking and confirmation of VFS appointment</td><td class="price">₹5,000</td></tr>
     </tbody>
   </table>
 
-  <div class="section-title">Key Terms & Conditions</div>
+  <div style="text-align:center; margin-top:20px; font-size:11px; color:#6b7280;">
+    Your Partner for German Public Universities · ROSHN GLOBAL · Udyam UDYAM-BR-26-0260208 · NIC 85500 · Patna, Bihar, India 800003
+  </div>
 
+  <div class="page-number">Page 2 of 3</div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <img class="watermark" src="https://rzbnrlfujjxyrypbafdp.supabase.co/storage/v1/object/public/avatars/logo.png" crossorigin="anonymous">
+
+  <div class="header">
+    <div class="title">publicgermany</div>
+    <div class="subtitle">Service Delivery &amp; Key Terms</div>
+  </div>
+
+  <div class="section-title">Key Terms &amp; Conditions</div>
   <div class="terms-list">
-    <p><strong>Scope:</strong> All work handled by an experienced freelancer.</p>
-    <p><strong>No Guarantees:</strong> No assurance of APS, admission, visa approval, or scholarships.</p>
-    <p><strong>Client Obligations:</strong> Provide documents within 48 hours and attend scheduled calls.</p>
-    <p><strong>Refund Policy:</strong> Refund only if no work is started. No refund after delivery.</p>
-    <p><strong>Confidentiality:</strong> All client data is secure and never shared without consent.</p>
-    <p><strong>Liability:</strong> Limited strictly to fee paid.</p>
+    <p><strong>Onboarding:</strong> Work begins when educational and/or language documents are submitted through the Public Germany portal and document organization or profile evaluation commences.</p>
+    <p><strong>Admission scope:</strong> Typically approximately 8 shortlisted programmes. Shortlisting is different from application submission; additional applications or post-submission changes may incur charges.</p>
+    <p><strong>Withdrawal:</strong> After onboarding, 50% of the total fee for the selected admission or visa service is payable, irrespective of Standard or Pay After payment path, subject to applicable law.</p>
+    <p><strong>Pay After Visa refusal:</strong> If the visa is refused despite complete service delivery, the ₹5,000 advance is retained for work performed and the ₹20,000 outcome balance is not charged, subject to applicable law.</p>
+    <p><strong>Third-party costs:</strong> University/uni-assist, APS, dMAT, TestAS, language-exam, blocked-account, insurance, visa/CSP/VFS, courier, notarization, and postage charges are separate and paid by the student.</p>
+    <p><strong>Documents and accounts:</strong> The Client retains ownership of submitted documents and direct access to their university portals and email. Prepared documents are shared for review before submission.</p>
+    <p><strong>No guarantees:</strong> ROSHN GLOBAL provides guidance and application management, but does not guarantee admission, APS/CSP approval, visa issuance, scholarships, or accommodation.</p>
+    <p><strong>Refunds:</strong> Cancellations and refunds are governed by the Refund and Cancellation Policy available on the publicgermany website.</p>
+    <p><strong>Liability:</strong> To the extent permitted by applicable law, liability arising from a purchased service is limited to the service fee paid for that service.</p>
+    <p><strong>Governing law:</strong> Laws of India; subject to applicable law, courts located in Patna, Bihar, India.</p>
   </div>
 
   <div class="qr-section">
-    <p><strong>Scan to Visit publicgermany</strong></p>
+    <p><strong>Public Germany — Your Partner for German Public Universities</strong></p>
     <img src="https://rzbnrlfujjxyrypbafdp.supabase.co/storage/v1/object/public/avatars/frame.png" crossorigin="anonymous">
     <br>
     <strong>publicgermany.vercel.app</strong>
   </div>
 
   <div style="text-align:center; margin-top:20px; font-size:11px; color:#6b7280;">
-    publicgermany@outlook.com | Independent Freelancer | Serving 50+ Students
+    ROSHN GLOBAL · Udyam UDYAM-BR-26-0260208 · NIC 85500 · Patna, Bihar, India 800003
   </div>
 
-  <div class="page-number">Page 2 of 2</div>
+  <div class="page-number">Page 3 of 3</div>
 </div>
 
 </body>
