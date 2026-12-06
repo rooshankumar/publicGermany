@@ -75,6 +75,7 @@ const GermanCourse = () => {
     admin_message: null
   });
   const [requestMsg, setRequestMsg] = useState('');
+  const [selectedCourse, setSelectedCourse] = useState('German Course');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -237,11 +238,35 @@ const GermanCourse = () => {
         });
         throw upsertError;
       }
+
+      const purchaseDetails = [
+        `Course: ${selectedCourse}`,
+        'Purchase enquiry submitted from the German Course page.',
+        requestMsg.trim() ? `Student message: ${requestMsg.trim()}` : null,
+      ].filter(Boolean).join('\n');
+
+      const { data: serviceRequest, error: serviceRequestError } = await supabase
+        .from('service_requests')
+        .insert({
+          user_id: user.id,
+          service_type: 'German Course Purchase',
+          service_currency: 'INR',
+          request_details: purchaseDetails,
+          preferred_timeline: 'As soon as possible',
+          status: 'new',
+        })
+        .select('id')
+        .single();
+
+      if (serviceRequestError) {
+        console.error('Service request error:', serviceRequestError);
+        throw serviceRequestError;
+      }
       
       console.log('Access record upserted successfully');
       toast({
-        title: "Request Sent",
-        description: "Your enrollment request has been submitted to the admin.",
+        title: "Purchase query sent",
+        description: "Our team has received your German course enquiry.",
       });
 
       // Create a notification for admin
@@ -261,9 +286,10 @@ const GermanCourse = () => {
       if (adminId) {
         const { error: notifError } = await supabase.from('notifications').insert({
           user_id: adminId,
-          title: `New German Course Request`,
-          body: `${profile?.full_name || 'A student'} has requested access to the German Course.`,
+          title: `New German Course Purchase Query`,
+          body: `${profile?.full_name || 'A student'} enquired about ${selectedCourse}.${requestMsg.trim() ? ` Message: ${requestMsg.trim()}` : ''}`,
           type: 'service_request',
+          ref_id: serviceRequest?.id || null,
           seen: false
         });
         if (notifError) {
@@ -388,14 +414,42 @@ const GermanCourse = () => {
           )}
 
           <Card className="p-6 shadow-sm border-zinc-100">
-            <h2 className="text-sm font-bold mb-4 uppercase tracking-wider">Request Enrollment Access</h2>
+            <h2 className="text-sm font-bold mb-4 uppercase tracking-wider">Buy German Course</h2>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="msg" className="text-xs">Optional Message (e.g. Fees paid, counselor name)</Label>
+                <Label htmlFor="course" className="text-xs">Select course</Label>
+                <select
+                  id="course"
+                  value={selectedCourse}
+                  onChange={(e) => setSelectedCourse(e.target.value)}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option>German Course</option>
+                  <option>Lateral A1</option>
+                  <option>Lateral A2</option>
+                  <option>Lateral B1</option>
+                  <option>Lateral B2.1</option>
+                  <option>Lateral B2.2</option>
+                  <option>Lateral C1.1</option>
+                  <option>Lateral C1.2</option>
+                  <option>Exam Prep A1</option>
+                  <option>Exam Prep A2</option>
+                  <option>Exam Prep B1</option>
+                  <option>Exam Prep B2</option>
+                  <option>A1+A2 Fast Track</option>
+                  <option>B1 Fast Track</option>
+                  <option>B2 Fast Track</option>
+                  <option>A1+A2 Super Fast Track</option>
+                  <option>B1 Super Fast Track</option>
+                  <option>B2 Super Fast Track</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="msg" className="text-xs">Message</Label>
                 <textarea 
                   id="msg"
                   className="w-full min-h-[100px] p-3 rounded-md border border-input bg-background text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Tell us why you need access..."
+                  placeholder="Tell us your preferred schedule or ask a question..."
                   value={requestMsg}
                   onChange={(e) => setRequestMsg(e.target.value)}
                 />
@@ -405,7 +459,7 @@ const GermanCourse = () => {
                 onClick={handleRequestAccess}
                 disabled={isSubmitting}
               >
-                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Access Request"}
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Buy German Course"}
               </Button>
               <p className="text-[10px] text-center text-muted-foreground">
                 Typically approved within 24 hours after verification.
@@ -432,43 +486,19 @@ const GermanCourse = () => {
     );
   }
 
-  const levels = ['A1', 'A2', 'B1'];
+  const levels: string[] = [];
 
   return (
     <Layout>
       <div className="space-y-2 sm:space-y-3 -mt-3 sm:-mt-2 px-1 sm:px-0 pb-20">
         <LanguageCourseCatalog />
-
-        <div className="bg-amber-50 border border-amber-100 rounded-md p-2 flex items-start gap-2 mb-1">
-          <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <p className="text-[10px] font-bold text-amber-900 leading-tight">Notice: Course Content Source</p>
-            <p className="text-[9px] text-amber-800 leading-tight">
-              This course features content from <strong>Language Pantheon</strong>. We offer these recorded sessions at a discounted price for our students. We prioritize your privacy and academic growth.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-1">
-          <div className="space-y-0">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight">German Course</h1>
-            <p className="text-[10px] sm:text-xs text-muted-foreground leading-none">
-              Progress: {Math.round((progress.filter(p => p.is_completed).length / (videos.length || 1)) * 100)}%
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <select 
-              value={sortOrder} 
-              onChange={(e) => setSortOrder(e.target.value as any)}
-              className="h-7 px-2 rounded-md border border-input bg-background text-[10px] font-medium focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              <option value="index">Order (1st, 2nd...)</option>
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="az">A-Z Title</option>
-            </select>
-          </div>
-        </div>
+        <Card className="mt-6 p-5 text-center shadow-sm">
+          <h1 className="text-xl font-bold">German Course</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Choose a course and send a purchase enquiry to our team.</p>
+          <Button className="mt-4 h-10 px-6 font-bold" onClick={handleRequestAccess} disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Buy German Course'}
+          </Button>
+        </Card>
 
         <Tabs defaultValue="A1" className="w-full">
           <TabsList className="grid w-full grid-cols-3 max-w-[280px] sm:max-w-md h-8 p-0.5 bg-muted">
@@ -493,11 +523,7 @@ const GermanCourse = () => {
 
                 <div className="flex flex-col gap-1.5">
                   {levelVideos.length === 0 ? (
-                    <Card className="col-span-full py-6 text-center border shadow-none bg-muted/20">
-                      <p className="text-[10px] text-muted-foreground">
-                        No lectures have been published for this level yet.
-                      </p>
-                    </Card>
+                    null
                   ) : (
                     levelVideos.map((video) => {
                       const isDone = progress.find(p => p.video_id === video.id)?.is_completed;
