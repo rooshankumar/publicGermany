@@ -82,7 +82,7 @@ const StudentMobileBottomNav = () => {
 
   const more = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
-    { href: '/german-course', label: 'German Course', icon: BookOpen },
+    { href: '/german-course/library', label: 'Course Library', icon: BookOpen },
     { href: '/europass-cv', label: 'Europass CV', icon: FileText },
     { href: '/notifications', label: 'Notifications', icon: Bell },
     { href: '/payments', label: 'Contracts', icon: FileText },

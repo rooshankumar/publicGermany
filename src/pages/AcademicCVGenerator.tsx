@@ -531,7 +531,7 @@ export default function AcademicCVGenerator() {
     { href: '/resources', label: 'Resources', icon: BookOpen },
     { href: '/europass-cv', label: 'Europass CV', icon: FileText },
     { href: '/converter', label: 'Grade Converter', icon: GraduationCap },
-    { href: '/german-course', label: 'German Course', icon: Youtube },
+    { href: '/german-course/library', label: 'Course Library', icon: Youtube },
   ];
 
   const navItems = isAdmin ? adminNavItems : isEditor ? editorNavItems : studentNavItems;

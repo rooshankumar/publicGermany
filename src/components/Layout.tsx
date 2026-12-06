@@ -81,7 +81,7 @@ const Layout = ({ children }: LayoutProps) => {
     { href: '/services', label: 'Services', icon: Briefcase },
     { href: '/applications', label: 'Applications', icon: GraduationCap },
     { href: '/documents', label: 'Documents', icon: FileText },
-    { href: '/german-course', label: 'German Course', icon: Youtube },
+    { href: '/german-course/library', label: 'Course Library', icon: Youtube },
     { href: '/europass-cv', label: 'Europass CV', icon: FileText },
     { href: '/payments', label: 'Contract', icon: FileText },
     { href: '/reviews', label: 'Write a Review', icon: Star },
@@ -109,7 +109,7 @@ const Layout = ({ children }: LayoutProps) => {
     { href: '/resources', label: 'Resources', icon: BookOpen },
     { href: '/europass-cv', label: 'Europass CV', icon: FileText },
     { href: '/converter', label: 'Grade Converter', icon: GraduationCap },
-    { href: '/german-course', label: 'German Course', icon: Youtube },
+    { href: '/german-course/library', label: 'Course Library', icon: Youtube },
     { href: '/admin/german-course', label: 'Manage Lectures', icon: Play },
   ];
 

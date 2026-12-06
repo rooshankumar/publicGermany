@@ -19,7 +19,7 @@ const EditorMobileBottomNav = () => {
   ];
 
   const more = [
-    { href: '/german-course', label: 'German Course', icon: Youtube },
+    { href: '/german-course/library', label: 'Course Library', icon: Youtube },
     { href: '/admin/german-course', label: 'Manage Lectures', icon: Play },
     { href: '/editor', label: 'Dashboard', icon: Home },
     { href: '/resources', label: 'Resources', icon: BookOpen },

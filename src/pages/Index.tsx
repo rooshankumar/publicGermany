@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ClipboardList, Target, Plane, FileText, MessagesSquare, Luggage, Menu, X, X as XIcon } from 'lucide-react';
+import { ClipboardList, Target, Plane, FileText, MessagesSquare, Luggage, Menu, X } from 'lucide-react';
 import { PWAInstallButton, PWAInstallPopup } from '@/components/PWAInstallPrompt';
 import PgLogo, { PgLogoMark } from '@/components/PgLogo';
 import { useServicePackages } from '@/hooks/useServiceData';
@@ -76,6 +76,9 @@ const Header: React.FC = () => {
               {l.label}
             </a>
           ))}
+          <Link to="/languages" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">
+            Languages
+          </Link>
         </nav>
         <div className="flex items-center gap-3">
           <PWAInstallButton className="h-8 w-8 p-0 inline-flex" />
@@ -104,6 +107,7 @@ const Header: React.FC = () => {
               </a>
             ))}
             <Link to="/services" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Services</Link>
+            <Link to="/languages" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Languages</Link>
             <Link to="/blog" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Blog</Link>
             <Link to="/contact" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Contact</Link>
           </div>
@@ -275,139 +279,9 @@ const Process: React.FC = () => (
 );
 
 // ---------- Partner Services (IELTS, Loan, German) ----------
-type ModalType = 'ielts' | 'loan' | 'german' | null;
-
-const PartnerModal: React.FC<{
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  wide?: boolean;
-  children: React.ReactNode;
-}> = ({ isOpen, onClose, title, wide, children }) => {
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className={`fixed inset-0 z-[999] flex items-center justify-center p-6 transition-opacity duration-250 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-      style={{ background: 'rgba(0,0,0,0.72)' }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      <div
-        className={`bg-pg-bg border border-pg-sep rounded-[18px] w-full max-h-[86vh] overflow-y-auto p-9 transition-all duration-400 ${
-          isOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.97] translate-y-2'
-        } ${wide ? 'max-w-[780px]' : 'max-w-[620px]'}`}
-      >
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-[24px] font-extrabold tracking-[-0.01em] text-pg-label">{title}</h3>
-          <button
-            onClick={onClose}
-            className="shrink-0 w-[34px] h-[34px] rounded-full bg-pg-bg2 border border-pg-sep flex items-center justify-center text-pg-label3 hover:text-pg-label transition-colors"
-          >
-            <XIcon className="w-4 h-4" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-};
-
-const ModalSubtitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="text-[14px] font-semibold text-pg-accent mb-3.5">{children}</div>
-);
-
-const ModalLead: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="text-[14px] text-pg-label2 leading-[1.7] mb-[18px]">{children}</p>
-);
-
-const PriceTag: React.FC<{ amount: string; label: string; free?: boolean }> = ({ amount, label, free }) => (
-  <div className="inline-flex items-baseline gap-1.5 bg-pg-bg2 border border-pg-sep px-4 py-2.5 rounded-[10px] mb-5">
-    <span className={`text-[21px] font-extrabold ${free ? 'text-pg-green' : 'text-pg-label'}`}>{amount}</span>
-    <span className="text-[12px] text-pg-label3">{label}</span>
-  </div>
-);
-
-const FeatureList: React.FC<{ items: string[] }> = ({ items }) => (
-  <ul className="space-y-0 mb-2">
-    {items.map((item, i) => (
-      <li key={i} className="flex gap-2.5 py-2.5 border-b border-pg-sep text-[13px] text-pg-label2 leading-[1.6]">
-        <span className="text-pg-accent font-extrabold shrink-0 mt-0.5">✓</span>
-        <span dangerouslySetInnerHTML={{ __html: item }} />
-      </li>
-    ))}
-  </ul>
-);
-
-const NoteBox: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mt-[18px] bg-pg-accent/5 border border-pg-accent/15 rounded-[10px] px-4 py-3.5 text-[12.5px] text-pg-label2 leading-[1.6]">
-    {children}
-  </div>
-);
-
-const TrainerMini: React.FC<{ name: string; cred: string }> = ({ name, cred }) => (
-  <div className="bg-pg-bg2 border border-pg-sep rounded-[10px] p-[14px]">
-    <div className="font-bold text-[13px] text-pg-label mb-1">{name}</div>
-    <div className="text-[11.5px] text-pg-label3 leading-[1.5]">{cred}</div>
-  </div>
-);
-
-const CourseTable: React.FC<{ label: string; headers: string[]; rows: string[][] }> = ({ label, headers, rows }) => (
-  <div className="mt-5 first:mt-0">
-    <div className="text-[10.5px] font-bold tracking-[0.05em] uppercase text-pg-accent mb-2">{label}</div>
-    <div className="overflow-x-auto">
-      <table className="w-full text-[12px]">
-        <thead>
-          <tr>
-            {headers.map((h) => (
-              <th key={h} className="text-left text-pg-label3 font-semibold uppercase text-[10px] tracking-[0.04em] px-2.5 py-2 border-b border-pg-sep">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
-              {row.map((cell, j) => (
-                <td key={j} className={`px-2.5 py-2 border-b border-pg-sep ${j === 0 ? 'text-pg-label font-semibold' : j === row.length - 1 ? 'text-pg-accent font-bold text-right' : 'text-pg-label2'}`}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-);
-
 const PartnerServices: React.FC = () => {
-  const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const [mounted, setMounted] = useState<ModalType>(null);
-
-  const openModal = useCallback((id: ModalType) => {
-    setMounted(id);
-    requestAnimationFrame(() => setActiveModal(id));
-    document.body.style.overflow = 'hidden';
-  }, []);
-
-  const closeModal = useCallback(() => {
-    setActiveModal(null);
-    document.body.style.overflow = '';
-    setTimeout(() => setMounted(null), 400);
-  }, []);
-
-  // Restore body scroll on unmount
-  useEffect(() => {
-    return () => { document.body.style.overflow = ''; };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeModal();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [closeModal]);
-
-  type CardItem = { id: 'ielts' | 'loan' | 'german'; tag: string; title: string; who: string; price: string; free: boolean };
+  const navigate = useNavigate();
+  type CardItem = { id: 'ielts' | 'blocked-account' | 'german'; tag: string; title: string; who: string; price: string; free: boolean };
   const CARDS: CardItem[] = [
     {
       id: 'ielts',
@@ -418,7 +292,7 @@ const PartnerServices: React.FC = () => {
       free: false,
     },
     {
-      id: 'loan',
+      id: 'blocked-account',
       tag: 'Finance',
       title: 'Blocked Account & Education Loan',
       who: 'Vijay',
@@ -454,10 +328,10 @@ const PartnerServices: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-[14px]">
           {CARDS.map((card) => (
-            <button
+            <Link
+              to={`/languages/${card.id}`}
               key={card.id}
-              onClick={() => openModal(card.id)}
-              className="bg-pg-bg border border-pg-sep/60 rounded-[14px] p-5 sm:p-6 text-left w-full cursor-pointer transition-all duration-200 hover:border-pg-accent hover:-translate-y-[3px] hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.35)] group"
+              className="block bg-pg-bg border border-pg-sep/60 rounded-[14px] p-5 sm:p-6 text-left w-full transition-all duration-200 hover:border-pg-accent hover:-translate-y-[3px] hover:shadow-[0_12px_28px_-12px_rgba(0,0,0,0.35)] group"
             >
               <span className="inline-block text-[10.5px] font-bold tracking-[0.06em] uppercase text-pg-accent bg-pg-accent/10 border border-pg-accent/20 px-2.5 py-1 rounded-full mb-3.5">
                 {card.tag}
@@ -471,115 +345,11 @@ const PartnerServices: React.FC = () => {
                 View full details
                 <span className="inline-block transition-transform duration-200 group-hover:translate-x-[3px]">→</span>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
 
-      {/* IELTS Modal */}
-      {mounted === 'ielts' && (
-        <PartnerModal isOpen={activeModal === 'ielts'} onClose={closeModal} title="IELTS Academic">
-          <ModalSubtitle>Expert-led by Ruchi Gulatee Puri — 17+ years of experience</ModalSubtitle>
-          <ModalLead>
-            This is an IELTS preparation course, not a general English language course. The focus stays on exam strategy and scoring technique — exactly what moves your band score.
-          </ModalLead>
-          <PriceTag amount="₹5,999" label="full course" />
-          <FeatureList items={[
-            '<strong>Live classes</strong> — not pre-recorded, real-time instruction',
-            '<strong>Mock tests</strong> to track your progress toward your target band',
-            '<strong>Study materials</strong> included',
-            '<strong>Personalized guidance</strong> throughout',
-            'Classes on alternate days, <strong>3–4 sessions/week</strong>',
-            'Each class is <strong>1.5 hours</strong> — 20 classes = 30 regular 1-hour sessions',
-          ]} />
-          <NoteBox><strong>Note:</strong> exam-strategy focused. If you need to build English fluency from the ground up, talk to us about language options first.</NoteBox>
-        </PartnerModal>
-      )}
-
-      {/* Loan Modal */}
-      {mounted === 'loan' && (
-        <PartnerModal isOpen={activeModal === 'loan'} onClose={closeModal} title="Blocked Account & Education Loan">
-          <ModalSubtitle>Vijay</ModalSubtitle>
-          <ModalLead>
-            Financing built around what a Germany application actually needs — your blocked account and an education loan sized and priced for a German university budget, not a generic study-abroad product.
-          </ModalLead>
-          <PriceTag amount="Free" label="guidance & coordination" free />
-          <FeatureList items={[
-            '<strong>Low rate of interest</strong>, specifically for Germany-bound students',
-            '<strong>Minimal insurance requirements</strong> compared to standard study loans',
-            'Guidance on <strong>blocked account</strong> setup and funding',
-            'Support sized to your course, city, and university',
-          ]} />
-        </PartnerModal>
-      )}
-
-      {/* German Modal */}
-      {mounted === 'german' && (
-        <PartnerModal isOpen={activeModal === 'german'} onClose={closeModal} title="German Language Courses" wide>
-          <ModalSubtitle>Shalini Chauhan & Esha Chowdhury</ModalSubtitle>
-          <ModalLead>
-            C1-certified, industry-experienced educators. Goethe, TELC & ÖSD-aligned exam prep, conversation-focused practice, and an internal exam after every level.
-          </ModalLead>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-[18px]">
-            <TrainerMini
-              name="Shalini Chauhan"
-              cred="Master's in German Studies · C1 (Goethe-Institut) · 8+ years teaching across freelance, institute & corporate settings"
-            />
-            <TrainerMini
-              name="Esha Chowdhury"
-              cred="M.Tech Software Engineering · C1 German (Goethe-Institut) · DELF A1 French · 8 yrs language teaching, 14 yrs overall"
-            />
-          </div>
-
-          <CourseTable
-            label="Lateral Courses"
-            headers={['Batch','Duration','Session','Fee']}
-            rows={[
-              ['Lateral A1','60 hrs (2 mo)','1.5 hrs','₹15,000'],
-              ['Lateral A2','80 hrs (2.5 mo)','1.5 hrs','₹15,000'],
-              ['Lateral B1','120 hrs (4 mo)','1.5 hrs','₹16,000'],
-              ['Lateral B2.1','100 hrs (3 mo)','1.5 hrs','₹16,000'],
-              ['Lateral B2.2','120 hrs (4 mo)','1.5 hrs','₹16,000'],
-              ['Lateral C1.1','120 hrs (4 mo)','1.5 hrs','₹17,000'],
-              ['Lateral C1.2','120 hrs (4 mo)','1.5 hrs','₹17,000'],
-            ]}
-          />
-
-          <CourseTable
-            label="Exam Prep Courses"
-            headers={['Batch','Duration','Session','Fee']}
-            rows={[
-              ['Exam Prep A1','20 hrs (14 days)','1.5 hrs','₹6,000'],
-              ['Exam Prep A2','20 hrs (14 days)','1.5 hrs','₹6,000'],
-              ['Exam Prep B1','40 hrs (26 days)','1.5 hrs','₹8,000'],
-              ['Exam Prep B2','40 hrs (26 days)','1.5 hrs','₹9,000'],
-            ]}
-          />
-
-          <CourseTable
-            label="Fast Track (Exam Prep included)"
-            headers={['Batch','Duration','Session','Fee']}
-            rows={[
-              ['A1+A2 Fast Track','120 hrs (2.5 mo)','2.5 hrs','₹24,000'],
-              ['B1 Fast Track','150 hrs (3 mo)','2.5 hrs','₹21,000'],
-              ['B2 Fast Track','220 hrs (4.5 mo)','2.5 hrs','₹25,000'],
-            ]}
-          />
-
-          <CourseTable
-            label="Super Fast Track (Exam Prep included)"
-            headers={['Batch','Duration','Session','Fee']}
-            rows={[
-              ['A1+A2 Super Fast Track','120 hrs (1.5 mo)','4.5 hrs','₹24,000'],
-              ['B1 Super Fast Track','150 hrs (2 mo)','4.5 hrs','₹21,000'],
-              ['B2 Super Fast Track','220 hrs (2.5 mo)','4.5 hrs','₹25,000'],
-            ]}
-          />
-
-          <NoteBox>Also included: additional study materials, free access to all session recordings, and complimentary culture-sensitization training.</NoteBox>
-        </PartnerModal>
-      )}
     </section>
   );
 };
@@ -811,6 +581,7 @@ const Footer: React.FC = () => (
         <div className="flex gap-5 flex-wrap">
           <Link to="/about" className="text-[13px] text-pg-label2 hover:text-pg-label">About us</Link>
           <Link to="/services" className="text-[13px] text-pg-label2 hover:text-pg-label">Services</Link>
+          <Link to="/languages" className="text-[13px] text-pg-label2 hover:text-pg-label">Languages</Link>
           <a href="#stories" className="text-[13px] text-pg-label2 hover:text-pg-label">Stories</a>
           <Link to="/resources" className="text-[13px] text-pg-label2 hover:text-pg-label">Resources</Link>
           <Link to="/blog" className="text-[13px] text-pg-label2 hover:text-pg-label">Blog</Link>

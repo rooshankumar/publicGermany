@@ -43,6 +43,7 @@ const AdminContractHistory = lazy(() => import("./pages/admin/ContractHistory"))
 const GermanCourseAdmin = lazy(() => import("./pages/admin/GermanCourse"));
 const AdminEditors = lazy(() => import("./pages/admin/Editors"));
 const GermanCourse = lazy(() => import("./pages/GermanCourse"));
+const Languages = lazy(() => import("./pages/Languages"));
 const StudentPaymentsPage = lazy(() => import("./pages/StudentPayments"));
 const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -167,6 +168,14 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } />
         <Route path="/services" element={<Services />} />
+        <Route path="/languages" element={<Languages />} />
+        <Route path="/languages/:service" element={<Languages />} />
+        <Route path="/german-course" element={<Navigate to="/languages" replace />} />
+        <Route path="/german-course/library" element={
+          <ProtectedRoute disallowRole="admin">
+            <GermanCourse />
+          </ProtectedRoute>
+        } />
         <Route path="/resources" element={
           <ProtectedRoute>
             <Resources />
@@ -296,11 +305,6 @@ const AppRoutes = () => {
         <Route path="/documents" element={
           <ProtectedRoute disallowRole="admin">
             <Documents />
-          </ProtectedRoute>
-        } />
-        <Route path="/german-course" element={
-          <ProtectedRoute disallowRole="admin">
-            <GermanCourse />
           </ProtectedRoute>
         } />
         <Route path="/payments" element={
