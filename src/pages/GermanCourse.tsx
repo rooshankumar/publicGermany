@@ -31,6 +31,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import logos from '@/assets/logos.png';
+import LanguageCourseCatalog from '@/components/LanguageCourseCatalog';
 
 import { useToast } from '@/hooks/use-toast';
 
@@ -298,7 +299,8 @@ const GermanCourse = () => {
     if (access.status === 'pending') {
       return (
         <Layout>
-          <div className="max-w-md mx-auto py-12 text-center space-y-6 px-4">
+          <div className="max-w-5xl mx-auto py-12 space-y-6 px-4">
+            <div className="mx-auto max-w-md text-center space-y-6">
             <div className="h-16 w-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto">
               <Loader2 className="h-8 w-8 text-yellow-600 animate-spin" />
             </div>
@@ -335,6 +337,8 @@ const GermanCourse = () => {
             <Button variant="outline" onClick={() => window.location.href = '/dashboard'}>
               Back to Dashboard
             </Button>
+            </div>
+            <LanguageCourseCatalog />
           </div>
         </Layout>
       );
@@ -342,7 +346,7 @@ const GermanCourse = () => {
 
     return (
       <Layout>
-        <div className="max-w-md mx-auto py-12 space-y-8 px-4">
+        <div className="max-w-5xl mx-auto py-12 space-y-8 px-4">
           <div className="text-center space-y-4">
             <div className="h-16 w-16 bg-red-50 rounded-full flex items-center justify-center mx-auto text-red-600">
               <Lock className="h-8 w-8" />
@@ -421,6 +425,8 @@ const GermanCourse = () => {
               <p className="text-xs font-medium">HD Video Lectures</p>
             </div>
           </div>
+
+          <LanguageCourseCatalog />
         </div>
       </Layout>
     );
@@ -431,6 +437,8 @@ const GermanCourse = () => {
   return (
     <Layout>
       <div className="space-y-2 sm:space-y-3 -mt-3 sm:-mt-2 px-1 sm:px-0 pb-20">
+        <LanguageCourseCatalog />
+
         <div className="bg-amber-50 border border-amber-100 rounded-md p-2 flex items-start gap-2 mb-1">
           <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
@@ -486,7 +494,9 @@ const GermanCourse = () => {
                 <div className="flex flex-col gap-1.5">
                   {levelVideos.length === 0 ? (
                     <Card className="col-span-full py-6 text-center border shadow-none bg-muted/20">
-                      <p className="text-[10px] text-muted-foreground italic">Empty</p>
+                      <p className="text-[10px] text-muted-foreground">
+                        No lectures have been published for this level yet.
+                      </p>
                     </Card>
                   ) : (
                     levelVideos.map((video) => {
