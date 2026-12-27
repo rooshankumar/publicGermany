@@ -345,7 +345,7 @@ export default function ReferralDetails() {
                       <Select value={editForm.lead_source} onValueChange={v => setEdit('lead_source', v)}>
                         <SelectTrigger className="h-7 text-[11px]"><SelectValue placeholder="Select source" /></SelectTrigger>
                         <SelectContent>
-                          {['Instagram','WhatsApp','Friend','Offline','College','Seminar','YouTube','Other'].map(s => (
+                          {['Website','Instagram','Instagram reel','Reddit','WhatsApp','Telegram','YouTube','Google','Referral','Partner','Friend','Offline','College','Seminar','Other'].map(s => (
                             <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>
                           ))}
                         </SelectContent>

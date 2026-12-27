@@ -7,6 +7,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAuth, AuthProvider } from "@/hooks/useAuth";
 import React, { Suspense, lazy, useEffect } from "react";
 import AppShellFallback from "./components/AppShellFallback";
+import { supabase } from "@/integrations/supabase/client";
+import { getLeadAttribution } from "@/lib/leadCapture";
 const Index = lazy(() => import("./pages/Index"));
 const About = lazy(() => import("./pages/About"));
 const Auth = lazy(() => import("./pages/Auth"));
@@ -61,6 +63,7 @@ const EditorStudentProfile = lazy(() => import("./pages/editor/EditorStudentProf
 const ReferralDetails = lazy(() => import("./pages/editor/ReferralDetails"));
 const AdminEditorProfile = lazy(() => import("./pages/admin/EditorProfile"));
 const ProfileCheck = lazy(() => import("./pages/ProfileCheck"));
+const AdminLeads = lazy(() => import("./pages/admin/Leads"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -78,6 +81,34 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => {
   const { user, loading, profile } = useAuth();
+
+  useEffect(() => {
+    const handleWhatsAppClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target.closest('a[href*="wa.me"]') : null;
+      if (!(target instanceof HTMLAnchorElement)) return;
+      const attribution = getLeadAttribution();
+      const dedupeKey = `whatsapp-click:${attribution.lead_source}:${attribution.utm_campaign || 'default'}`;
+      const lastClick = Number(localStorage.getItem(dedupeKey) || '0');
+      if (Date.now() - lastClick < 30 * 60 * 1000) return;
+      localStorage.setItem(dedupeKey, Date.now().toString());
+      void (supabase as any).from('contact_submissions').insert([{
+        name: 'WhatsApp lead',
+        email: 'whatsapp-click@publicgermany.local',
+        subject: 'WhatsApp click',
+        inquiry_type: 'whatsapp_click',
+        message: `WhatsApp chat opened from ${window.location.pathname}`,
+        status: 'New',
+        lead_source: attribution.lead_source,
+        utm_source: attribution.utm_source,
+        utm_medium: attribution.utm_medium,
+        utm_campaign: attribution.utm_campaign,
+        referral_name: attribution.referral_name,
+        next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      }]);
+    };
+    document.addEventListener('click', handleWhatsAppClick);
+    return () => document.removeEventListener('click', handleWhatsAppClick);
+  }, []);
 
       // Preload most-used routes after auth state is known to avoid cold-start delays
   useEffect(() => {
@@ -188,6 +219,11 @@ const AppRoutes = () => {
         <Route path="/admin" element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/leads" element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminLeads />
           </ProtectedRoute>
         } />
         <Route path="/admin/requests" element={

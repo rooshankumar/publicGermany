@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { getLeadAttribution } from '@/lib/leadCapture';
 
 const QUESTIONS = [
   "Your Bachelor's degree and university name?",
@@ -50,12 +51,23 @@ export default function ProfileCheckForm() {
       return;
     }
     setSaving(true);
+    const attribution = getLeadAttribution();
+    const duplicateKey = `profile-check:${whatsapp.trim().replace(/\D/g, '')}`;
     const { error } = await supabase.from('contact_submissions').insert([{
       name: 'Free profile check',
       email: email.trim() || 'profile-check@publicgermany.local',
       inquiry_type: 'free_profile_check',
       subject: 'Free profile check',
       message: `WhatsApp: ${whatsapp.trim()}\n\n${answersMessage}`,
+      whatsapp: whatsapp.trim(),
+      status: 'New',
+      duplicate_key: duplicateKey,
+      next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      profile_check_answers: QUESTIONS.reduce<Record<string, string>>((result, question, index) => {
+        result[`q${index + 1}`] = `${question} ${answers[index].trim()}`;
+        return result;
+      }, {}),
+      ...attribution,
     }]);
     setSaving(false);
     if (error) {

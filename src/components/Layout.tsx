@@ -21,7 +21,8 @@ import {
   BookOpen,
   Play,
   Wrench,
-  ListChecks
+  ListChecks,
+  MessageCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -92,6 +93,7 @@ const Layout = ({ children }: LayoutProps) => {
   const adminNavItems = [
     { href: '/admin', label: 'Dashboard', icon: Home },
     { href: '/admin/students', label: 'Students', icon: Users },
+    { href: '/admin/leads', label: 'Leads', icon: MessageCircle },
     { href: '/admin/shortlists', label: 'Shortlists', icon: ListChecks },
     { href: '/admin/german-course', label: 'German Course', icon: Youtube },
     { href: '/admin/requests', label: 'Requests', icon: FileBarChart },
