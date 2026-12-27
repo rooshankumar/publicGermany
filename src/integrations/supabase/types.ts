@@ -309,37 +309,70 @@ export type Database = {
       contact_submissions: {
         Row: {
           created_at: string
+          admin_notes: string | null
+          call_outcome: string | null
+          duplicate_key: string | null
           email: string
           id: string
           inquiry_type: string
+          lead_source: string | null
           message: string
           name: string
+          next_followup_at: string | null
+          profile_check_answers: Json | null
+          referral_name: string | null
           status: string
           subject: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
           updated_at: string
+          whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          admin_notes?: string | null
+          call_outcome?: string | null
+          duplicate_key?: string | null
           email: string
           id?: string
           inquiry_type: string
+          lead_source?: string | null
           message: string
           name: string
+          next_followup_at?: string | null
+          profile_check_answers?: Json | null
+          referral_name?: string | null
           status?: string
           subject: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
           updated_at?: string
+          whatsapp?: string | null
         }
         Update: {
           created_at?: string
+          admin_notes?: string | null
+          call_outcome?: string | null
+          duplicate_key?: string | null
           email?: string
           id?: string
           inquiry_type?: string
+          lead_source?: string | null
           message?: string
           name?: string
+          next_followup_at?: string | null
+          profile_check_answers?: Json | null
+          referral_name?: string | null
           status?: string
           subject?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
           updated_at?: string
+          whatsapp?: string | null
         }
         Relationships: []
       }
@@ -1855,6 +1888,7 @@ export type Database = {
       }
       reviews: {
         Row: {
+          achievement_note: string | null
           created_at: string
           id: string
           is_approved: boolean
@@ -1862,11 +1896,13 @@ export type Database = {
           rating: number
           review_text: string
           service_type: string | null
+          university_name: string | null
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          achievement_note?: string | null
           created_at?: string
           id?: string
           is_approved?: boolean
@@ -1874,10 +1910,12 @@ export type Database = {
           rating: number
           review_text: string
           service_type?: string | null
+          university_name?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          achievement_note?: string | null
           created_at?: string
           id?: string
           is_approved?: boolean
@@ -1885,6 +1923,7 @@ export type Database = {
           rating?: number
           review_text?: string
           service_type?: string | null
+          university_name?: string | null
           updated_at?: string
           user_id?: string
         }

@@ -1,16 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 const RefundPolicy: React.FC = () => (
   <div className="min-h-screen bg-background text-foreground">
-    <div className="german-stripe w-full" />
+    <PublicHeader />
     <main className="max-w-3xl mx-auto px-5 sm:px-6 py-8 sm:py-12">
-      <Button asChild variant="ghost" size="sm" className="mb-6 gap-2">
-        <Link to="/"><ArrowLeft className="h-4 w-4" />Back to home</Link>
-      </Button>
-
       <h1 className="text-3xl font-bold">Refund and Cancellation Policy</h1>
       <p className="mt-2 mb-8 text-muted-foreground">Effective Date: December 2026 (Version 2)</p>
 
@@ -95,6 +91,7 @@ const RefundPolicy: React.FC = () => (
         <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
       </p>
     </main>
+    <PublicFooter />
   </div>
 );
 

@@ -46,6 +46,7 @@ type LiveReview = {
   id: string;
   rating: number;
   review_text: string;
+  achievement_note?: string | null;
   service_type: string | null;
   created_at: string;
   profiles?: {
@@ -61,7 +62,7 @@ const useLiveReviews = (limit = 8) => {
     (async () => {
       const { data } = await (supabase as any)
         .from('reviews')
-        .select('id, user_id, rating, review_text, service_type, created_at, profiles ( full_name, avatar_url )')
+        .select('id, user_id, rating, review_text, university_name, achievement_note, service_type, created_at, profiles ( full_name, avatar_url )')
         .eq('is_approved', true)
         .order('created_at', { ascending: false })
         .limit(limit);
@@ -81,7 +82,7 @@ const useLiveReviews = (limit = 8) => {
         const application = applications.find((row) => row.user_id === review.user_id);
         return {
           ...review,
-          university_name: application?.university_name || null,
+          university_name: review.university_name || application?.university_name || null,
         };
       }));
     })();
@@ -94,23 +95,26 @@ const Header: React.FC = () => {
   const [open, setOpen] = useState(false);
   return (
     <header className="pg-blur sticky top-0 z-50 border-b border-pg-sep">
-      <div className="max-w-[1080px] mx-auto flex h-[52px] items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center"><PgLogo /></Link>
+      <div className="mx-auto flex h-16 max-w-[1080px] items-center justify-between gap-2 px-4 sm:px-6 lg:h-[52px]">
+        <Link to="/" className="flex shrink-0 items-center"><PgLogo /></Link>
         <nav className="hidden lg:flex gap-6">
           <Link to="/" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Home</Link>
           <Link to="/services" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Services</Link>
           <Link to="/resources" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Resources</Link>
           <Link to="/blog" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Blog</Link>
+          <a href="#stories" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Stories</a>
           <Link to="/about" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">About</Link>
           <Link to="/contact" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Contact</Link>
         </nav>
-        <div className="flex items-center gap-3">
-          <Link to="/auth" className="hidden sm:inline text-[14px] font-medium text-pg-label2 hover:text-pg-label">Sign in</Link>
-          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="hidden sm:inline-flex pg-btn pg-btn-primary pg-btn-sm">Free profile check</a>
+        <div className="flex shrink-0 items-center gap-2 lg:gap-3">
+          <Link to="/auth" className="hidden text-[14px] font-medium text-pg-label2 hover:text-pg-label lg:inline">Sign in</Link>
+          <Link to="/profile-check" className="hidden pg-btn pg-btn-primary pg-btn-sm lg:inline-flex">Free profile check</Link>
           <FlowerThemeToggle />
           <button
-            className="lg:hidden p-1.5 -mr-1.5"
+            type="button"
+            className="-mr-1.5 p-1.5 lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="w-5 h-5 text-pg-label" /> : <Menu className="w-5 h-5 text-pg-label" />}
@@ -118,16 +122,17 @@ const Header: React.FC = () => {
         </div>
       </div>
       {open && (
-        <div className="lg:hidden absolute left-0 right-0 top-[52px] border-b border-pg-sep bg-pg-bg shadow-lg">
+        <div className="absolute left-0 right-0 top-16 border-b border-pg-sep bg-pg-bg shadow-lg lg:hidden">
           <div className="flex flex-col gap-1 px-6 py-4">
             <Link to="/" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Home</Link>
             <Link to="/services" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Services</Link>
             <Link to="/resources" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Resources</Link>
             <Link to="/blog" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Blog</Link>
+            <a href="#stories" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Stories</a>
             <Link to="/about" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">About</Link>
             <Link to="/contact" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Contact</Link>
             <Link to="/auth" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label sm:hidden">Sign in</Link>
-            <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="mt-2 pg-btn pg-btn-primary w-full">Free profile check</a>
+            <Link to="/profile-check" onClick={() => setOpen(false)} className="mt-2 pg-btn pg-btn-primary w-full">Free profile check</Link>
           </div>
         </div>
       )}
@@ -139,45 +144,43 @@ const Header: React.FC = () => {
 const Hero: React.FC = () => {
   const years = useYearsOfExperience();
   return (
-    <section className="relative overflow-hidden px-6 pt-14 pb-10 text-center">
-      <div className="relative z-10 mx-auto max-w-[1080px]">
-        <div className="mb-5 flex justify-center">
-          <PgLogo />
+    <section className="relative overflow-hidden px-5 py-12 sm:px-6 sm:py-16 lg:py-10">
+      <div className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 lg:min-h-[80vh] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+        <div className="text-center lg:text-left">
+          <div className="mb-5 flex justify-center lg:justify-start">
+            <span className="rounded-full border border-pg-accent/20 bg-pg-accent/10 px-3 py-1.5 text-xs font-semibold text-pg-accent">
+              Your Germany study journey
+            </span>
+          </div>
+          <h1 className="mx-auto mb-4 max-w-[680px] text-[clamp(32px,6vw,52px)] font-bold leading-[1.06] tracking-[-0.02em] text-pg-label lg:mx-0">
+            Study in Germany,<br />without the guesswork<span className="text-pg-accent">.</span>
+          </h1>
+          <p className="mx-auto mb-7 max-w-[520px] text-[18px] text-pg-label2 lg:mx-0">
+            One guided path through APS, university applications, and your visa, start to finish.
+          </p>
+          <div className="mb-6 flex flex-wrap justify-center gap-2.5 lg:justify-start">
+            <Link to="/profile-check" className="pg-btn pg-btn-primary">Free profile check</Link>
+            <a href="#features" className="pg-btn pg-btn-secondary">See how it works</a>
+          </div>
+          <p className="mb-4 text-[12.5px] text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
+          <p className="mx-auto mb-5 max-w-[520px] text-[12.5px] text-pg-label2 lg:mx-0">
+            Nobody can promise an admission or a visa. I plan it properly and do my best.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[13px] text-pg-label3 lg:justify-start">
+            <span><b className="font-semibold text-pg-label2">7-10</b> targeted applications</span>
+            <span className="hidden h-[3px] w-[3px] rounded-full bg-pg-label3 sm:block" />
+            <span><b className="font-semibold text-pg-label2">{years}</b> of experience</span>
+            <span className="hidden h-[3px] w-[3px] rounded-full bg-pg-label3 sm:block" />
+            <span>Since <b className="font-semibold text-pg-label2">April 2024</b></span>
+          </div>
         </div>
-        <h1 className="mx-auto mb-3.5 max-w-[680px] text-[clamp(32px,6vw,52px)] font-bold leading-[1.06] tracking-[-0.02em] text-pg-label">
-          Study in Germany,<br />without the guesswork<span className="text-pg-accent">.</span>
-        </h1>
-        <p className="mx-auto mb-7 max-w-[480px] text-[18px] text-pg-label2">
-          One guided path through APS, university applications, and your visa, start to finish.
-        </p>
-        <div className="mb-6 flex flex-wrap justify-center gap-2.5">
-          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="pg-btn pg-btn-primary">Free profile check on WhatsApp</a>
-          <a href="#features" className="pg-btn pg-btn-secondary">See how it works</a>
-        </div>
-        <p className="mb-5 text-[12.5px] text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
-        <p className="mx-auto mb-5 max-w-[520px] text-[12.5px] text-pg-label2">
-          Nobody can promise an admission or a visa. I plan it properly and do my best.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4 text-[13px] text-pg-label3">
-          <span><b className="font-semibold text-pg-label2">7-10</b> targeted applications</span>
-          <span className="h-[3px] w-[3px] rounded-full bg-pg-label3" />
-          <span><b className="font-semibold text-pg-label2">{years}</b> of experience</span>
-          <span className="h-[3px] w-[3px] rounded-full bg-pg-label3" />
-          <span>Since <b className="font-semibold text-pg-label2">April 2024</b></span>
-        </div>
-        <div className="relative mx-auto mt-8 w-full max-w-[280px] sm:max-w-[310px]">
-          <div className="aspect-[9/16] max-h-[560px] overflow-hidden rounded-[44px] bg-pg-bg2 shadow-xl">
-            <video
+        <div className="relative mx-auto lg:mx-0">
+          <div className="aspect-[9/16] w-[min(100%,360px,42.1875vh)] max-h-[75vh] overflow-hidden rounded-3xl bg-pg-bg2 shadow-2xl lg:w-[min(100%,405px,43.875vh)] lg:max-h-[78vh]">
+            <img
               className="h-full w-full object-cover"
-              src="/kia-welcome.mp4"
-              poster="/kia-welcome-poster.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              loading="lazy"
-              aria-label="Kia welcoming students with a wave"
+              src="/kia-hero-card.png"
+              alt="Kia on a German university campus"
+              fetchPriority="high"
             />
           </div>
           <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-pg-sep bg-pg-bg px-4 py-2 text-sm font-semibold text-pg-label shadow-lg">
@@ -206,7 +209,7 @@ const FEATURES = [
 ] as const;
 
 const Features: React.FC = () => (
-  <section id="features" className="bg-pg-bg2 py-[52px]">
+  <section id="features" className="bg-pg-bg2 py-16 sm:py-20">
     <div className="max-w-[1080px] mx-auto px-6">
       <div className="text-center max-w-[520px] mx-auto mb-8">
         <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-1.5">What's inside</div>
@@ -256,6 +259,7 @@ const ReviewCard: React.FC<{ r: LiveReview }> = ({ r }) => {
           <div className="text-[11.5px] text-pg-label3">
             {university || (r.service_type && r.service_type !== 'general' ? r.service_type : 'Verified student review')}
           </div>
+          {r.achievement_note && <div className="text-[11.5px] text-pg-label3">{r.achievement_note}</div>}
         </div>
       </div>
       <Stars n={Math.max(1, Math.min(5, Math.round(r.rating)))} />
@@ -277,7 +281,7 @@ const Testimonials: React.FC = () => {
   const reviews = useLiveReviews(8);
   if (reviews.length === 0) return null;
   return (
-    <section id="stories" className="py-[52px]">
+    <section id="stories" className="py-16 sm:py-20">
       <div className="max-w-[1080px] mx-auto px-6 mb-6">
         <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-1.5">Testimonials</div>
         <h2 className="text-[clamp(24px,4vw,32px)]">Students share their experience</h2>
@@ -307,7 +311,7 @@ const STEPS = [
 ];
 
 const Process: React.FC = () => (
-  <section className="bg-pg-bg2 py-[52px]">
+  <section className="bg-pg-bg2 py-16 sm:py-20">
     <div className="max-w-[1080px] mx-auto px-6">
       <div className="text-center max-w-[520px] mx-auto mb-8">
         <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-1.5">How it works</div>
@@ -358,7 +362,7 @@ const PartnerServices: React.FC = () => {
   ];
 
   return (
-    <section className="bg-pg-bg2 py-[52px]">
+    <section className="bg-pg-bg2 py-16 sm:py-20">
       <div className="max-w-[1080px] mx-auto px-6">
         <div className="flex justify-between items-start gap-6 mb-9">
           <div>
@@ -413,7 +417,7 @@ const Pricing: React.FC = () => {
   ];
   const cards = packages.length > 0 ? packages : fallbackCards;
   return (
-    <section id="pricing" className="py-[52px]">
+    <section id="pricing" className="py-16 sm:py-20">
       <div className="max-w-[1080px] mx-auto px-6 mb-7">
         <div className="text-center max-w-[520px] mx-auto">
           <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-1.5">Pricing</div>
@@ -480,61 +484,57 @@ const Pricing: React.FC = () => {
 
 // ---------- FAQ ----------
 type FaqItem = { tag: 'What' | 'When' | 'How'; q: string; a: string };
-type FaqStage = 'start' | 'apply' | 'money' | 'after';
-type FaqGroup = { stage: FaqStage; label: string; items: FaqItem[] };
+type FaqCategory = 'general' | 'aps-docs' | 'applications' | 'visa';
+type FaqGroup = { category: FaqCategory; label: string; items: FaqItem[] };
 
-const STAGE_TABS: { id: FaqStage | 'all'; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'start', label: 'Getting Started' },
-  { id: 'apply', label: 'Applications & APS' },
-  { id: 'money', label: 'Money & Visa' },
-  { id: 'after', label: 'Life in Germany' },
+const FAQ_TABS: { id: FaqCategory; label: string }[] = [
+  { id: 'general', label: 'General' },
+  { id: 'aps-docs', label: 'APS & Docs' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'visa', label: 'Visa' },
 ];
 
 const FAQ_GROUPS: FaqGroup[] = [
   {
-    stage: 'start',
-    label: 'Getting Started',
+    category: 'general',
+    label: 'General',
     items: [
       { tag: 'What', q: "What's the first step to studying in Germany?", a: "Build your profile with us - academics, budget, and target course. We'll tell you within days whether Germany's a good fit and what your realistic university shortlist looks like." },
       { tag: 'When', q: 'When should I start the process?', a: 'Ideally 8–12 months before your intake. APS, applications, and visa processing all take time - starting early gives you room for delays without missing intake deadlines.' },
       { tag: 'How', q: 'Do I need to know German to apply?', a: 'Not for English-taught programs. But even A1–A2 German helps with daily life, part-time jobs, and visa interviews - we offer courses from A1 through C1.' },
       { tag: 'What', q: 'Can I apply with a 3-year degree?', a: 'Sometimes. Eligibility depends on university requirements, credit structure, course fit, and APS assessment.' },
-      { tag: 'What', q: 'Do backlogs or a study gap stop me?', a: 'Not automatically. We check the number of backlogs, whether cleared, your gap reason, and the requirements of each target course.' },
-      { tag: 'How', q: 'Is IELTS 6.0 or 6.5 enough?', a: 'It depends on the university and course. Many programmes require 6.5; some accept 6.0 or additional evidence.' },
-      { tag: 'What', q: 'Can I change my field?', a: 'A field change is possible when your degree and application documents show enough relevant knowledge. Course selection matters more after a change.' },
     ],
   },
   {
-    stage: 'apply',
-    label: 'Applications & APS',
+    category: 'aps-docs',
+    label: 'APS & Documents',
     items: [
       { tag: 'What', q: 'Do I need an APS certificate?', a: "Most Indian applicants need APS certification before German universities process their application. We'll confirm if it applies to your specific course and university." },
       { tag: 'How', q: 'Do I need dMAT for APS?', a: 'Only for affected fields. We confirm this from the APS and course requirements before you pay or take the exam.' },
       { tag: 'How', q: 'Do I need uni-assist or VPD?', a: 'Only for universities that use uni-assist or ask for a VPD. We check this before application and publish the exact requirement for your shortlist.' },
       { tag: 'What', q: 'Which documents do I need for applications?', a: 'Academic transcripts, degree certificates, SOP, LORs, CV, language proof (IELTS/German), and APS certificate - the exact list depends on your university and course.' },
-      { tag: 'How', q: 'How many programmes are shortlisted?', a: 'Admission support typically includes approximately 8 shortlisted programmes based on your grades, budget, and course fit. Shortlisting is different from submitting applications; extra applications or changes after submission may incur additional charges.' },
       { tag: 'When', q: 'How long does APS take?', a: 'Typically 4–8 weeks from document submission to certificate, depending on your certificate type and current processing volumes.' },
     ],
   },
   {
-    stage: 'money',
-    label: 'Money & Visa',
+    category: 'applications',
+    label: 'Applications',
     items: [
-      { tag: 'How', q: 'How much money do I need in my blocked account?', a: "The government sets an annual minimum that's revised periodically - we confirm the current exact figure with you when you start your blocked account." },
-      { tag: 'How', q: 'What is the rough total cost?', a: `A rough public-university budget is ₹${STUDY_COST.minimumLakh}–₹${STUDY_COST.maximumLakh} lakh at €1 = ₹${STUDY_COST.exchangeRate}, checked ${STUDY_COST.checkedDate}. It includes preparation and living estimates but excludes consultancy fees and private tuition. Re-check rates and deposits before payment.` },
+      { tag: 'How', q: 'How many programmes are shortlisted?', a: 'Admission support typically includes approximately 8 shortlisted programmes based on your grades, budget, and course fit. Shortlisting is different from submitting applications; extra applications or changes after submission may incur additional charges.' },
+      { tag: 'How', q: 'Is IELTS 6.0 or 6.5 enough?', a: 'It depends on the university and course. Many programmes require 6.5; some accept 6.0 or additional evidence.' },
+      { tag: 'What', q: 'Can I change my field?', a: 'A field change is possible when your degree and application documents show enough relevant knowledge. Course selection matters more after a change.' },
+      { tag: 'What', q: 'Do backlogs or a study gap stop me?', a: 'Not automatically. We check the number of backlogs, whether cleared, your gap reason, and the requirements of each target course.' },
       { tag: 'When', q: 'What is the Winter 2027 timeline?', a: 'Plan IELTS and German language work early, confirm APS and dMAT where required, finish the shortlist, submit applications, prepare for admission, open the blocked account, then apply for your visa.' },
-      { tag: 'How', q: 'Do I need an education loan, or can I self-fund?', a: 'Either works. If you need a loan, we connect you with financing built specifically for Germany-bound students - low interest and minimal insurance requirements.' },
-      { tag: 'When', q: 'How early should I apply for a visa?', a: 'As soon as you have your admission offer - ideally 3 months before your intended travel date, since VFS appointment slots fill up fast in peak season.' },
-      { tag: 'What', q: "What does the visa application need beyond my admission letter?", a: 'Blocked account confirmation, health insurance, accommodation proof, and a visa-specific SOP - we review each document before you submit.' },
     ],
   },
   {
-    stage: 'after',
-    label: 'Life in Germany',
+    category: 'visa',
+    label: 'Visa & Life in Germany',
     items: [
-      { tag: 'How', q: 'Can I work part-time as a student?', a: 'Yes - international students can work up to 140 full or 280 half days per year, which comfortably covers living expenses alongside your studies.' },
-      { tag: 'What', q: 'Can I stay in Germany after graduation?', a: 'Yes - graduates get an 18-month post-study work visa to find a job related to their degree, which can then convert to a work or EU Blue Card visa.' },
+      { tag: 'How', q: 'How much should I budget for Germany?', a: `The government sets an annual blocked-account minimum that's revised periodically. A rough public-university budget is ₹${STUDY_COST.minimumLakh}–₹${STUDY_COST.maximumLakh} lakh at €1 = ₹${STUDY_COST.exchangeRate}, checked ${STUDY_COST.checkedDate}. This includes preparation and living estimates but excludes consultancy fees and private tuition. Re-check rates and deposits before payment.` },
+      { tag: 'How', q: 'Do I need an education loan, or can I self-fund?', a: 'Either works. If you need a loan, we connect you with financing built specifically for Germany-bound students - low interest and minimal insurance requirements.' },
+      { tag: 'When', q: 'When should I apply for my visa, and what will I need?', a: 'Apply as soon as you have your admission offer - ideally 3 months before travel, since VFS slots fill quickly. You will also need blocked-account confirmation, health insurance, accommodation proof, and a visa-specific SOP; we review each document before submission.' },
+      { tag: 'What', q: 'Can I work in Germany during and after my studies?', a: 'International students can work up to 140 full or 280 half days per year. After graduation, eligible graduates can receive an 18-month residence permit to find qualified employment.' },
     ],
   },
 ];
@@ -546,7 +546,7 @@ const TagBadge: React.FC<{ tag: 'What' | 'When' | 'How' }> = ({ tag }) => (
 );
 
 const FAQ: React.FC = () => {
-  const [activeStage, setActiveStage] = useState<FaqStage | 'all'>('all');
+  const [activeCategory, setActiveCategory] = useState<FaqCategory>('general');
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
 
   const toggleItem = useCallback((key: string) => {
@@ -558,12 +558,10 @@ const FAQ: React.FC = () => {
     });
   }, []);
 
-  const visibleGroups = activeStage === 'all'
-    ? FAQ_GROUPS
-    : FAQ_GROUPS.filter((g) => g.stage === activeStage);
+  const visibleGroups = FAQ_GROUPS.filter((group) => group.category === activeCategory);
 
   return (
-    <section id="faq" className="bg-pg-bg2 py-[52px]">
+    <section id="faq" className="bg-pg-bg2 py-16 sm:py-20">
       <div className="max-w-[1080px] mx-auto px-6">
         <div className="max-w-[720px] mx-auto">
           <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-2.5">Questions</div>
@@ -573,14 +571,32 @@ const FAQ: React.FC = () => {
           </p>
         </div>
 
-        {/* Stage tabs */}
-        <div className="max-w-[720px] mx-auto flex gap-2 flex-wrap border-b border-pg-sep pb-4 sm:pb-5 mb-8">
-          {STAGE_TABS.map((tab) => (
+        <div className="mx-auto mb-8 flex max-w-[720px] gap-2 overflow-x-auto pb-2" role="tablist" aria-label="FAQ categories">
+          {FAQ_TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveStage(tab.id)}
-              className={`text-[12.5px] font-semibold px-3.5 py-2 rounded-full border transition-all duration-200 ${
-                activeStage === tab.id
+              type="button"
+              id={`faq-tab-${tab.id}`}
+              role="tab"
+              aria-selected={activeCategory === tab.id}
+              aria-controls={`faq-panel-${tab.id}`}
+              tabIndex={activeCategory === tab.id ? 0 : -1}
+              onClick={() => setActiveCategory(tab.id)}
+              onKeyDown={(event) => {
+                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const currentIndex = FAQ_TABS.findIndex((item) => item.id === tab.id);
+                const nextIndex = event.key === 'Home'
+                  ? 0
+                  : event.key === 'End'
+                    ? FAQ_TABS.length - 1
+                    : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + FAQ_TABS.length) % FAQ_TABS.length;
+                const nextTab = FAQ_TABS[nextIndex];
+                setActiveCategory(nextTab.id);
+                document.getElementById(`faq-tab-${nextTab.id}`)?.focus();
+              }}
+              className={`shrink-0 rounded-full border px-4 py-2 text-[12.5px] font-semibold transition-colors ${
+                activeCategory === tab.id
                   ? 'bg-pg-accent border-pg-accent text-white'
                   : 'bg-pg-bg border-pg-sep text-pg-label2 hover:border-pg-accent hover:text-pg-label'
               }`}
@@ -590,14 +606,16 @@ const FAQ: React.FC = () => {
           ))}
         </div>
 
-        {/* FAQ groups */}
         {visibleGroups.map((group) => (
-          <div key={group.stage} className="max-w-[720px] mx-auto mb-8 last:mb-0">
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-pg-label3 mb-3">
-              {group.label}
-            </div>
+          <div
+            key={group.category}
+            id={`faq-panel-${group.category}`}
+            role="tabpanel"
+            aria-labelledby={`faq-tab-${group.category}`}
+            className="max-w-[720px] mx-auto"
+          >
             {group.items.map((item, i) => {
-              const key = `${group.stage}-${i}`;
+              const key = `${group.category}-${i}`;
               const isOpen = openItems.has(key);
               return (
                 <div
@@ -605,6 +623,7 @@ const FAQ: React.FC = () => {
                   className="bg-pg-bg border border-pg-sep rounded-[12px] mb-2.5 overflow-hidden transition-shadow duration-200 hover:border-pg-accent/40"
                 >
                   <button
+                    type="button"
                     onClick={() => toggleItem(key)}
                     className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 sm:py-4 text-left"
                     aria-expanded={isOpen}
@@ -642,14 +661,14 @@ const FAQ: React.FC = () => {
 
 // ---------- Final CTA ----------
 const FinalCTA: React.FC = () => (
-  <section className="py-[52px]">
+  <section className="py-16 sm:py-20">
     <div className="max-w-[1080px] mx-auto px-6">
       <div className="relative overflow-hidden bg-pg-label text-pg-bg dark:bg-pg-bg3 dark:text-pg-label rounded-[44px] px-5 sm:px-8 py-10 sm:py-11 text-center">
         <img src="/flower.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 animate-[spin_60s_linear_infinite] object-contain opacity-25 motion-reduce:animate-none md:bottom-[-70px] md:right-[-48px] md:h-72 md:w-72" />
         <h2 className="text-pg-bg dark:text-pg-label text-[clamp(22px,3.6vw,30px)] mb-2">Get your free profile check.</h2>
         <p className="text-pg-label3 dark:text-pg-label2 mb-6 text-[15px]">12 questions, no payment, reply within 24 hours.</p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="pg-btn pg-btn-primary">Free profile check on WhatsApp</a>
+          <Link to="/profile-check" className="pg-btn pg-btn-primary">Free profile check</Link>
         </div>
         <p className="mt-5 text-[12.5px] text-pg-label3">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
       </div>
@@ -696,7 +715,7 @@ const Index: React.FC = () => {
     if (meta) meta.setAttribute('content', 'Free profile check for German public universities. Guidance for APS, applications, admission and student visa from Public Germany.');
   }, []);
   return (
-    <div className="safe-bottom md:pb-0 min-h-screen bg-pg-bg text-pg-label">
+    <div className="min-h-screen bg-pg-bg text-pg-label">
       <Header />
       <main>
         <Hero />
@@ -709,17 +728,6 @@ const Index: React.FC = () => {
         <FinalCTA />
       </main>
       <Footer />
-      <nav className="fixed inset-x-0 bottom-0 z-[70] grid grid-cols-3 border-t border-pg-sep bg-pg-bg px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2 md:hidden" aria-label="Quick homepage actions">
-        <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="flex min-h-12 flex-col items-center justify-center text-[11px] font-semibold text-pg-accent">
-          WhatsApp
-        </a>
-        <Link to="/profile-check" className="flex min-h-12 flex-col items-center justify-center border-x border-pg-sep text-[11px] font-semibold text-pg-label">
-          Profile Check
-        </Link>
-        <a href="#pricing" className="flex min-h-12 flex-col items-center justify-center text-[11px] font-semibold text-pg-label">
-          Pricing
-        </a>
-      </nav>
     </div>
   );
 };

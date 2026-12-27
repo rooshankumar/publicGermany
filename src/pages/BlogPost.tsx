@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { getWhatsAppUrl } from '@/lib/publicLinks';
 import PublicHeader from '@/components/PublicHeader';
 import PublicFooter from '@/components/PublicFooter';
 
@@ -262,7 +261,7 @@ const BlogPost = () => {
                         </p>
                       </div>
                       <Button asChild>
-                        <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
+                        <Link to="/profile-check">Free profile check</Link>
                       </Button>
                     </CardContent>
                   </Card>

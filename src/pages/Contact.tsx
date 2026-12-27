@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { ContactForm } from '@/components/ContactForm';
-import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { useEffect } from 'react';
 import SocialLinks from '@/components/SocialLinks';
 import PublicHeader from '@/components/PublicHeader';
@@ -30,7 +29,12 @@ const Contact: React.FC = () => {
             <p className="mt-1">Monday–Saturday, 10:00 AM–7:00 PM IST</p>
             <p className="mt-2">Reply within 24 hours.</p>
           </div>
-          <WhatsAppButton className="mt-5" />
+          <Link
+            to="/profile-check"
+            className="mt-5 inline-flex items-center justify-center rounded-full bg-[#FF6A00] px-5 py-3 font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5"
+          >
+            Start free profile check
+          </Link>
 
           <div className="mt-6 flex flex-col items-start gap-3 text-sm">
             <a href="mailto:publicgermany@outlook.com" className="inline-flex items-center gap-2 text-primary hover:underline">

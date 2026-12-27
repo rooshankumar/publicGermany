@@ -3,20 +3,19 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Calculator, Info, Menu, X } from 'lucide-react';
+import { Calculator, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import logos from '@/assets/logos.png';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
-import { Badge } from '@/components/ui/badge';
-import { Shield, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Layout from '@/components/Layout';
-import { getWhatsAppUrl } from '@/lib/publicLinks';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 const Converter = () => {
   const { profile } = useAuth();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAuthenticated = !!profile;
   
   // German Grade Converter States
@@ -257,7 +256,7 @@ const Converter = () => {
               <p className="text-sm font-semibold text-pg-label">Want me to check your profile?</p>
               <p className="mt-1 text-xs text-pg-label2">A conversion result is not the full university eligibility picture.</p>
               <Button asChild className="mt-3 w-full bg-[#FF6A00] hover:bg-[#D95500]">
-                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Check my profile on WhatsApp</a>
+                <Link to="/profile-check">Start free profile check</Link>
               </Button>
             </CardContent>
           </Card>
@@ -290,92 +289,32 @@ const Converter = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header - Different for authenticated vs public users */}
-      <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm py-3 px-4 md:px-6">
-        <div className="mx-auto w-full max-w-6xl flex items-center justify-between">
-          <Link to={isAuthenticated ? '/dashboard' : '/'} className="flex items-center gap-3">
+      {isAuthenticated ? (
+        <header className="sticky top-0 z-40 w-full border-b bg-background/95 px-4 py-3 backdrop-blur-sm md:px-6">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
+            <Link to="/dashboard" className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-md overflow-hidden shrink-0">
               <img src={logos} alt="publicgermany logo" className="h-full w-full object-contain" />
             </div>
             <div className="flex flex-col leading-tight">
-              {!isAuthenticated && (
-                <Badge className="inline-flex self-start mb-0.5 text-[10px] px-2 py-0 h-5">
-                  <Shield className="w-3 h-3 mr-1" />
-                  Trusted
-                </Badge>
-              )}
               <span className="font-bold text-lg text-foreground">publicgermany</span>
               <span className="text-xs text-muted-foreground">Grade Converter</span>
             </div>
-          </Link>
-
-          {/* Desktop Navigation */}
-          {!isAuthenticated && (
-            <div className="hidden lg:flex items-center gap-4">
-              <Link to="/services" className="text-base font-medium text-foreground/90 hover:text-primary transition-colors">Services</Link>
-              <Link to="/help" className="text-base font-medium text-foreground/90 hover:text-primary transition-colors">Help Center</Link>
-              <Link to="/resources" className="text-base font-medium text-foreground/90 hover:text-primary transition-colors">Resources</Link>
-              <Link to="/contact" className="text-base font-medium text-foreground/90 hover:text-primary transition-colors">Contact</Link>
-              <ThemeToggle variant="icon" />
-              <Button variant="outline" asChild>
-                <Link to="/auth">Sign In</Link>
-              </Button>
-              <Button asChild className="btn-cta">
-                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
-              </Button>
-            </div>
-          )}
-
-          {/* Authenticated user - just theme toggle */}
-          {isAuthenticated && (
+            </Link>
             <div className="flex items-center gap-2">
               <ThemeToggle variant="icon" />
               <Button variant="outline" asChild>
                 <Link to="/dashboard">Dashboard</Link>
               </Button>
             </div>
-          )}
-
-          {/* Mobile menu button for public users */}
-          {!isAuthenticated && (
-            <div className="lg:hidden flex items-center gap-2">
-              <ThemeToggle variant="icon" />
-              <button 
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-2 text-foreground hover:text-primary"
-                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-              >
-                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Mobile Navigation for public users */}
-        {!isAuthenticated && isMenuOpen && (
-          <div className="lg:hidden absolute top-full left-0 right-0 bg-background border-b shadow-lg">
-            <div className="px-4 py-3 space-y-3">
-              <Link to="/services" className="block text-base font-medium text-foreground hover:text-primary">Services</Link>
-              <Link to="/help" className="block text-base font-medium text-foreground hover:text-primary">Help Center</Link>
-              <Link to="/resources" className="block text-base font-medium text-foreground hover:text-primary">Resources</Link>
-              <Link to="/contact" className="block text-base font-medium text-foreground hover:text-primary">Contact</Link>
-              <div className="flex flex-col gap-2 pt-4 border-t">
-                <Button variant="outline" asChild className="w-full">
-                  <Link to="/auth">Sign In</Link>
-                </Button>
-                <Button asChild className="w-full btn-cta">
-                  <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
-                </Button>
-              </div>
-            </div>
           </div>
-        )}
-      </header>
+        </header>
+      ) : <PublicHeader />}
 
-      {/* Main Content */}
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         {converterContent}
       </div>
+      {!isAuthenticated && <PublicFooter />}
     </div>
   );
 };

@@ -1,0 +1,50 @@
+export const PROFILE_CHECK_QUESTIONS = [
+  {
+    prompt: "Your Bachelor's degree and university name?",
+    example: 'B.Tech in Computer Science, Delhi University',
+  },
+  {
+    prompt: 'Your CGPA or percentage?',
+    example: '7.8 CGPA or 78%',
+  },
+  {
+    prompt: 'Degree duration - 3 years or 4 years?',
+    example: '3 years',
+  },
+  {
+    prompt: 'Total credits in your degree?',
+    example: '160 credits',
+  },
+  {
+    prompt: 'Minimum CGPA needed to pass in your university? Mostly 5, some universities 4.',
+    example: '5.0 CGPA',
+  },
+  {
+    prompt: 'IELTS score? If not done, write "pending".',
+    example: '6.5 overall or Pending',
+  },
+  {
+    prompt: 'German level? None / A1 / A2 / B1.',
+    example: 'A2',
+  },
+  {
+    prompt: "Which Master's course do you want in Germany?",
+    example: 'M.Sc. Computer Science',
+  },
+  {
+    prompt: 'APS done? Yes / No / Applied.',
+    example: 'Yes',
+  },
+  {
+    prompt: 'Work experience - how many years?',
+    example: '1 year or Fresher',
+  },
+  {
+    prompt: 'Target intake - Summer 2027 or Winter 2027?',
+    example: 'Winter 2027',
+  },
+  {
+    prompt: 'Any backlogs or study gap?',
+    example: 'No backlogs, 1-year study gap',
+  },
+] as const;

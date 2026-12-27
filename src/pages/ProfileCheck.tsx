@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import ProfileCheckForm from '@/components/ProfileCheckForm';
-import { WhatsAppButton } from '@/components/WhatsAppButton';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 export default function ProfileCheck() {
   useEffect(() => {
@@ -12,9 +11,10 @@ export default function ProfileCheck() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-pg-bg px-5 py-8 text-pg-label">
-      <div className="mx-auto max-w-3xl">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-pg-label2"><ArrowLeft className="h-4 w-4" />Back to home</Link>
+    <div className="min-h-screen bg-pg-bg text-pg-label">
+      <PublicHeader />
+      <main className="px-5 py-8">
+       <div className="mx-auto max-w-3xl">
         <header className="mb-8 mt-6">
           <p className="text-sm font-semibold text-[#FF6A00]">Free profile check</p>
           <h1 className="mt-2 text-4xl font-bold leading-tight">Answer 12 questions. I’ll check your next step.</h1>
@@ -22,8 +22,9 @@ export default function ProfileCheck() {
           <p className="mt-3 max-w-2xl text-sm text-pg-label2">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
         </header>
         <ProfileCheckForm />
-      </div>
-      <WhatsAppButton fixed />
-    </main>
+       </div>
+      </main>
+      <PublicFooter />
+    </div>
   );
 }

@@ -42,7 +42,7 @@ $md$,
   'dMAT Test for Germany: Who Needs It, Dates and Fee',
   'dmat-test-germany-who-needs-dates-fee',
   'aps',
-  'Understand dMAT eligibility, exam dates, fee and preparation for affected Master's fields.',
+  'Understand dMAT eligibility, exam dates, fee and preparation for affected Master''s fields.',
   $md$## What dMAT means
 
 dMAT is an assessment that may apply to students in specific Master's fields. It should not be assumed for every course.

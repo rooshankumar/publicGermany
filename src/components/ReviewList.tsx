@@ -11,6 +11,8 @@ interface Review {
   user_id: string;
   rating: number;
   review_text: string;
+  university_name: string | null;
+  achievement_note: string | null;
   service_type: string | null;
   created_at: string;
   profiles?: {
@@ -38,7 +40,7 @@ export function ReviewList({ limit = 5, serviceType, showTitle = true }: ReviewL
         
         let query = (supabase as any)
           .from('reviews')
-          .select(`id, user_id, rating, review_text, service_type, created_at, profiles ( full_name, avatar_url )`)
+          .select(`id, user_id, rating, review_text, university_name, achievement_note, service_type, created_at, profiles ( full_name, avatar_url )`)
           .eq('is_approved', true)
           .order('created_at', { ascending: false });
 
@@ -175,6 +177,12 @@ export function ReviewList({ limit = 5, serviceType, showTitle = true }: ReviewL
                       {review.rating.toFixed(1)}
                     </span>
                   </div>
+                  {review.university_name && (
+                    <p className="mb-1 text-xs font-medium text-primary">{review.university_name}</p>
+                  )}
+                  {review.achievement_note && (
+                    <p className="mb-3 text-xs text-muted-foreground">{review.achievement_note}</p>
+                  )}
                   <p className="text-sm text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
                     {review.review_text}
                   </p>

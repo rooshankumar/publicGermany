@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
-import logos from '@/assets/logos.png';
 import LanguageCourseCatalog from '@/components/LanguageCourseCatalog';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 const Languages = () => {
   const { service } = useParams();
@@ -37,20 +38,7 @@ const Languages = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-40 w-full border-b bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logos} alt="publicgermany logo" className="h-8 w-8 object-contain" />
-            <span className="text-base font-bold">publicgermany</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm"><Link to="/">Home</Link></Button>
-            <Button asChild variant="outline" size="sm"><Link to="/auth">Sign in</Link></Button>
-          </div>
-        </div>
-        <div className="german-stripe w-full" />
-      </header>
-
+      <PublicHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         <Button
           variant="ghost"
@@ -95,9 +83,7 @@ const Languages = () => {
           </ul>
         </section>}
       </main>
-      <footer className="border-t py-5 text-center text-sm text-muted-foreground">
-        <Link to="/" className="hover:text-foreground">publicgermany</Link>
-      </footer>
+      <PublicFooter />
     </div>
   );
 };

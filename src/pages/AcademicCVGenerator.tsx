@@ -26,7 +26,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import logos from "@/assets/logos.png";
-import { getWhatsAppUrl } from "@/lib/publicLinks";
+import PublicHeader from "@/components/PublicHeader";
 
 const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const SUGGESTED_SECTIONS = ["Academic Research", "Technical Skills", "Academic Projects", "Digital & Research Skills"];
@@ -1558,7 +1558,7 @@ export default function AcademicCVGenerator() {
                 Download CV
               </Button>
               <Button asChild variant="outline" className="hidden lg:inline-flex border-[#FF6A00] text-[#FF6A00]">
-                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Want me to check my profile?</a>
+                <Link to="/profile-check">Want me to check my profile?</Link>
               </Button>
             </div>
           )}
@@ -1569,6 +1569,8 @@ export default function AcademicCVGenerator() {
 
   return (
     <div className="h-screen bg-background overflow-hidden flex flex-col">
+      {profile ? (
+      <>
       <nav className="border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/75 sticky top-0 z-50 py-1.5 px-3 md:px-5">
         <div className="mx-auto w-full max-w-7xl flex items-center justify-between gap-3">
           {/* Left: Brand */}
@@ -1657,7 +1659,7 @@ export default function AcademicCVGenerator() {
                     <Link to="/auth">Sign In</Link>
                   </Button>
                   <Button asChild className="btn-cta text-xs px-3 py-1.5 shadow-sm">
-                    <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
+                    <Link to="/profile-check">Free profile check</Link>
                   </Button>
                 </>
               )}
@@ -1702,7 +1704,7 @@ export default function AcademicCVGenerator() {
                       <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button asChild className="w-full btn-cta">
-                      <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
+                      <Link to="/profile-check">Free profile check</Link>
                     </Button>
                   </div>
                 </>
@@ -1741,6 +1743,20 @@ export default function AcademicCVGenerator() {
       </nav>
 
       <div className="german-stripe" />
+      </>
+      ) : (
+        <>
+          <PublicHeader />
+          {isMobile && (
+            <div className="flex justify-end border-b bg-background px-3 py-1.5">
+              <Button variant="ghost" size="sm" onClick={() => setShowPreview((value) => !value)}>
+                {showPreview ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                {showPreview ? "Edit CV" : "Preview CV"}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-3 overflow-hidden">
         {isMobile ? (

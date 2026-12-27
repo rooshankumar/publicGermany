@@ -11,33 +11,39 @@ export interface Database {
     Tables: {
       reviews: {
         Row: {
+          achievement_note: string | null
           id: string
           user_id: string
           rating: number
           review_text: string
           service_type: string | null
+          university_name: string | null
           is_featured: boolean
           is_approved: boolean
           created_at: string
           updated_at: string
         }
         Insert: {
+          achievement_note?: string | null
           id?: string
           user_id: string
           rating: number
           review_text: string
           service_type?: string | null
+          university_name?: string | null
           is_featured?: boolean
           is_approved?: boolean
           created_at?: string
           updated_at?: string
         }
         Update: {
+          achievement_note?: string | null
           id?: string
           user_id?: string
           rating?: number
           review_text?: string
           service_type?: string | null
+          university_name?: string | null
           is_featured?: boolean
           is_approved?: boolean
           created_at?: string

@@ -1,29 +1,41 @@
-import React, { useEffect, useRef, useState, DragEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { CheckCircle, Upload, Trash2, Eye, Plus, FileText, Loader2 } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Loader2 } from 'lucide-react';
 import { sendEmail } from '@/lib/sendEmail';
-import { Badge } from '@/components/ui/badge';
 
-const DOCUMENT_GROUPS = [
-  { title: 'Personal', keys: ['passport_copy', 'passport_photo', 'signature'] },
-  { title: 'School', keys: ['class_x', 'class_xii'] },
-  { title: "Bachelor's Degree", keys: ['bachelor_degree_certificate', 'bachelor_degree_transcript', 'bachelor_all_sem_marksheets', 'bachelor_module_handbook', 'bachelor_thesis', 'project_major', 'project_minor'] },
-  { title: "Master's Degree", keys: ['master_degree_certificate', 'master_degree_transcript', 'master_all_sem_marksheets'] },
-  { title: 'Language Certificates', keys: ['english_language_certificate', 'german_language_certificate'] },
-  { title: 'Recommendation Letters', keys: ['recommendation_letter_1', 'recommendation_letter_2'] },
-  { title: 'Work Experience', keys: ['work_experience_1', 'work_experience_2'] },
-  { title: 'Official Academic', keys: ['official_grading_certificate', 'ects_conversion_certificate'] },
-  { title: 'Application', keys: ['motivation_letter', 'cv'] },
-  { title: 'APS & Admission', keys: ['aps_certificate', 'admission_letter'] },
-  { title: 'Financial & Insurance', keys: ['financial_proof', 'health_insurance'] },
+export type DocumentCategoryId = 'personal' | 'academic' | 'visa';
+
+export interface AdditionalDocument {
+  id: string;
+  file_name: string;
+  upload_path: string | null;
+  file_url: string | null;
+  status: string | null;
+  admin_notes: string | null;
+}
+
+export const DOCUMENT_CATEGORIES: { id: DocumentCategoryId; label: string; keys: string[] }[] = [
+  { id: 'personal', label: 'Personal', keys: ['passport_copy', 'passport_photo', 'signature'] },
+  {
+    id: 'academic',
+    label: 'Academic',
+    keys: [
+      'class_x', 'class_xii',
+      'bachelor_degree_certificate', 'bachelor_degree_transcript', 'bachelor_all_sem_marksheets',
+      'bachelor_module_handbook', 'bachelor_thesis', 'project_major', 'project_minor',
+      'master_degree_certificate', 'master_degree_transcript', 'master_all_sem_marksheets',
+      'english_language_certificate', 'german_language_certificate',
+      'recommendation_letter_1', 'recommendation_letter_2',
+      'work_experience_1', 'work_experience_2',
+      'official_grading_certificate', 'ects_conversion_certificate',
+      'motivation_letter', 'cv',
+    ],
+  },
+  { id: 'visa', label: 'Visa', keys: ['aps_certificate', 'admission_letter', 'financial_proof', 'health_insurance'] },
 ];
 
 export const DOCUMENTS = [
@@ -134,71 +146,33 @@ interface DocumentMeta {
   file_name: string;
   upload_path?: string;
   status?: 'pending' | 'approved' | 'rejected';
+  admin_notes?: string | null;
 }
 
 interface APSProps {
-  displayName?: string;
+  activeCategory: DocumentCategoryId;
   requiredDocuments?: RequiredDocumentDef[];
-  additionalDocs?: any[];
+  additionalDocs?: AdditionalDocument[];
   onUploadAdditional?: () => void;
-  onDeleteAdditional?: (doc: any) => void;
-  notesSlot?: React.ReactNode;
+  onReplaceAdditional?: (doc: AdditionalDocument) => void;
 }
 
-// Delete button with confirmation dialog (defined outside component to avoid recreation)
-function DeleteButton({ onDelete, loading }: { onDelete: () => void; loading: boolean }) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] text-destructive hover:text-destructive/80" disabled={loading}>
-          <Trash2 className="h-3 w-3" />
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-sm">Delete this document?</AlertDialogTitle>
-          <AlertDialogDescription className="text-xs">
-            This action cannot be undone. The file will be permanently removed.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="h-8 text-xs">Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onDelete} className="h-8 text-xs bg-destructive hover:bg-destructive/90">
-            {loading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
-function APSRequiredDocuments({ displayName, requiredDocuments, additionalDocs = [], onUploadAdditional, onDeleteAdditional, notesSlot }: APSProps) {
+function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDocs = [], onUploadAdditional, onReplaceAdditional }: APSProps) {
   const { profile } = useAuth();
   const { toast } = useToast();
   const [docs, setDocs] = useState<Record<string, DocumentMeta | null>>({});
   const [loadingDoc, setLoadingDoc] = useState<string | null>(null);
   const [fetching, setFetching] = useState(true);
-  const [selectedFiles, setSelectedFiles] = useState<Record<string, File | null>>({});
   const initialLoadDone = useRef(false);
   const requiredList = requiredDocuments && requiredDocuments.length > 0 ? requiredDocuments : (DOCUMENTS as RequiredDocumentDef[]);
+  const activeCategoryConfig = DOCUMENT_CATEGORIES.find(category => category.id === activeCategory);
+  const categoryDocs = activeCategoryConfig
+    ? activeCategoryConfig.keys.map(key => requiredList.find(document => document.key === key)).filter(Boolean) as RequiredDocumentDef[]
+    : [];
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB (matches Supabase Storage default limit)
 
-  // Helper: status pill
-  const renderStatusPill = (status?: string) => {
-    const s = ((status || 'pending') as 'pending' | 'approved' | 'rejected');
-    const base = 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border';
-    const classes =
-      s === 'approved'
-        ? 'bg-pg-success/10 text-pg-success border-pg-success/30'
-        : s === 'rejected'
-        ? 'bg-pg-error/10 text-pg-error border-pg-error/30'
-        : 'bg-pg-gold/10 text-pg-gold border-pg-gold/30';
-    const label = s.charAt(0).toUpperCase() + s.slice(1);
-    return <span className={`${base} ${classes}`}>{label}</span>;
-  };
-
-  const fetchDocs = async () => {
+  const fetchDocs = useCallback(async () => {
     if (!profile?.user_id) return;
     // Only show loading skeleton on first load, not on re-fetches
     if (!initialLoadDone.current) setFetching(true);
@@ -211,7 +185,7 @@ function APSRequiredDocuments({ displayName, requiredDocuments, additionalDocs =
       const docMap: Record<string, DocumentMeta | null> = {};
       requiredList.forEach(doc => { docMap[doc.key] = null; });
       if (data && data.length > 0) {
-        data.forEach((doc: any) => {
+        data.forEach((doc) => {
           if (doc.category in docMap) docMap[doc.category] = doc;
         });
       }
@@ -222,7 +196,7 @@ function APSRequiredDocuments({ displayName, requiredDocuments, additionalDocs =
       setFetching(false);
       initialLoadDone.current = true;
     }
-  };
+  }, [profile?.user_id, requiredList]);
 
   useEffect(() => {
     fetchDocs();
@@ -232,7 +206,7 @@ function APSRequiredDocuments({ displayName, requiredDocuments, additionalDocs =
       .on('postgres_changes', { event: '*', schema: 'public', table: 'documents', filter: `user_id=eq.${profile.user_id}` }, () => fetchDocs())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [profile?.user_id]);
+  }, [profile?.user_id, fetchDocs]);
 
   const handleUpload = async (key: string, file: File) => {
     if (!profile?.user_id) {
@@ -294,7 +268,7 @@ function APSRequiredDocuments({ displayName, requiredDocuments, additionalDocs =
       if (dbError) { console.error('Database error:', dbError); throw new Error('Failed to save document metadata'); }
 
       // Only NOW delete the old file (after new upload succeeded)
-      const existingDoc = docs[key] as any;
+      const existingDoc = docs[key];
       if (existingDoc?.upload_path) {
         try { await supabase.storage.from('documents').remove([existingDoc.upload_path]); } catch (e) { console.warn('Failed to delete old file:', e); }
       }
@@ -323,324 +297,178 @@ function APSRequiredDocuments({ displayName, requiredDocuments, additionalDocs =
     } finally { setLoadingDoc(null); }
   };
 
-  const handleDelete = async (key: string) => {
-    if (!profile?.user_id || !docs[key]) {
-      toast({ title: 'Error', description: 'User not authenticated or document not found', variant: 'destructive' });
-      return;
-    }
-    setLoadingDoc(key);
-    try {
-      const doc = docs[key]!;
-      if (doc.upload_path) { await supabase.storage.from('documents').remove([doc.upload_path]).catch(e => console.error(e)); }
-      const { error: dbError } = await supabase.from('documents').delete().eq('id', doc.id);
-      if (dbError) throw new Error('Failed to remove document from database');
-      setDocs(prev => ({ ...prev, [key]: null }));
-      await fetchDocs();
-      toast({ title: 'Document deleted' });
-    } catch (error) {
-      console.error('Error in handleDelete:', error);
-      toast({
-        title: 'Delete failed',
-        description: error instanceof Error ? error.message : 'Unknown error occurred.',
-        variant: 'destructive',
-      });
-    } finally { setLoadingDoc(null); }
-  };
-
-  // Upload after selecting a file
-  const triggerUpload = (key: string) => {
-    if (selectedFiles[key]) {
-      handleUpload(key, selectedFiles[key]!);
-      setSelectedFiles(prev => ({ ...prev, [key]: null }));
-    }
-  };
-
   // Render a single document row
   const renderDocRow = (doc: RequiredDocumentDef) => {
     const docData = docs[doc.key];
-    const status = (docData as any)?.status;
-    const isApproved = status === 'approved';
-    const isRejected = status === 'rejected';
-    const adminNotes = (docData as any)?.admin_notes;
-    
+    const status = docData?.status || 'pending';
+    const dotColor = status === 'approved'
+      ? 'bg-pg-success'
+      : status === 'rejected'
+        ? 'bg-pg-error'
+        : 'bg-orange-500';
+
     return (
-      <div key={doc.key} className="py-2 px-2 rounded-lg hover:bg-muted/30 transition-colors">
-        <div className="flex items-center justify-between gap-1.5 min-h-[36px]">
-          {/* Left: label + status */}
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <span className="text-[11px] sm:text-sm truncate leading-tight">{doc.label}</span>
-            {docData && <span className="flex-shrink-0">{renderStatusPill(status)}</span>}
-            {isApproved && (
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-pg-success/10 text-pg-success border border-pg-success/30 font-medium">
-                Verified
-              </Badge>
-            )}
-          </div>
-          {/* Right: actions */}
-          <div className="flex items-center gap-1 flex-shrink-0">
-            {docData ? (
-              <>
-                <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]"
-                  onClick={async () => {
-                    const pathOrUrl = (docData as any).upload_path || docData.file_url;
-                    if (pathOrUrl) {
-                      try {
-                        const { data } = await supabase.storage.from('documents').createSignedUrl(pathOrUrl, 60);
-                        if (data?.signedUrl) window.open(data.signedUrl, '_blank');
-                        else window.open(docData.file_url, '_blank');
-                      } catch { window.open(docData.file_url, '_blank'); }
-                    }
-                  }}
-                >
-                  <Eye className="h-3 w-3 mr-0.5" /> View
-                </Button>
-                {/* Show upload button for rejected so they can re-upload */}
-                {!isApproved && (
-                  <DocumentDropZone 
-                    docKey={doc.key}
-                    accept={doc.accept}
-                    onFileSelect={file => setSelectedFiles(prev => ({ ...prev, [doc.key]: file }))}
-                    onUpload={() => triggerUpload(doc.key)}
-                    selectedFile={selectedFiles[doc.key]} 
-                    loading={loadingDoc === doc.key} 
-                    maxFiles={doc.maxFiles}
-                    compact={true}
-                  />
-                )}
-                {!isApproved && (
-                  <DeleteButton onDelete={() => handleDelete(doc.key)} loading={loadingDoc === doc.key} />
-                )}
-              </>
-            ) : (
-              <DocumentDropZone 
-                docKey={doc.key}
-                accept={doc.accept}
-                onFileSelect={file => setSelectedFiles(prev => ({ ...prev, [doc.key]: file }))}
-                onUpload={() => triggerUpload(doc.key)}
-                selectedFile={selectedFiles[doc.key]} 
-                loading={loadingDoc === doc.key} 
-                maxFiles={doc.maxFiles}
-              />
-            )}
-          </div>
+      <div key={doc.key} className="flex min-h-14 items-center justify-between gap-3 px-1">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${dotColor}`}
+            role="img"
+            aria-label={status}
+            title={docData?.admin_notes && status === 'rejected' ? `Rejected: ${docData.admin_notes}` : status}
+          />
+          <span className="truncate text-sm">{doc.label}</span>
         </div>
-        {/* Show admin rejection notes */}
-        {isRejected && adminNotes && (
-          <p className="text-[10px] text-destructive mt-1 px-1">Reason: {adminNotes}</p>
-        )}
+        <DocumentActionButton
+          accept={doc.accept}
+          hasDocument={!!docData}
+          loading={loadingDoc === doc.key}
+          onUpload={(file) => handleUpload(doc.key, file)}
+          onView={() => docData && openDocument(docData.upload_path, docData.file_url)}
+        />
       </div>
     );
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto pb-16 md:pb-0">
-      <div className="bg-card rounded-lg shadow-sm p-3 md:p-6 border border-border">
-        <h2 className="text-base md:text-lg font-semibold">Required Documents</h2>
-        <p className="text-xs text-muted-foreground mb-3">Upload clear, legible copies for review.</p>
-
-        {/* Notes slot - integrated at the top of the card */}
-        {notesSlot && <div className="mb-4">{notesSlot}</div>}
-
-        {/* Loading state */}
-        {fetching ? (
-          <div className="space-y-3 py-6">
-            <div className="flex items-center gap-2 py-2 px-1">
-              <div className="h-3 w-20 bg-muted rounded animate-pulse" />
-              <div className="h-3 w-8 bg-muted rounded animate-pulse" />
+    <div className="w-full">
+      {fetching ? (
+        <div className="divide-y divide-border/60 rounded-lg border px-4">
+          {categoryDocs.map(document => (
+            <div key={document.key} className="flex min-h-14 items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-muted animate-pulse" />
+                <span className="h-4 w-40 max-w-[55vw] rounded bg-muted animate-pulse" />
+              </div>
+              <span className="h-11 w-20 rounded-md bg-muted animate-pulse" />
             </div>
-            {[1, 2, 3].map(i => (
-              <div key={i} className="flex items-center justify-between py-3 px-2">
-                <div className="h-4 w-40 bg-muted rounded animate-pulse" />
-                <div className="h-6 w-16 bg-muted rounded animate-pulse" />
-              </div>
-            ))}
-          </div>
-        ) : (
-        <div className="divide-y divide-border/60">
-          {DOCUMENT_GROUPS.map(group => {
-            const groupDocs = group.keys.map(key => requiredList.find(d => d.key === key)).filter(Boolean) as RequiredDocumentDef[];
-            if (groupDocs.length === 0) return null;
-            const uploaded = groupDocs.filter(d => docs[d.key]?.status === 'approved').length;
-            return (
-              <div key={group.title}>
-                {/* Category header */}
-                <div className="flex items-center gap-2 py-1.5 px-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group.title}</span>
-                  <span className="text-[10px] text-muted-foreground/60">({uploaded}/{groupDocs.length})</span>
-                  {uploaded === groupDocs.length && <CheckCircle className="h-3 w-3 text-pg-success" />}
-                </div>
-                {/* Document rows */}
-                <div className="space-y-0.5 pb-1.5">
-                  {groupDocs.map(doc => renderDocRow(doc))}
-                </div>
-              </div>
-            );
-          })}
+          ))}
         </div>
-        )}
+      ) : (
+        <div className="divide-y divide-border/60 rounded-lg border px-4">
+          {categoryDocs.map(renderDocRow)}
+        </div>
+      )}
 
-        {/* Additional Documents Section */}
-        {onUploadAdditional && (
-          <div className="mt-4 pt-3 border-t">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold flex items-center gap-1.5">
-                <Plus className="h-3.5 w-3.5" />
-                Additional Documents
-              </h3>
-              <Button onClick={onUploadAdditional} size="sm" variant="default" className="h-7 text-xs px-2">
-                <Upload className="h-3 w-3 mr-1" /> Add
-              </Button>
-            </div>
-
-            {additionalDocs.length === 0 ? (
-              <div className="text-center py-4 text-muted-foreground border rounded-lg bg-muted/10">
-                <FileText className="h-6 w-6 mx-auto mb-1 opacity-40" />
-                <p className="text-xs">No additional documents</p>
-              </div>
-            ) : (
-              <div className="space-y-1">
-                {additionalDocs.map((doc: any) => (
-                  <div key={doc.id} className="flex items-center justify-between gap-2 p-2 border rounded-lg bg-background">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <FileText className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-medium truncate">{doc.file_name}</p>
-                          <Badge variant={doc.status === 'approved' ? 'secondary' : doc.status === 'rejected' ? 'destructive' : 'outline'} className="capitalize text-[10px] px-1.5 py-0">{doc.status || 'pending'}</Badge>
-                        </div>
-                        {doc.admin_notes && doc.status === 'rejected' && <p className="text-[10px] text-destructive truncate">Admin: {doc.admin_notes}</p>}
-                      </div>
+      {activeCategory === 'academic' && onUploadAdditional && (
+        <section className="mt-6">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium">Additional documents</h2>
+            <Button onClick={onUploadAdditional} variant="outline" className="min-h-11 px-4">
+              Add document
+            </Button>
+          </div>
+          {additionalDocs.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">No additional documents</p>
+          ) : (
+            <div className="divide-y divide-border/60 rounded-lg border px-4">
+              {additionalDocs.map((document) => {
+                const status = document.status || 'pending';
+                const dotColor = status === 'approved'
+                  ? 'bg-pg-success'
+                  : status === 'rejected'
+                    ? 'bg-pg-error'
+                    : 'bg-orange-500';
+                return (
+                  <div key={document.id} className="flex min-h-14 items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${dotColor}`}
+                        role="img"
+                        aria-label={status}
+                        title={document.admin_notes && status === 'rejected' ? `Rejected: ${document.admin_notes}` : status}
+                      />
+                      <span className="truncate text-sm">{document.file_name}</span>
                     </div>
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      {doc.status === 'approved' ? (
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-pg-success/10 text-pg-success border border-pg-success/30 font-medium">
-                          Verified
-                        </Badge>
-                      ) : (
-                        <>
-                          <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]"
-                            onClick={async () => {
-                              const { data } = await supabase.storage.from('documents').createSignedUrl(doc.upload_path, 300);
-                              if (data?.signedUrl) window.open(data.signedUrl, '_blank');
-                            }}
-                          >
-                            View
-                          </Button>
-                          <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] text-destructive hover:text-destructive/80" onClick={() => onDeleteAdditional?.(doc)}>
-                            Delete
-                          </Button>
-                        </>
-                      )}
-                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="min-h-11 min-w-28 px-3 text-xs">
+                          View / Replace
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => openDocument(document.upload_path, document.file_url)}>
+                          View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onReplaceAdditional?.(document)}>
+                          Replace
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Footer hint */}
-        <div className="mt-3 pt-2 border-t text-[10px] text-muted-foreground flex flex-wrap gap-x-3">
-          <span>Accepted: PDF, DOC, DOCX, Images</span>
-          <span>Signature: PDF &amp; Images</span>
-        </div>
-      </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
 
-// Minimal drag-and-drop upload box
-type DropZoneProps = {
-  docKey: string;
+function DocumentActionButton({
+  accept,
+  hasDocument,
+  loading,
+  onUpload,
+  onView,
+}: {
   accept?: string;
-  onFileSelect: (file: File) => void;
-  onUpload: () => void;
-  selectedFile: File | null;
+  hasDocument: boolean;
   loading: boolean;
-  maxFiles: number;
-  compact?: boolean;
-};
-
-function DocumentDropZone({ docKey, accept, onFileSelect, onUpload, selectedFile, loading, maxFiles, compact }: DropZoneProps) {
+  onUpload: (file: File) => void;
+  onView: () => void;
+}) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [dragActive, setDragActive] = useState(false);
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) onFileSelect(e.dataTransfer.files[0]);
-  };
-
-  const acceptString = accept || "application/pdf,image/*,.doc,.docx";
-
-  if (compact) {
-    return (
-      <>
-        {!selectedFile ? (
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-6 px-2 text-[10px]"
-            onClick={() => inputRef.current?.click()}
-            disabled={loading}
-          >
-            <Upload className="h-3 w-3 mr-0.5" /> Re-upload
-          </Button>
-        ) : (
-          <div className="flex items-center gap-0.5">
-            <span className="text-[10px] text-primary truncate max-w-[50px] hidden sm:inline">{selectedFile.name}</span>
-            <Button size="sm" variant="ghost" className="h-6 w-6 p-0"
-              onClick={e => { e.stopPropagation(); onFileSelect(null as any); }}
-              title="Cancel"
-            >✕</Button>
-            <Button size="sm" variant="default" className="h-6 px-1.5 text-[10px]"
-              onClick={e => { e.stopPropagation(); onUpload(); }}
-              disabled={loading}
-            ><Upload className="h-3 w-3" /></Button>
-          </div>
-        )}
-        <input ref={inputRef} type="file" accept={acceptString} className="hidden"
-          onChange={e => { if (e.target.files && e.target.files[0]) onFileSelect(e.target.files[0]); }}
-          disabled={loading}
-        />
-      </>
-    );
-  }
-
   return (
-    <div className="w-full">
-      {!selectedFile ? (
-        <div
-          className={'flex items-center border border-dashed rounded-md px-1.5 py-1 transition-colors gap-0.5 ' + (dragActive ? 'border-ring bg-accent/30' : 'border-border bg-background')}
-          onDragOver={e => { e.preventDefault(); setDragActive(true); }}
-          onDragLeave={e => { e.preventDefault(); setDragActive(false); }}
-          onDrop={handleDrop}
-          onClick={() => inputRef.current?.click()}
-          style={{ cursor: 'pointer' }}
-          title="Upload file"
-        >
-          <Upload className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-          <span className="text-[10px] sm:text-[11px] text-muted-foreground whitespace-nowrap hidden sm:inline"><span className="text-primary underline">Click</span> or drop</span>
-          <input ref={inputRef} type="file" accept={acceptString} className="hidden"
-            onChange={e => { if (e.target.files && e.target.files[0]) onFileSelect(e.target.files[0]); }}
-            disabled={loading}
-          />
-        </div>
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept || 'application/pdf,image/*,.doc,.docx'}
+        className="hidden"
+        disabled={loading}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) onUpload(file);
+        }}
+      />
+      {hasDocument ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="min-h-11 min-w-28 px-3 text-xs" disabled={loading}>
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'View / Replace'}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={onView}>View</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => inputRef.current?.click()}>Replace</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : (
-        <div className="flex items-center gap-0.5">
-          <span className="text-[10px] text-primary truncate max-w-[70px] hidden sm:inline">{selectedFile.name}</span>
-          <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-[10px]"
-            onClick={e => { e.stopPropagation(); onFileSelect(null as any); }}
-            title="Cancel"
-          >✕</Button>
-          <Button size="sm" variant="default" className="h-6 px-1.5 text-[10px] min-w-0"
-            onClick={e => { e.stopPropagation(); onUpload(); }}
-            disabled={loading}
-          ><Upload className="h-3 w-3 sm:mr-0.5" /><span className="hidden sm:inline">Upload</span></Button>
-        </div>
+        <Button
+          variant="outline"
+          className="min-h-11 min-w-20 px-3"
+          disabled={loading}
+          onClick={() => inputRef.current?.click()}
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Upload'}
+        </Button>
       )}
-    </div>
+    </>
   );
+}
+
+async function openDocument(pathOrUrl?: string, fallbackUrl?: string) {
+  if (!pathOrUrl) return;
+  const { data, error } = await supabase.storage.from('documents').createSignedUrl(pathOrUrl, 60);
+  if (error) {
+    console.error('Failed to create a document link:', error);
+    if (fallbackUrl) window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  const url = data?.signedUrl || fallbackUrl;
+  if (url) window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 export default APSRequiredDocuments;

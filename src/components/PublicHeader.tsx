@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import PgLogo from '@/components/PgLogo';
 import FlowerThemeToggle from '@/components/FlowerThemeToggle';
-import { getWhatsAppUrl } from '@/lib/publicLinks';
 
 const PUBLIC_NAV = [
   { label: 'Home', href: '/' },
@@ -18,7 +17,7 @@ export default function PublicHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-50 border-b border-pg-sep bg-pg-bg/95 backdrop-blur">
-      <div className="mx-auto flex h-[52px] max-w-[1080px] items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1080px] items-center justify-between gap-2 px-4 sm:px-6 lg:h-[52px]">
         <Link to="/" className="flex items-center" aria-label="Public Germany home">
           <PgLogo />
         </Link>
@@ -28,26 +27,17 @@ export default function PublicHeader() {
               {item.label}
             </Link>
           ))}
-          <Link
-            to="/auth"
-            onClick={() => setOpen(false)}
-            className="py-2 text-[15px] font-medium text-pg-label sm:hidden"
-          >
-            Sign in
-          </Link>
         </nav>
-        <div className="flex items-center gap-2">
-          <Link to="/auth" className="hidden text-[14px] font-medium text-pg-label2 hover:text-pg-label sm:inline">
+        <div className="flex shrink-0 items-center gap-2">
+          <Link to="/auth" className="hidden text-[14px] font-medium text-pg-label2 hover:text-pg-label lg:inline">
             Sign in
           </Link>
-          <a
-            href={getWhatsAppUrl()}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden rounded-full bg-[#FF6A00] px-4 py-2 text-[13px] font-semibold text-white sm:inline-flex"
+          <Link
+            to="/profile-check"
+            className="hidden rounded-full bg-[#FF6A00] px-4 py-2 text-[13px] font-semibold text-white lg:inline-flex"
           >
             Free profile check
-          </a>
+          </Link>
           <FlowerThemeToggle />
           <button
             type="button"
@@ -73,15 +63,20 @@ export default function PublicHeader() {
                 {item.label}
               </Link>
             ))}
-            <a
-              href={getWhatsAppUrl()}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/auth"
+              onClick={() => setOpen(false)}
+              className="py-2 text-[15px] font-medium text-pg-label"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/profile-check"
               onClick={() => setOpen(false)}
               className="mt-2 rounded-full bg-[#FF6A00] px-5 py-3 text-center font-semibold text-white"
             >
-              Free profile check on WhatsApp
-            </a>
+              Free profile check
+            </Link>
           </div>
         </nav>
       )}

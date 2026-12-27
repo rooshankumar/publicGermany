@@ -6,33 +6,38 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, FileCheck, FileX, FileClock, RotateCw } from 'lucide-react';
 import Layout from '@/components/Layout';
-import APSRequiredDocuments, { DOCUMENTS } from '@/components/APSRequiredDocuments';
+import APSRequiredDocuments, {
+  DOCUMENTS,
+  DOCUMENT_CATEGORIES,
+  type AdditionalDocument,
+  type DocumentCategoryId,
+} from '@/components/APSRequiredDocuments';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import StudentNotes from '@/components/StudentNotes';
 
-// Debounce utility (defined outside component to avoid recreation on every render)
-const debounce = <F extends (...args: any[]) => void>(fn: F, delay = 300) => {
+type UserDocument = {
+  id: string;
+  category: string | null;
+  file_url: string | null;
+  file_name: string | null;
+  upload_path: string | null;
+  status: string | null;
+};
+
+const debounce = (fn: () => void, delay = 300) => {
   let t: ReturnType<typeof setTimeout>;
-  return (...args: Parameters<F>) => {
+  return () => {
     clearTimeout(t);
-    t = setTimeout(() => fn(...args), delay);
+    t = setTimeout(fn, delay);
   };
 };
 
 const Documents = () => {
   const { profile } = useAuth();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
-  const [userDocs, setUserDocs] = useState<Record<string, any | null>>({});
-  const [documentStats, setDocumentStats] = useState({
-    total: 0,
-    uploaded: 0,
-    pending: 0,
-    rejected: 0
-  });
+  const [userDocs, setUserDocs] = useState<Record<string, UserDocument | null>>({});
+  const [activeCategory, setActiveCategory] = useState<DocumentCategoryId>('personal');
   
   // Additional documents state
   const [showUploadDialog, setShowUploadDialog] = useState(false);
@@ -40,10 +45,11 @@ const Documents = () => {
   const [customFileName, setCustomFileName] = useState('');
   const [uploading, setUploading] = useState(false);
   const [additionalUploadProgress, setAdditionalUploadProgress] = useState(0);
-  const [additionalDocs, setAdditionalDocs] = useState<any[]>([]);
+  const [additionalDocs, setAdditionalDocs] = useState<AdditionalDocument[]>([]);
+  const [editingAdditionalDoc, setEditingAdditionalDoc] = useState<AdditionalDocument | null>(null);
 
-  const fetchUserDocs = async () => {
-    if (!profile?.user_id) return [] as any[];
+  const fetchUserDocs = async (): Promise<UserDocument[]> => {
+    if (!profile?.user_id) return [];
     const { data, error } = await supabase
       .from('documents')
       .select('id, category, file_url, file_name, upload_path, status')
@@ -52,7 +58,7 @@ const Documents = () => {
     return data || [];
   };
 
-  const docsQuery = useQuery({
+  const { data: fetchedDocuments, refetch: refetchDocuments } = useQuery({
     queryKey: ['documents', profile?.user_id],
     queryFn: fetchUserDocs,
     enabled: !!profile?.user_id,
@@ -60,57 +66,24 @@ const Documents = () => {
 
   // Map fetched docs into a keyed object for quick status lookups
   useEffect(() => {
-    const data = (docsQuery.data as any[]) || [];
-    const map: Record<string, any | null> = {};
+    const data = fetchedDocuments || [];
+    const map: Record<string, UserDocument | null> = {};
     DOCUMENTS.forEach(d => { map[d.key] = null; });
-    data.forEach((d: any) => {
+    data.forEach((d) => {
       if (d?.category && d.file_url) map[d.category] = d;
     });
     setUserDocs(map);
-  }, [docsQuery.data]);
+  }, [fetchedDocuments]);
 
   // Realtime refetch with debounce
   useEffect(() => {
     if (!profile?.user_id) return;
     const channel = supabase
       .channel(`documents-user-${profile.user_id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'documents', filter: `user_id=eq.${profile.user_id}` }, debounce(() => docsQuery.refetch(), 400))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'documents', filter: `user_id=eq.${profile.user_id}` }, debounce(() => { void refetchDocuments(); }, 400))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [profile?.user_id]);
-
-  // Calculate document statistics using status
-  useEffect(() => {
-    const requiredKeys = DOCUMENTS.map(d => d.key);
-    const total = requiredKeys.length;
-    let approved = 0;
-    let pending = 0;
-    let rejected = 0;
-    requiredKeys.forEach((k) => {
-      const d = userDocs[k] as any | null;
-      if (!d) return;
-      const st = (d.status || 'pending') as string;
-      if (st === 'approved') approved += 1;
-      else if (st === 'rejected') rejected += 1;
-      else pending += 1;
-    });
-    setDocumentStats({ total, uploaded: approved, pending, rejected });
-  }, [userDocs]);
-
-  // Refresh document list
-  const refreshDocuments = async () => {
-    if (!profile?.user_id) return;
-    try {
-      setLoading(true);
-      await docsQuery.refetch();
-      toast({ title: 'Documents refreshed', description: 'Your document list has been updated.' });
-    } catch (error) {
-      console.error('Error refreshing documents:', error);
-      toast({ title: 'Error', description: 'Failed to refresh documents. Please try again.', variant: 'destructive' });
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [profile?.user_id, refetchDocuments]);
 
   // Fetch additional documents
   useEffect(() => {
@@ -123,7 +96,7 @@ const Documents = () => {
         .eq('module', 'additional_documents')
         .order('created_at', { ascending: false });
       if (!result.error && result.data) {
-        setAdditionalDocs(result.data as any[]);
+        setAdditionalDocs(result.data);
       }
     };
     fetchAdditionalDocs();
@@ -139,9 +112,10 @@ const Documents = () => {
   };
 
   // Reset form when dialog opens
-  const handleOpenDialog = () => {
+  const handleOpenDialog = (document: AdditionalDocument | null = null) => {
+    setEditingAdditionalDoc(document);
     setSelectedFile(null);
-    setCustomFileName('');
+    setCustomFileName(document?.file_name || '');
     setAdditionalUploadProgress(0);
     setShowUploadDialog(true);
   };
@@ -170,7 +144,15 @@ const Documents = () => {
       const fileExt = selectedFile.name.split('.').pop();
       const firstName = profile?.full_name?.split(' ')[0] || 'user';
       
-      let finalFileName = customFileName.trim();
+      let documentName = customFileName.trim();
+      if (editingAdditionalDoc) {
+        const firstNamePrefix = `${firstName}_`;
+        if (documentName.startsWith(firstNamePrefix)) {
+          documentName = documentName.slice(firstNamePrefix.length);
+        }
+        documentName = documentName.replace(/\.[a-zA-Z0-9]+$/, '');
+      }
+      let finalFileName = documentName;
       const hasExtension = /\.[a-zA-Z0-9]+$/.test(finalFileName);
       if (!hasExtension && fileExt) {
         finalFileName = `${finalFileName}.${fileExt}`;
@@ -178,7 +160,7 @@ const Documents = () => {
       
       const sanitizedName = finalFileName.replace(/[^a-zA-Z0-9.]/g, '_');
       const fileName = `${firstName}_${sanitizedName}`;
-      const filePath = `additional/${profile.user_id}/${fileName}`;
+      const filePath = `additional/${profile.user_id}/${Date.now()}_${fileName}`;
 
       setAdditionalUploadProgress(30);
       
@@ -196,9 +178,7 @@ const Documents = () => {
 
       setAdditionalUploadProgress(75);
       
-      const { error: dbError } = await supabase
-        .from('documents')
-        .insert({
+      const documentRecord = {
           user_id: profile.user_id,
           file_name: fileName,
           upload_path: filePath,
@@ -208,13 +188,25 @@ const Documents = () => {
           category: 'additional',
           module: 'additional_documents',
           status: 'pending'
-        });
+      };
+      const { error: dbError } = editingAdditionalDoc
+        ? await supabase.from('documents').update(documentRecord).eq('id', editingAdditionalDoc.id)
+        : await supabase.from('documents').insert(documentRecord);
 
       if (dbError) throw dbError;
 
       setAdditionalUploadProgress(90);
-      
-      toast({ title: 'Success', description: 'Document uploaded successfully' });
+
+      let oldFileCleanupFailed = false;
+      if (editingAdditionalDoc?.upload_path) {
+        const { error: cleanupError } = await supabase.storage
+          .from('documents')
+          .remove([editingAdditionalDoc.upload_path]);
+        if (cleanupError) {
+          console.error('Failed to remove replaced additional document:', cleanupError);
+          oldFileCleanupFailed = true;
+        }
+      }
       
       const result = await supabase
         .from('documents')
@@ -222,99 +214,66 @@ const Documents = () => {
         .eq('user_id', profile.user_id)
         .eq('module', 'additional_documents')
         .order('created_at', { ascending: false });
-      if (result.data) setAdditionalDocs(result.data as any[]);
+      if (result.data) setAdditionalDocs(result.data);
 
       setAdditionalUploadProgress(100);
-      
+      toast({
+        title: editingAdditionalDoc ? 'Document replaced' : 'Success',
+        description: oldFileCleanupFailed
+          ? 'The new document was saved, but the previous file could not be removed.'
+          : editingAdditionalDoc ? 'Document replaced successfully' : 'Document uploaded successfully',
+      });
       setSelectedFile(null);
       setCustomFileName('');
+      setEditingAdditionalDoc(null);
       setShowUploadDialog(false);
-    } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Document upload failed. Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setUploading(false);
       setAdditionalUploadProgress(0);
     }
   };
 
-  // Delete additional document
-  const handleDeleteAdditional = async (doc: any) => {
-    if (!confirm('Are you sure you want to delete this document?')) return;
-
-    try {
-      await supabase.storage.from('documents').remove([doc.upload_path]);
-      const { error } = await supabase
-        .from('documents')
-        .delete()
-        .eq('id', doc.id);
-      if (error) throw error;
-      toast({ title: 'Success', description: 'Document deleted' });
-      setAdditionalDocs(additionalDocs.filter(d => d.id !== doc.id));
-    } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    }
-  };
-
-  // Calculate upload progress percentage
-  const uploadProgress = documentStats.total > 0 
-    ? Math.round((documentStats.uploaded / documentStats.total) * 100) 
-    : 0;
-
-  const statsItems = [
-    { icon: FileText, label: 'Total', value: documentStats.total, color: 'text-muted-foreground' },
-    { icon: FileCheck, label: 'Approved', value: documentStats.uploaded, color: 'text-pg-success' },
-    { icon: FileClock, label: 'Pending', value: documentStats.pending, color: 'text-pg-gold' },
-    { icon: FileX, label: 'Rejected', value: documentStats.rejected, color: 'text-pg-error' },
-  ];
+  const approvedDocuments = DOCUMENTS.filter((document) => userDocs[document.key]?.status === 'approved').length;
+  const uploadProgress = Math.round((approvedDocuments / DOCUMENTS.length) * 100);
 
   return (
     <Layout>
-      <div className="space-y-3 pb-20 md:pb-0">
-        {/* German stripe */}
-        <div className="german-stripe w-full" />
-
-        {/* Header with inline stats */}
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-bold tracking-tight">My Documents</h1>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground hidden sm:block">{uploadProgress}% complete</span>
-            <Button variant="outline" size="sm" onClick={refreshDocuments} disabled={loading} className="h-7 text-xs px-2">
-              <RotateCw className={`h-3 w-3 mr-1 ${loading ? 'animate-spin' : ''}`} />
-              {loading ? '' : 'Refresh'}
+      <div className="w-[calc(100%+1.5rem)] -mx-3 px-4 space-y-4 pb-8 sm:w-[calc(100%+2rem)] sm:-mx-4 lg:mx-auto lg:w-full lg:max-w-[720px]">
+        <h1 className="text-lg font-bold tracking-tight">My Documents</h1>
+        <Progress value={uploadProgress} className="h-1" aria-label="Document approval progress" />
+        <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Document categories">
+          {DOCUMENT_CATEGORIES.map((category) => (
+            <Button
+              key={category.id}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === category.id}
+              onClick={() => setActiveCategory(category.id)}
+              variant={activeCategory === category.id ? 'default' : 'outline'}
+              className="min-h-11 rounded-full px-2 text-sm"
+            >
+              {category.label}
             </Button>
-          </div>
-        </div>
-
-        {/* Compact inline stats bar */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap bg-muted/30 rounded-lg px-2.5 sm:px-3 py-2 border">
-          {statsItems.map((item, i) => (
-            <div key={item.label} className="flex items-center gap-1">
-              <item.icon className={`h-3 w-3 ${item.color}`} />
-              <span className="text-[11px] sm:text-xs whitespace-nowrap">
-                <span className="font-semibold">{item.value}</span>
-                <span className="text-muted-foreground ml-0.5 hidden sm:inline">{item.label.toLowerCase()}</span>
-              </span>
-            </div>
           ))}
-          <span className="text-border/50 mx-0.5 hidden sm:block">|</span>
-          <div className="flex-1 min-w-[60px] sm:min-w-[80px]">
-            <Progress value={uploadProgress} className="h-1 rounded-full" />
-          </div>
         </div>
-
-        {/* Main Document Upload Section (includes notes inside) */}
-        <APSRequiredDocuments 
+        <APSRequiredDocuments
+          activeCategory={activeCategory}
           additionalDocs={additionalDocs}
-          onUploadAdditional={handleOpenDialog}
-          onDeleteAdditional={handleDeleteAdditional}
-          notesSlot={<StudentNotes variant="inline" />}
+          onUploadAdditional={() => handleOpenDialog()}
+          onReplaceAdditional={handleOpenDialog}
         />
 
         {/* Upload Dialog */}
         <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Upload Additional Document</DialogTitle>
+              <DialogTitle>{editingAdditionalDoc ? 'Replace Additional Document' : 'Upload Additional Document'}</DialogTitle>
               <DialogDescription>
                 Choose a file and give it a custom name before uploading
               </DialogDescription>
@@ -366,15 +325,6 @@ const Documents = () => {
           </DialogContent>
         </Dialog>
 
-        {/* Mobile sticky action bar */}
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="px-4 py-3 flex items-center justify-center">
-            <Button className="w-full" variant="outline" size="sm" onClick={refreshDocuments} disabled={loading}>
-              <RotateCw className={`h-3.5 w-3.5 mr-2 ${loading ? 'animate-spin' : ''}`} />
-              {loading ? 'Refreshing…' : 'Refresh Status'}
-            </Button>
-          </div>
-        </div>
       </div>
     </Layout>
   );

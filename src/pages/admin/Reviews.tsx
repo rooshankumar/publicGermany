@@ -14,6 +14,8 @@ type Review = {
   user_id: string;
   rating: number;
   review_text: string;
+  university_name: string | null;
+  achievement_note: string | null;
   service_type: string | null;
   is_approved: boolean;
   is_featured: boolean | null;
@@ -83,7 +85,9 @@ export default function AdminReviews() {
         if (!(
           (r.profile?.full_name || '').toLowerCase().includes(q) ||
           (r.review_text || '').toLowerCase().includes(q) ||
-          (r.service_type || '').toLowerCase().includes(q)
+          (r.service_type || '').toLowerCase().includes(q) ||
+          (r.university_name || '').toLowerCase().includes(q) ||
+          (r.achievement_note || '').toLowerCase().includes(q)
         )) return false;
       }
       return true;
@@ -189,6 +193,8 @@ export default function AdminReviews() {
                   <span>· Rating: {r.rating}</span>
                   {r.service_type && <Badge variant="outline" className="text-[8px] px-1 py-0 capitalize">{r.service_type}</Badge>}
                 </div>
+                {r.university_name && <p className="text-[11px] font-medium text-primary">{r.university_name}</p>}
+                {r.achievement_note && <p className="text-[11px] text-muted-foreground">{r.achievement_note}</p>}
                 <div className={cn('text-[11px] break-words whitespace-pre-wrap', expanded[r.id] ? '' : 'max-h-16 overflow-hidden')}>
                   {r.review_text}
                 </div>

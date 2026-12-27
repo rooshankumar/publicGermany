@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 export default function AboutPage() {
   useEffect(() => {
@@ -9,15 +8,10 @@ export default function AboutPage() {
     document.querySelector('meta[name="description"]')?.setAttribute('content', 'About Public Germany, Kia and guided Germany university planning by Roshan since April 2024.');
   }, []);
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
+      <PublicHeader />
+      <main>
       <div className="mx-auto max-w-3xl px-6 py-12">
-        <Button asChild variant="ghost" size="sm" className="mb-6 gap-2">
-          <Link to="/">
-            <ArrowLeft className="h-4 w-4" />
-            Back to home
-          </Link>
-        </Button>
-
         <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">About us</p>
         <h1 className="mt-2 text-3xl font-bold">Public Germany</h1>
         <p className="mt-4 text-muted-foreground">
@@ -36,6 +30,8 @@ export default function AboutPage() {
           </p>
         </section>
       </div>
-    </main>
+      </main>
+      <PublicFooter />
+    </div>
   );
 }

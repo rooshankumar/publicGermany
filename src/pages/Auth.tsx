@@ -4,6 +4,8 @@ import FullScreenLoader from '@/components/FullScreenLoader';
 import { useAuth } from '@/hooks/useAuth';
 import { PgLogoMark } from '@/components/PgLogo';
 import { Loader2, ArrowLeft, Check } from 'lucide-react';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -77,22 +79,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-pg-bg2 flex flex-col">
-      {/* Top bar */}
-      <header className="sticky top-0 z-10 bg-pg-bg/80 backdrop-blur border-b border-pg-sep">
-        <div className="max-w-[1080px] mx-auto px-5 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <PgLogoMark />
-            <span className="font-semibold text-[15px] text-pg-label tracking-tight">publicgermany</span>
-          </Link>
-          <Link
-            to="/"
-            className="text-[13px] text-pg-label2 hover:text-pg-label flex items-center gap-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Home
-          </Link>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="flex-1 flex items-center justify-center px-5 py-10">
         <div className="w-full max-w-[420px]">
@@ -239,6 +226,7 @@ const Auth = () => {
           </div>
         </div>
       </main>
+      <PublicFooter />
     </div>
   );
 };

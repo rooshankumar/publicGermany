@@ -4,7 +4,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getWhatsAppUrl } from '@/lib/publicLinks';
 import PublicHeader from '@/components/PublicHeader';
 import PublicFooter from '@/components/PublicFooter';
 
@@ -119,7 +118,7 @@ const Blog = () => {
             </p>
             <div>
               <Button asChild size="sm" className="mt-1">
-                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
+                <Link to="/profile-check">Free profile check</Link>
               </Button>
             </div>
           </div>

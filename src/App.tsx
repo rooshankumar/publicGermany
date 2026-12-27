@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAuth, AuthProvider } from "@/hooks/useAuth";
 import React, { Suspense, lazy, useEffect } from "react";
 import AppShellFallback from "./components/AppShellFallback";
-import { supabase } from "@/integrations/supabase/client";
+import { track } from "@vercel/analytics";
 import { getLeadAttribution } from "@/lib/leadCapture";
 const Index = lazy(() => import("./pages/Index"));
 const About = lazy(() => import("./pages/About"));
@@ -86,25 +86,10 @@ const AppRoutes = () => {
     const handleWhatsAppClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target.closest('a[href*="wa.me"]') : null;
       if (!(target instanceof HTMLAnchorElement)) return;
-      const attribution = getLeadAttribution();
-      const dedupeKey = `whatsapp-click:${attribution.lead_source}:${attribution.utm_campaign || 'default'}`;
-      const lastClick = Number(localStorage.getItem(dedupeKey) || '0');
-      if (Date.now() - lastClick < 30 * 60 * 1000) return;
-      localStorage.setItem(dedupeKey, Date.now().toString());
-      void (supabase as any).from('contact_submissions').insert([{
-        name: 'WhatsApp lead',
-        email: 'whatsapp-click@publicgermany.local',
-        subject: 'WhatsApp click',
-        inquiry_type: 'whatsapp_click',
-        message: `WhatsApp chat opened from ${window.location.pathname}`,
-        status: 'New',
-        lead_source: attribution.lead_source,
-        utm_source: attribution.utm_source,
-        utm_medium: attribution.utm_medium,
-        utm_campaign: attribution.utm_campaign,
-        referral_name: attribution.referral_name,
-        next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      }]);
+      track('WhatsApp click', {
+        page: window.location.pathname,
+        source: getLeadAttribution().lead_source,
+      });
     };
     document.addEventListener('click', handleWhatsAppClick);
     return () => document.removeEventListener('click', handleWhatsAppClick);

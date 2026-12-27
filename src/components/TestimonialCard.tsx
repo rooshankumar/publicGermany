@@ -14,6 +14,7 @@ export interface TestimonialReview {
   } | null;
   course_name?: string;
   university_name?: string;
+  achievement_note?: string | null;
   approval_status?: string;
 }
 
@@ -85,6 +86,9 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
               {review.course_name ? `Course: ${review.course_name}` : 'Student'}
               {review.university_name ? ` • ${review.university_name}` : ''}
             </p>
+            {review.achievement_note && (
+              <p className="text-[11px] text-muted-foreground">{review.achievement_note}</p>
+            )}
             {review.approval_status && (
               <span className="mt-1 inline-flex items-center text-[11px] px-2 py-0.5 rounded-full bg-success/15 text-success border border-success/30 font-medium">
                 {review.approval_status}

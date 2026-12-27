@@ -1,29 +1,16 @@
 import Layout from '@/components/Layout';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 
-interface LeadRow {
-  id: string;
-  name: string;
-  email: string;
-  whatsapp: string | null;
-  inquiry_type: string;
-  message: string;
-  status: string;
-  lead_source: string | null;
-  utm_source: string | null;
-  utm_medium: string | null;
-  utm_campaign: string | null;
-  referral_name: string | null;
-  next_followup_at: string | null;
-  created_at: string;
-}
+type LeadRow = Database['public']['Tables']['contact_submissions']['Row'];
 
 const STATUSES = [
   'New',
@@ -43,19 +30,24 @@ export default function AdminLeads() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [source, setSource] = useState('all');
+  const [editingLeadId, setEditingLeadId] = useState<string | null>(null);
+  const [notesDraft, setNotesDraft] = useState('');
+  const [callOutcomeDraft, setCallOutcomeDraft] = useState('');
+  const [savingLeadId, setSavingLeadId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from('contact_submissions')
       .select('*')
+      .neq('inquiry_type', 'whatsapp_click')
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) {
       toast({ title: 'Could not load leads', description: error.message, variant: 'destructive' });
     } else {
-      setLeads((data || []) as LeadRow[]);
+      setLeads(data || []);
     }
     setLoading(false);
   }, [toast]);
@@ -87,7 +79,7 @@ export default function AdminLeads() {
   );
 
   const updateStatus = async (lead: LeadRow, nextStatus: string) => {
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from('contact_submissions')
       .update({
         status: nextStatus,
@@ -99,6 +91,33 @@ export default function AdminLeads() {
       return;
     }
     setLeads((current) => current.map((item) => item.id === lead.id ? { ...item, status: nextStatus } : item));
+  };
+
+  const editLeadDetails = (lead: LeadRow) => {
+    setEditingLeadId(lead.id);
+    setNotesDraft(lead.admin_notes || '');
+    setCallOutcomeDraft(lead.call_outcome || '');
+  };
+
+  const saveLeadDetails = async (lead: LeadRow) => {
+    setSavingLeadId(lead.id);
+    const updatedDetails = {
+      admin_notes: notesDraft.trim() || null,
+      call_outcome: callOutcomeDraft.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabase
+      .from('contact_submissions')
+      .update(updatedDetails)
+      .eq('id', lead.id);
+    setSavingLeadId(null);
+    if (error) {
+      toast({ title: 'Could not save lead notes', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setLeads((current) => current.map((item) => item.id === lead.id ? { ...item, ...updatedDetails } : item));
+    setEditingLeadId(null);
+    toast({ title: 'Lead notes saved' });
   };
 
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -120,7 +139,7 @@ export default function AdminLeads() {
       <div className="space-y-3">
         <div>
           <h1 className="text-base font-bold">Lead Management</h1>
-          <p className="text-[10px] text-pg-label3">Website, WhatsApp and profile-check enquiries</p>
+          <p className="text-[10px] text-pg-label3">Form enquiries and profile checks. WhatsApp clicks are tracked separately.</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -199,7 +218,17 @@ export default function AdminLeads() {
                     {lead.utm_campaign && <Badge variant="outline">Campaign: {lead.utm_campaign}</Badge>}
                     <span>{new Date(lead.created_at).toLocaleString()}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  {lead.call_outcome && (
+                    <p className="whitespace-pre-wrap text-[10px] text-pg-label2">
+                      <span className="font-semibold">Call outcome:</span> {lead.call_outcome}
+                    </p>
+                  )}
+                  {lead.admin_notes && (
+                    <p className="whitespace-pre-wrap text-[10px] text-pg-label2">
+                      <span className="font-semibold">Admin notes:</span> {lead.admin_notes}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
                     <Select value={lead.status || 'New'} onValueChange={(nextStatus) => updateStatus(lead, nextStatus)}>
                       <SelectTrigger className="h-7 w-[150px] text-[10px]"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -211,7 +240,50 @@ export default function AdminLeads() {
                         <a href={`https://wa.me/${lead.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">Open WhatsApp</a>
                       </Button>
                     )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px]"
+                      onClick={() => editingLeadId === lead.id ? setEditingLeadId(null) : editLeadDetails(lead)}
+                    >
+                      {editingLeadId === lead.id ? 'Close notes' : 'Notes / call'}
+                    </Button>
                   </div>
+                  {editingLeadId === lead.id && (
+                    <div className="space-y-2 rounded-md border p-3">
+                      <label htmlFor={`call-outcome-${lead.id}`} className="text-[10px] font-medium">
+                        Call outcome
+                      </label>
+                      <Input
+                        id={`call-outcome-${lead.id}`}
+                        value={callOutcomeDraft}
+                        onChange={(event) => setCallOutcomeDraft(event.target.value)}
+                        placeholder="Add the result or next step from the call"
+                        className="h-8 text-xs"
+                      />
+                      <label htmlFor={`admin-notes-${lead.id}`} className="text-[10px] font-medium">
+                        Admin notes
+                      </label>
+                      <Textarea
+                        id={`admin-notes-${lead.id}`}
+                        value={notesDraft}
+                        onChange={(event) => setNotesDraft(event.target.value)}
+                        placeholder="Private notes for the team"
+                        rows={3}
+                        className="text-xs"
+                      />
+                      <div className="flex justify-end">
+                        <Button
+                          size="sm"
+                          className="h-7 text-[10px]"
+                          disabled={savingLeadId === lead.id}
+                          onClick={() => saveLeadDetails(lead)}
+                        >
+                          {savingLeadId === lead.id ? 'Saving...' : 'Save notes'}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
@@ -22,6 +23,8 @@ export function ReviewForm({
 }: ReviewFormProps) {
   const [rating, setRating] = useState(initialRating);
   const [review, setReview] = useState(initialReview);
+  const [universityName, setUniversityName] = useState('');
+  const [achievementNote, setAchievementNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -60,6 +63,8 @@ export function ReviewForm({
           rating,
           review_text: review,
           service_type: serviceType,
+          university_name: universityName.trim() || null,
+          achievement_note: achievementNote.trim() || null,
           is_approved: false, // Needs admin approval
         },
       ]);
@@ -73,6 +78,8 @@ export function ReviewForm({
 
       setRating(0);
       setReview('');
+      setUniversityName('');
+      setAchievementNote('');
       
       if (onSubmitSuccess) {
         onSubmitSuccess();
@@ -120,6 +127,31 @@ export function ReviewForm({
           onChange={(e) => setReview(e.target.value)}
           placeholder="Share your experience..."
           className="mt-1 min-h-[100px]"
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div>
+        <Label htmlFor="review-university">University (if admitted or enrolled)</Label>
+        <Input
+          id="review-university"
+          value={universityName}
+          onChange={(event) => setUniversityName(event.target.value)}
+          placeholder="e.g. TU Ilmenau"
+          className="mt-1"
+          disabled={isSubmitting}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">Leave blank if you have not received an admission yet.</p>
+      </div>
+
+      <div>
+        <Label htmlFor="review-achievement">Other outcome details (optional)</Label>
+        <Input
+          id="review-achievement"
+          value={achievementNote}
+          onChange={(event) => setAchievementNote(event.target.value)}
+          placeholder="e.g. Four university admits or an internship"
+          className="mt-1"
           disabled={isSubmitting}
         />
       </div>
