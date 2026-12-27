@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Badge } from '@/components/ui/badge';
 import { Shield, ArrowLeft } from 'lucide-react';
 import Layout from '@/components/Layout';
+import { getWhatsAppUrl } from '@/lib/publicLinks';
 
 const Converter = () => {
   const { profile } = useAuth();
@@ -250,6 +251,18 @@ const Converter = () => {
             </AnimatePresence>
           </CardContent></Card>
 
+        {(germanGrade !== null || ectsCredits !== null) && (
+          <Card className="mt-3 border-pg-sep bg-pg-bg2">
+            <CardContent className="p-4 text-center">
+              <p className="text-sm font-semibold text-pg-label">Want me to check your profile?</p>
+              <p className="mt-1 text-xs text-pg-label2">A conversion result is not the full university eligibility picture.</p>
+              <Button asChild className="mt-3 w-full bg-[#FF6A00] hover:bg-[#D95500]">
+                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Check my profile on WhatsApp</a>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         <Card className="glass-morphism border-glass"><CardContent className="p-2.5 space-y-1.5">
             <p className="text-[11px] font-semibold flex items-center gap-1.5"><Info className="h-3.5 w-3.5" /> About the Formulas</p>
             <div className="text-[10px] text-muted-foreground space-y-1.5">
@@ -308,7 +321,7 @@ const Converter = () => {
                 <Link to="/auth">Sign In</Link>
               </Button>
               <Button asChild className="btn-cta">
-                <Link to="/auth">Get Started Free</Link>
+                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
               </Button>
             </div>
           )}
@@ -351,7 +364,7 @@ const Converter = () => {
                   <Link to="/auth">Sign In</Link>
                 </Button>
                 <Button asChild className="w-full btn-cta">
-                  <Link to="/auth">Get Started Free</Link>
+                  <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
                 </Button>
               </div>
             </div>

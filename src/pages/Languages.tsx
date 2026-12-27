@@ -81,7 +81,7 @@ const Languages = () => {
           <h2 id="finance-heading" className="text-2xl font-bold">Blocked Account &amp; Education Loan</h2>
           <p className="mt-1 font-medium text-muted-foreground">Vijay</p>
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            Financing built around what a Germany application actually needs — your blocked account and an education loan sized and priced for a German university budget, not a generic study-abroad product.
+            Financing built around what a Germany application actually needs - your blocked account and an education loan sized and priced for a German university budget, not a generic study-abroad product.
           </p>
           <div className="mt-5 inline-flex items-baseline gap-2 rounded-lg bg-primary/5 px-4 py-3">
             <span className="text-xl font-extrabold text-primary">Free</span>

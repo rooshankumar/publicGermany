@@ -86,7 +86,7 @@ export default function AddReferralForm({ onCreated, onCancel }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* — Personal Information — */}
+      {/* - Personal Information - */}
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
           <User className="h-3.5 w-3.5 text-primary" />
@@ -118,7 +118,7 @@ export default function AddReferralForm({ onCreated, onCancel }: Props) {
         </div>
       </div>
 
-      {/* — Interested Services — */}
+      {/* - Interested Services - */}
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
           <Globe className="h-3.5 w-3.5 text-primary" />
@@ -145,7 +145,7 @@ export default function AddReferralForm({ onCreated, onCancel }: Props) {
         </div>
       </div>
 
-      {/* — Lead & Fees (inline) — */}
+      {/* - Lead & Fees (inline) - */}
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
           <Tag className="h-3.5 w-3.5 text-primary" />
@@ -205,7 +205,7 @@ export default function AddReferralForm({ onCreated, onCancel }: Props) {
         </div>
       </div>
 
-      {/* — Notes — */}
+      {/* - Notes - */}
       <div>
         <div className="flex items-center gap-1.5 mb-2.5">
           <StickyNote className="h-3.5 w-3.5 text-primary" />
@@ -220,7 +220,7 @@ export default function AddReferralForm({ onCreated, onCancel }: Props) {
         />
       </div>
 
-      {/* — Actions — */}
+      {/* - Actions - */}
       <div className="flex justify-end gap-2 pt-3 border-t border-border">
         {onCancel && (
           <Button variant="ghost" onClick={onCancel} size="sm" className="h-8 text-xs">

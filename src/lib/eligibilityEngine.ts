@@ -153,11 +153,11 @@ function evaluateHardChecks(p: ProfileInput): { checks: HardCheck[]; grade: Grad
   
   if (p.bachelor_degree_name) {
     if (duration >= 4) {
-      checks.push({ label: 'Degree Recognition', status: 'pass', detail: `${duration}-year degree — Meets standard requirement`, value: `${duration} years` });
+      checks.push({ label: 'Degree Recognition', status: 'pass', detail: `${duration}-year degree - Meets standard requirement`, value: `${duration} years` });
     } else if (duration === 3) {
-      checks.push({ label: 'Degree Recognition', status: 'pass', detail: '3-year degree — Meets minimum duration requirement', value: '3 years' });
+      checks.push({ label: 'Degree Recognition', status: 'pass', detail: '3-year degree - Meets minimum duration requirement', value: '3 years' });
     } else if (duration > 0) {
-      checks.push({ label: 'Degree Recognition', status: 'fail', detail: `${duration}-year degree — Below minimum 3-year requirement`, value: `${duration} years` });
+      checks.push({ label: 'Degree Recognition', status: 'fail', detail: `${duration}-year degree - Below minimum 3-year requirement`, value: `${duration} years` });
     } else {
       checks.push({ label: 'Degree Recognition', status: 'warn', detail: 'Degree duration not specified', value: 'Not provided' });
     }
@@ -169,11 +169,11 @@ function evaluateHardChecks(p: ProfileInput): { checks: HardCheck[]; grade: Grad
   const ects = parseNum(p.bachelor_credits_ects);
   if (ects > 0) {
     if (ects >= 180) {
-      checks.push({ label: 'ECTS Credits', status: 'pass', detail: `${ects} ECTS — Meets 180 ECTS standard`, value: `${ects} ECTS` });
+      checks.push({ label: 'ECTS Credits', status: 'pass', detail: `${ects} ECTS - Meets 180 ECTS standard`, value: `${ects} ECTS` });
     } else if (ects >= 150) {
-      checks.push({ label: 'ECTS Credits', status: 'warn', detail: `${ects} ECTS — Below 180 standard; some programs may accept`, value: `${ects} ECTS` });
+      checks.push({ label: 'ECTS Credits', status: 'warn', detail: `${ects} ECTS - Below 180 standard; some programs may accept`, value: `${ects} ECTS` });
     } else {
-      checks.push({ label: 'ECTS Credits', status: 'fail', detail: `${ects} ECTS — Significantly below 180 ECTS requirement`, value: `${ects} ECTS` });
+      checks.push({ label: 'ECTS Credits', status: 'fail', detail: `${ects} ECTS - Significantly below 180 ECTS requirement`, value: `${ects} ECTS` });
     }
   } else if (duration >= 4) {
     checks.push({ label: 'ECTS Credits', status: 'pass', detail: '4-year degree typically equivalent to 240 ECTS', value: '~240 (estimated)' });
@@ -195,7 +195,7 @@ function evaluateHardChecks(p: ProfileInput): { checks: HardCheck[]; grade: Grad
     checks.push({
       label: 'German Grade',
       status: statusMap[grade.classification] || 'warn',
-      detail: `German Grade ${grade.germanGrade.toFixed(2)} — ${grade.classification}`,
+      detail: `German Grade ${grade.germanGrade.toFixed(2)} - ${grade.classification}`,
       value: grade.germanGrade.toFixed(2),
     });
   } else {
@@ -209,19 +209,19 @@ function evaluateHardChecks(p: ProfileInput): { checks: HardCheck[]; grade: Grad
     if (!isNaN(score)) {
       if (isIELTS) {
         if (score >= 6.5) {
-          checks.push({ label: 'English Proficiency', status: 'pass', detail: `IELTS ${score} — Meets standard requirements`, value: `IELTS ${score}` });
+          checks.push({ label: 'English Proficiency', status: 'pass', detail: `IELTS ${score} - Meets standard requirements`, value: `IELTS ${score}` });
         } else if (score >= 6.0) {
-          checks.push({ label: 'English Proficiency', status: 'warn', detail: `IELTS ${score} — Below 6.5; some universities may accept`, value: `IELTS ${score}` });
+          checks.push({ label: 'English Proficiency', status: 'warn', detail: `IELTS ${score} - Below 6.5; some universities may accept`, value: `IELTS ${score}` });
         } else {
-          checks.push({ label: 'English Proficiency', status: 'fail', detail: `IELTS ${score} — Below minimum requirement (6.0)`, value: `IELTS ${score}` });
+          checks.push({ label: 'English Proficiency', status: 'fail', detail: `IELTS ${score} - Below minimum requirement (6.0)`, value: `IELTS ${score}` });
         }
       } else { // TOEFL
         if (score >= 90) {
-          checks.push({ label: 'English Proficiency', status: 'pass', detail: `TOEFL ${score} — Meets standard requirements`, value: `TOEFL ${score}` });
+          checks.push({ label: 'English Proficiency', status: 'pass', detail: `TOEFL ${score} - Meets standard requirements`, value: `TOEFL ${score}` });
         } else if (score >= 80) {
-          checks.push({ label: 'English Proficiency', status: 'warn', detail: `TOEFL ${score} — Below 90; some universities may accept`, value: `TOEFL ${score}` });
+          checks.push({ label: 'English Proficiency', status: 'warn', detail: `TOEFL ${score} - Below 90; some universities may accept`, value: `TOEFL ${score}` });
         } else {
-          checks.push({ label: 'English Proficiency', status: 'fail', detail: `TOEFL ${score} — Below minimum requirement (80)`, value: `TOEFL ${score}` });
+          checks.push({ label: 'English Proficiency', status: 'fail', detail: `TOEFL ${score} - Below minimum requirement (80)`, value: `TOEFL ${score}` });
         }
       }
     }
@@ -234,11 +234,11 @@ function evaluateHardChecks(p: ProfileInput): { checks: HardCheck[]; grade: Grad
   if (india) {
     const aps = p.has_aps_certificate;
     if (aps === 'Verified' || aps === true) {
-      checks.push({ label: 'APS Certificate', status: 'pass', detail: 'APS verified — Mandatory requirement fulfilled', value: 'Verified' });
+      checks.push({ label: 'APS Certificate', status: 'pass', detail: 'APS verified - Mandatory requirement fulfilled', value: 'Verified' });
     } else if (aps === 'Applied') {
-      checks.push({ label: 'APS Certificate', status: 'warn', detail: 'APS applied — Pending verification', value: 'Applied' });
+      checks.push({ label: 'APS Certificate', status: 'warn', detail: 'APS applied - Pending verification', value: 'Applied' });
     } else {
-      checks.push({ label: 'APS Certificate', status: 'fail', detail: 'APS certificate missing — Mandatory for Indian students', value: 'Missing' });
+      checks.push({ label: 'APS Certificate', status: 'fail', detail: 'APS certificate missing - Mandatory for Indian students', value: 'Missing' });
     }
   }
 
@@ -355,7 +355,7 @@ function generateRecommendations(p: ProfileInput, checks: HardCheck[], score: nu
 
   // APS
   if (failChecks.find(c => c.label === 'APS Certificate')) {
-    recs.push('Obtain APS certificate — it is mandatory for Indian students applying to German universities.');
+    recs.push('Obtain APS certificate - it is mandatory for Indian students applying to German universities.');
   }
 
   // Grade
@@ -365,7 +365,7 @@ function generateRecommendations(p: ProfileInput, checks: HardCheck[], score: nu
 
   // IELTS
   if (failChecks.find(c => c.label === 'English Proficiency') || warnChecks.find(c => c.label === 'English Proficiency')) {
-    recs.push('Improve English proficiency score — target IELTS 6.5+ or TOEFL 90+ for most programs.');
+    recs.push('Improve English proficiency score - target IELTS 6.5+ or TOEFL 90+ for most programs.');
   }
 
   // Duration
@@ -390,11 +390,11 @@ function generateRecommendations(p: ProfileInput, checks: HardCheck[], score: nu
 
   // General
   if (score >= 70 && recs.length === 0) {
-    recs.push('Your profile is competitive — apply early and target universities matching your academic background.');
+    recs.push('Your profile is competitive - apply early and target universities matching your academic background.');
   }
 
   if (p.intake) {
-    recs.push(`Target intake: ${p.intake} — ensure all applications are submitted before deadlines.`);
+    recs.push(`Target intake: ${p.intake} - ensure all applications are submitted before deadlines.`);
   }
 
   return recs.slice(0, 5);
@@ -428,22 +428,22 @@ export function evaluateEligibility(profile: ProfileInput): EvaluationResult {
 
   if (failCount === 0 && profileStrengthScore >= 70) {
     overallStatus = 'eligible';
-    preliminaryStatus = 'Academically Eligible — Profile Meets Requirements';
+    preliminaryStatus = 'Academically Eligible - Profile Meets Requirements';
     admissionProbability = 'High';
     admissionProbabilityColor = '#16a34a';
   } else if (failCount === 0 && profileStrengthScore >= 55) {
     overallStatus = 'eligible';
-    preliminaryStatus = 'Academically Eligible — Minor Gaps Identified';
+    preliminaryStatus = 'Academically Eligible - Minor Gaps Identified';
     admissionProbability = 'Moderate to High';
     admissionProbabilityColor = '#65a30d';
   } else if (failCount <= 1 && profileStrengthScore >= 45) {
     overallStatus = 'conditional';
-    preliminaryStatus = 'Conditionally Eligible — Action Items Required';
+    preliminaryStatus = 'Conditionally Eligible - Action Items Required';
     admissionProbability = 'Moderate';
     admissionProbabilityColor = '#d97706';
   } else {
     overallStatus = 'needs-improvement';
-    preliminaryStatus = 'Needs Improvement — Critical Gaps Identified';
+    preliminaryStatus = 'Needs Improvement - Critical Gaps Identified';
     admissionProbability = 'Low';
     admissionProbabilityColor = '#dc2626';
   }

@@ -1,204 +1,135 @@
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import emailjs from '@emailjs/browser';
+import { Checkbox } from '@/components/ui/checkbox';
+import { getWhatsAppUrl } from '@/lib/publicLinks';
+
+const QUESTIONS = [
+  "Your Bachelor's degree and university name?",
+  'Your CGPA?',
+  'Degree duration - 3 years or 4 years?',
+  'Total credits in your degree?',
+  'Minimum CGPA needed to pass in your university? Mostly 5, some universities 4.',
+  'IELTS score? If not done, write "pending".',
+  'German level? None / A1 / A2 / B1.',
+  "Which Master's course do you want in Germany?",
+  'APS done? Yes / No / Applied.',
+  'Work experience - how many years?',
+  'Target intake - Summer 2027 or Winter 2027?',
+  'Any backlogs or study gap?',
+] as const;
 
 export const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    inquiry_type: '',
-    message: ''
-  });
+  const [whatsapp, setWhatsapp] = useState('');
+  const [email, setEmail] = useState('');
+  const [answers, setAnswers] = useState<string[]>(() => QUESTIONS.map(() => ''));
+  const [consent, setConsent] = useState(false);
+  const [submittedMessage, setSubmittedMessage] = useState('');
+  const answeredCount = answers.filter((answer) => answer.trim()).length;
+  const progress = Math.round((answeredCount / QUESTIONS.length) * 100);
   const { toast } = useToast();
 
-  // EmailJS configuration via Vite env vars
-  const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID as string;
-  const EMAILJS_ADMIN_TEMPLATE_ID = (import.meta.env.VITE_EMAILJS_TEMPLATE_ID as string) || 'template_1rr96tj';
-  const EMAILJS_USER_TEMPLATE_ID = (import.meta.env.VITE_EMAILJS_USER_TEMPLATE_ID as string) || 'template_e2zjahq';
-  const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string;
-  const ADMIN_EMAIL = (import.meta.env.VITE_CONTACT_ADMIN_EMAIL as string) || 'publicgermany@outlook.com';
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      // Validate required fields
-      if (!formData.inquiry_type) {
-        toast({
-          title: "Inquiry type required",
-          description: "Please select an inquiry type before sending.",
-        });
-        setIsSubmitting(false);
-        return;
-      }
-
-      // Generate a subject automatically based on inquiry type
-      const prettyInquiry = formData.inquiry_type
-        ? formData.inquiry_type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-        : 'General Inquiry';
-      const generatedSubject = `${prettyInquiry} - Message from ${formData.name}`;
-
-      const { error } = await supabase
-        .from('contact_submissions')
-        .insert([{ ...formData, subject: generatedSubject }]);
-
-      if (error) throw error;
-
-      // Send two emails via EmailJS using separate templates: admin + user receipt
-      const timestamp = new Date().toLocaleString();
-
-      const adminParams = {
-        to_email: ADMIN_EMAIL,
-        from_name: formData.name,
-        from_email: formData.email,
-        reply_to: formData.email,
-        subject: generatedSubject,
-        inquiry_type: formData.inquiry_type,
-        message: formData.message,
-        timestamp,
-      };
-
-      const userParams = {
-        to_email: formData.email,
-        from_name: 'PublicGermany Team',
-        from_email: formData.email,
-        reply_to: ADMIN_EMAIL,
-        subject: generatedSubject,
-        inquiry_type: formData.inquiry_type,
-        message: formData.message,
-        timestamp,
-      };
-
-      const emailResults = await Promise.allSettled([
-        emailjs.send(
-          EMAILJS_SERVICE_ID,
-          EMAILJS_ADMIN_TEMPLATE_ID,
-          adminParams,
-          { publicKey: EMAILJS_PUBLIC_KEY }
-        ),
-        emailjs.send(
-          EMAILJS_SERVICE_ID,
-          EMAILJS_USER_TEMPLATE_ID,
-          userParams,
-          { publicKey: EMAILJS_PUBLIC_KEY }
-        )
-      ]);
-      const emailDeliveryFailed = emailResults.some((result) => result.status === 'rejected');
-
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (answers.some((answer) => !answer.trim()) || !whatsapp.trim() || !consent) return;
+    const duplicateKey = `profile-check:${whatsapp.trim().replace(/\D/g, '')}`;
+    const lastSubmitted = Number(localStorage.getItem(duplicateKey) || '0');
+    if (Date.now() - lastSubmitted < 30 * 60 * 1000) {
       toast({
-        title: emailDeliveryFailed ? "Message received" : "Message sent!",
-        description: emailDeliveryFailed
-          ? "We've received your message, but couldn't send all email notifications. For a faster response, email publicgermany@outlook.com."
-          : "We've received your message and sent a confirmation email. We'll get back to you within 24 hours.",
-        ...(emailDeliveryFailed ? { variant: "destructive" as const } : {}),
+        title: 'Profile check already submitted',
+        description: 'Please wait 30 minutes before submitting again.',
+        variant: 'destructive',
       });
-
-      setFormData({
-        name: '',
-        email: '',
-        inquiry_type: '',
-        message: ''
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to send message. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
+      return;
     }
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setIsSubmitting(true);
+    const message = QUESTIONS.map((question, index) => `${index + 1}. ${question}\n${answers[index]}`).join('\n\n');
+    const { error } = await supabase.from('contact_submissions').insert([{
+      name: 'Contact profile check',
+      email: email.trim() || 'contact@publicgermany.local',
+      inquiry_type: 'free_profile_check',
+      subject: 'Free profile check',
+      message: `WhatsApp: ${whatsapp.trim()}\n\n${message}`,
+    }]);
+    setIsSubmitting(false);
+    if (error) {
+      toast({ title: 'Could not send', description: 'Please try WhatsApp or email instead.', variant: 'destructive' });
+      return;
+    }
+    localStorage.setItem(duplicateKey, Date.now().toString());
+    toast({ title: 'Profile check received', description: 'Reply within 24 hours.' });
+    setSubmittedMessage(`I would like a free profile check for Germany.\n\n${message}\n\nMy WhatsApp number: ${whatsapp.trim()}${email.trim() ? `\nMy email: ${email.trim()}` : ''}`);
+    setWhatsapp('');
+    setEmail('');
+    setAnswers(QUESTIONS.map(() => ''));
+    setConsent(false);
   };
 
   return (
-    <div className="grid gap-8">
-      <Card className="glass-card border-border/30 shadow-glass">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">Send us a message</CardTitle>
-          <CardDescription>
-            Have questions about studying in Germany? We're here to help.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name <span className="text-destructive">*</span></Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
-                  maxLength={100}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email <span className="text-destructive">*</span></Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => handleInputChange('email', e.target.value)}
-                  maxLength={255}
-                  required
-                />
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="inquiry_type">Inquiry Type<span className="text-destructive">*</span></Label>
-              <Select value={formData.inquiry_type} onValueChange={(value) => handleInputChange('inquiry_type', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select inquiry type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="aps_guidance">APS Guidance</SelectItem>
-                  <SelectItem value="university_selection">University Selection</SelectItem>
-                  <SelectItem value="visa_process">Visa Process</SelectItem>
-                  <SelectItem value="document_review">Document Review</SelectItem>
-                  <SelectItem value="general_inquiry">General Inquiry</SelectItem>
-                  <SelectItem value="technical_support">Technical Support</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="message">Message <span className="text-destructive">*</span></Label>
-              <Textarea
-                id="message"
-                rows={5}
-                value={formData.message}
-                onChange={(e) => handleInputChange('message', e.target.value)}
-                placeholder="Tell us how we can help you..."
-                maxLength={2000}
-                required
-              />
-              <p className="text-xs text-muted-foreground text-right">{formData.message.length}/2000</p>
-            </div>
-
-            <Button 
-              type="submit" 
-              disabled={isSubmitting} 
-              className="w-full font-semibold hover:scale-[1.02] active:scale-[0.98] transition-transform"
-            >
-              {isSubmitting ? "Sending..." : "Send Message"}
-            </Button>
-            <p className="text-xs text-muted-foreground text-center">We'll use your email address to respond to your inquiry.</p>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <form onSubmit={handleSubmit} className="space-y-5 rounded-[44px] border border-pg-sep bg-pg-bg p-5 sm:p-8">
+      <div>
+        <div className="mb-2 flex items-center justify-between text-xs font-medium text-pg-label2">
+          <span>Profile check progress</span>
+          <span>{answeredCount} of {QUESTIONS.length}</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-pg-bg2">
+          <div className="h-full rounded-full bg-pg-accent transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="contact-whatsapp">WhatsApp number *</Label>
+          <Input id="contact-whatsapp" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="contact-email">Email (optional)</Label>
+          <Input id="contact-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </div>
+      </div>
+      {QUESTIONS.map((question, index) => (
+        <div key={question} className="space-y-2">
+          <Label htmlFor={`answer-${index}`}>{index + 1}. {question} *</Label>
+          {index === 4 || index === 7 || index === 11 ? (
+            <Textarea
+              id={`answer-${index}`}
+              rows={2}
+              required
+              value={answers[index]}
+              onChange={(event) => setAnswers((current) => current.map((answer, i) => i === index ? event.target.value : answer))}
+            />
+          ) : (
+            <Input
+              id={`answer-${index}`}
+              required
+              value={answers[index]}
+              onChange={(event) => setAnswers((current) => current.map((answer, i) => i === index ? event.target.value : answer))}
+            />
+          )}
+        </div>
+      ))}
+      <p className="text-sm text-pg-label2">Free profile check. No payment. Reply within 24 hours.</p>
+      <p className="text-sm text-pg-label2">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
+      <label className="flex items-start gap-3 text-sm text-pg-label2">
+        <Checkbox
+          checked={consent}
+          onCheckedChange={(checked) => setConsent(checked === true)}
+          className="mt-0.5"
+        />
+        <span>I consent to using these details only for my profile check and follow-up.</span>
+      </label>
+      {submittedMessage && (
+        <Button asChild variant="outline" className="w-full">
+          <a href={getWhatsAppUrl(submittedMessage)} target="_blank" rel="noreferrer">Send answers on WhatsApp</a>
+        </Button>
+      )}
+      <Button type="submit" disabled={isSubmitting || !consent || answers.some((answer) => !answer.trim())} className="w-full bg-[#FF6A00] hover:bg-[#D95500]">
+        {isSubmitting ? 'Sending...' : 'Send free profile check'}
+      </Button>
+    </form>
   );
 };

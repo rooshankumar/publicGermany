@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================================
-   publicgermany — iOS-style design system
+   publicgermany - iOS-style design system
    Font: system stack. Colors: white/off-white, near-black, muted red, muted gold.
    ============================================================ */
 
@@ -11,15 +11,15 @@
   :root {
     /* ---- New iOS-style tokens (raw hex, referenced via pg.* tailwind namespace) ---- */
     --pg-bg: #FFFFFF;
-    --pg-bg2: #F5F5F7;
-    --pg-bg3: #EFEFF1;
-    --pg-label: #1D1D1F;
-    --pg-label2: #6E6E73;
+    --pg-bg2: #F2F2F7;
+    --pg-bg3: #F2F2F7;
+    --pg-label: #1C1C1E;
+    --pg-label2: #8E8E93;
     --pg-label3: #AEAEB2;
-    --pg-accent: #B23A2E;
-    --pg-accent-d: #8f2f24;
-    --pg-gold: #B8862E;
-    --pg-sep: #E5E5EA;
+    --pg-accent: #FF6A00;
+    --pg-accent-d: #D95500;
+    --pg-gold: #FF6A00;
+    --pg-sep: #D1D1D6;
     --pg-green: #3F8558;
     --pg-radius-lg: 20px;
     --pg-radius-md: 14px;
@@ -29,13 +29,13 @@
 
     /* ---- Shadcn semantic tokens re-pointed to the new palette ---- */
     --background: 0 0% 100%;
-    --foreground: 220 6% 12%;              /* #1D1D1F */
+    --foreground: 240 3% 12%;              /* #1C1C1E */
     --card: 0 0% 100%;
     --card-foreground: 220 6% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 6% 12%;
 
-    --primary: 7 59% 44%;                  /* #B23A2E muted red */
+    --primary: 25 100% 50%;                /* #FF6A00 orange */
     --primary-foreground: 0 0% 100%;
     --primary-glow: 7 59% 50%;
 
@@ -127,9 +127,9 @@
     --pg-label: #F2F2F5;
     --pg-label2: #A6A6AC;
     --pg-label3: #6E6E75;
-    --pg-accent: #E05548;
-    --pg-accent-d: #B23A2E;
-    --pg-gold: #D9A441;
+    --pg-accent: #FF6A00;
+    --pg-accent-d: #D95500;
+    --pg-gold: #FF6A00;
     --pg-sep: #2A2B31;
     --pg-green: #4FA36E;
     --pg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -146,8 +146,7 @@
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-      "Segoe UI", Roboto, Helvetica, Arial, system-ui, sans-serif;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, system-ui, sans-serif;
     @apply bg-background text-foreground antialiased;
     font-size: 16px;
     line-height: 1.47;
@@ -223,7 +222,7 @@
   }
   .pg-group > * + * { border-top: 1px solid var(--pg-sep); }
 
-  /* Legacy — keep bright accent utilities working */
+  /* Legacy - keep bright accent utilities working */
   .btn-bright {
     @apply px-4 py-2 rounded-full font-medium;
     color: hsl(var(--primary-foreground));

@@ -26,6 +26,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import logos from "@/assets/logos.png";
+import { getWhatsAppUrl } from "@/lib/publicLinks";
 
 const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const SUGGESTED_SECTIONS = ["Academic Research", "Technical Skills", "Academic Projects", "Digital & Research Skills"];
@@ -99,7 +100,7 @@ function RichTextEditor({ value, onChange, placeholder, minHeight = 80 }: {
   const ref = React.useRef<HTMLDivElement>(null);
   // Track whether the user is currently editing so we don't overwrite their work
   const isEditing = React.useRef(false);
-  // Last HTML we committed outward — prevents false external-change detections
+  // Last HTML we committed outward - prevents false external-change detections
   const committed = React.useRef<string | null>(null);
 
   // ── Initial mount: set content once ───────────────────────────────────────
@@ -115,7 +116,7 @@ function RichTextEditor({ value, onChange, placeholder, minHeight = 80 }: {
   React.useEffect(() => {
     if (!ref.current || isEditing.current) return;
     const incoming = value || "";
-    // If we committed this value ourselves, skip — it's already in the DOM
+    // If we committed this value ourselves, skip - it's already in the DOM
     if (committed.current === incoming) return;
     ref.current.innerHTML = incoming;
     committed.current = incoming;
@@ -210,7 +211,7 @@ function RichTextEditor({ value, onChange, placeholder, minHeight = 80 }: {
           className="text-destructive ml-auto">🗑</Btn>
       </div>
 
-      {/* ── Editable area — NO dangerouslySetInnerHTML ── */}
+      {/* ── Editable area - NO dangerouslySetInnerHTML ── */}
       <div
         ref={ref}
         contentEditable
@@ -228,7 +229,7 @@ function RichTextEditor({ value, onChange, placeholder, minHeight = 80 }: {
           }
         }}
         onPaste={e => {
-          // Strip external styles on paste — accept plain text only to prevent
+          // Strip external styles on paste - accept plain text only to prevent
           // pasting Tailwind/Word HTML blobs that pollute the description field.
           e.preventDefault();
           const text = e.clipboardData.getData("text/plain");
@@ -321,7 +322,7 @@ function SectionTip({ tipKey }: { tipKey: string }) {
   );
 }
 
-// Inline label with (i) tooltip — keeps fields compact yet self-explanatory.
+// Inline label with (i) tooltip - keeps fields compact yet self-explanatory.
 function FieldLabel({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <Label className="text-xs flex items-center gap-1">
@@ -711,7 +712,7 @@ export default function AcademicCVGenerator() {
   };
 
   const handleCVImport = useCallback((data: ImportedCVData) => {
-    // Sanitize description fields — they may contain raw HTML blobs from rich-text
+    // Sanitize description fields - they may contain raw HTML blobs from rich-text
     // editors (e.g. Tailwind-styled <h1 style="--tw-*:..."> wrappers).
     if (data.personal) {
       setPersonal(prev => ({
@@ -737,7 +738,7 @@ export default function AcademicCVGenerator() {
       const lines = toLines(v);
       return lines.map(l => `<p>${l}</p>`).join("");
     };
-    // Only replace sections that actually contain entries — empty arrays from
+    // Only replace sections that actually contain entries - empty arrays from
     // an unfilled template shouldn't wipe what's already on the form.
     if (Array.isArray(data.educations) && data.educations.length > 0) setEducations(data.educations.map(e => ({
       ...e,
@@ -785,21 +786,21 @@ export default function AcademicCVGenerator() {
       });
     } else {
       toast({
-        title: "CV imported — photos not included",
-        description: "All text data restored. Profile photo and signature were not included in this file — please re-upload them. Use 'Download JSON' in the app for a backup that includes photos.",
+        title: "CV imported - photos not included",
+        description: "All text data restored. Profile photo and signature were not included in this file - please re-upload them. Use 'Download JSON' in the app for a backup that includes photos.",
         duration: 8000,
       });
     }
   }, [toast]);
 
-  // Full export for JSON download — includes images for complete backup
+  // Full export for JSON download - includes images for complete backup
   const buildExportData = useCallback((): ImportedCVData => ({
     personal,  // full personal including avatar_url + signature_url
     educations, workExperiences, languages, certifications,
     publications, customSections, recommendations, buildOptions,
   }), [personal, educations, workExperiences, languages, certifications, publications, customSections, recommendations, buildOptions]);
 
-  // Compact export for PDF metadata — strips images because base64 photos can be
+  // Compact export for PDF metadata - strips images because base64 photos can be
   // 500KB–3MB, which silently truncates in PDF text extraction and breaks re-import.
   const buildMetadataPayload = useCallback((): ImportedCVData => ({
     personal: { ...personal, avatar_url: undefined, signature_url: undefined },
@@ -848,7 +849,7 @@ export default function AcademicCVGenerator() {
   // Blob then opens as a blank white PDF even though it has the right size.
   //
   // Raw fetch() lets us call response.blob() directly, which reads the raw
-  // binary stream without any JSON parsing — preserving every PDF byte.
+  // binary stream without any JSON parsing - preserving every PDF byte.
   // ─────────────────────────────────────────────────────────────────────────
   const generatePDF = async () => {
     if (!personal.full_name || !personal.email || educations.length === 0) {
@@ -914,7 +915,7 @@ export default function AcademicCVGenerator() {
       }
 
       // ── Read the response as a raw binary Blob ────────────────────────
-      // This is the critical step — .blob() preserves all PDF bytes.
+      // This is the critical step - .blob() preserves all PDF bytes.
       // Never use .json() or .text() on a binary response.
       const blob = await edgeResp.blob();
       console.log(`PDF blob received: ${blob.size} bytes, type: ${blob.type}`);
@@ -961,7 +962,7 @@ export default function AcademicCVGenerator() {
         const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
         pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
 
-        // Embed metadata as invisible text — use compact payload (no images)
+        // Embed metadata as invisible text - use compact payload (no images)
         const metaPayload = buildMetadataPayload();
         const wrapper = { generator: "publicgermany-cv", version: 1, data: metaPayload };
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(wrapper)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
@@ -975,7 +976,7 @@ export default function AcademicCVGenerator() {
 
       } catch (clientErr) {
         console.error("Client-side PDF error:", clientErr);
-        toast({ title: "Export failed", description: "Falling back to browser print — select 'Save as PDF'.", variant: "destructive" });
+        toast({ title: "Export failed", description: "Falling back to browser print - select 'Save as PDF'.", variant: "destructive" });
 
         const printWindow = window.open("", "_blank");
         if (printWindow) {
@@ -1023,7 +1024,7 @@ export default function AcademicCVGenerator() {
 
       <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-md px-3 py-1.5 text-[11px] text-blue-800 dark:text-blue-200 flex items-center gap-1.5 -mt-2">
         <Info className="w-3 h-3 shrink-0" />
-        Empty fields and sections won't appear in your downloaded CV — fill only what's relevant. Hover any <Info className="w-3 h-3 inline" /> for tips.
+        Empty fields and sections won't appear in your downloaded CV - fill only what's relevant. Hover any <Info className="w-3 h-3 inline" /> for tips.
       </div>
 
       <div className="min-h-[400px]">
@@ -1088,7 +1089,7 @@ export default function AcademicCVGenerator() {
                         {/* Group 1: What you studied */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <div>
-                            <FieldLabel hint="e.g. Bachelor of Commerce, B.Tech, M.Sc — the official degree name.">Degree *</FieldLabel>
+                            <FieldLabel hint="e.g. Bachelor of Commerce, B.Tech, M.Sc - the official degree name.">Degree *</FieldLabel>
                             <Input value={edu.degree_title} onChange={e => { const n = [...educations]; n[i] = { ...n[i], degree_title: e.target.value }; setEducations(n); }} placeholder="Bachelor of Arts (Honours)" />
                           </div>
                           <div>
@@ -1374,7 +1375,7 @@ export default function AcademicCVGenerator() {
                               {section.items.length > 1 && <Button size="icon" variant="ghost" className="h-8 w-8 flex-shrink-0" onClick={() => { const n = [...customSections]; n[si].items = n[si].items.filter((_, j) => j !== ii); setCustomSections(n); }}><Trash2 className="w-3 h-3" /></Button>}
                             </div>
                           <div className="mt-2">
-                            <Label className="text-xs">Description — format freely with bold, italic, bullets...</Label>
+                            <Label className="text-xs">Description - format freely with bold, italic, bullets...</Label>
                             <RichTextEditor
                               value={Array.isArray(item.description) ? item.description.map((l: string) => `<p>${l}</p>`).join("") : (item.description || "")}
                               onChange={v => { const n = [...customSections]; n[si].items[ii] = { ...n[si].items[ii], description: v }; setCustomSections([...n]); }}
@@ -1556,6 +1557,9 @@ export default function AcademicCVGenerator() {
                 {isGenerating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
                 Download CV
               </Button>
+              <Button asChild variant="outline" className="hidden lg:inline-flex border-[#FF6A00] text-[#FF6A00]">
+                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Want me to check my profile?</a>
+              </Button>
             </div>
           )}
         </div>
@@ -1653,7 +1657,7 @@ export default function AcademicCVGenerator() {
                     <Link to="/auth">Sign In</Link>
                   </Button>
                   <Button asChild className="btn-cta text-xs px-3 py-1.5 shadow-sm">
-                    <Link to="/auth">Get Started Free</Link>
+                    <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
                   </Button>
                 </>
               )}
@@ -1698,7 +1702,7 @@ export default function AcademicCVGenerator() {
                       <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button asChild className="w-full btn-cta">
-                      <Link to="/auth">Get Started Free</Link>
+                      <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
                     </Button>
                   </div>
                 </>

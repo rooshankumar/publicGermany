@@ -180,7 +180,7 @@ const EditorDashboard = () => {
             return {
               id: r.id,
               full_name: r.full_name || 'Unknown',
-              total_fees: r.total_fees || '—',
+              total_fees: r.total_fees || '-',
               total_fees_numeric: isInvalid ? 0 : numericFee,
               admin_commission: adminCommission,
               editor_share: isInvalid ? 0 : numericFee - adminCommission,
@@ -403,7 +403,7 @@ const EditorDashboard = () => {
                           <p className="font-medium text-card-foreground truncate">{r.full_name}</p>
                           {r.verified_by_admin && <ShieldCheck className="h-3 w-3 text-emerald-600 shrink-0" />}
                         </div>
-                        <p className="text-muted-foreground/70 truncate hidden sm:block">{r.phone || r.email || '—'}</p>
+                        <p className="text-muted-foreground/70 truncate hidden sm:block">{r.phone || r.email || '-'}</p>
                         <span className={`inline-flex items-center justify-self-center rounded-full px-2 py-0.5 text-[9px] font-medium ${statusColor(r.current_status)}`}>{statusLabel(r.current_status)}</span>
                       </button>
                     ))}
@@ -511,7 +511,7 @@ const EditorDashboard = () => {
                 <div className="px-3 py-2">
                   <p className="text-[9px] text-muted-foreground/60 font-medium">Avg. Share per Lead</p>
                   <p className="text-base font-bold text-card-foreground">
-                    {stats.verifiedCount > 0 ? `₹${Math.round(stats.totalEditorShare / stats.verifiedCount).toLocaleString()}` : '—'}
+                    {stats.verifiedCount > 0 ? `₹${Math.round(stats.totalEditorShare / stats.verifiedCount).toLocaleString()}` : '-'}
                   </p>
                 </div>
               </div>
@@ -622,7 +622,7 @@ const EditorDashboard = () => {
                         <Avatar className="h-6 w-6 shrink-0"><AvatarFallback className="bg-primary/10 text-primary text-[9px]">{init}</AvatarFallback></Avatar>
                         <span className="font-medium text-card-foreground truncate">{s.full_name || 'Unnamed'}</span>
                       </div>
-                      <span className="text-muted-foreground/70 truncate">{s.country_of_education || '—'}</span>
+                      <span className="text-muted-foreground/70 truncate">{s.country_of_education || '-'}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0 justify-self-end" />
                     </button>
                   );

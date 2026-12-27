@@ -1,22 +1,29 @@
 import React from 'react';
 
-/** Tri-color dot logo mark used across the iOS-style redesign. */
+/** Circular Public Germany brand mark used across signed-in and public surfaces. */
 export const PgLogoMark: React.FC<{ className?: string }> = ({ className }) => (
-  <span className={`inline-flex items-center gap-[2px] ${className || ''}`} aria-hidden="true">
-    <span className="block w-[5px] h-[5px] rounded-full bg-pg-label" />
-    <span className="block w-[5px] h-[5px] rounded-full bg-pg-accent" />
-    <span className="block w-[5px] h-[5px] rounded-full bg-pg-gold" />
-  </span>
+  <img
+    src="/logo-circle.png"
+    alt=""
+    aria-hidden="true"
+    className={`h-9 w-9 rounded-full object-cover ${className || ''}`}
+  />
 );
 
 /** Full logo (mark + wordmark) for headers and footers. */
 const PgLogo: React.FC<{ label?: string; className?: string }> = ({
-  label = 'publicgermany',
+  label = 'Public Germany',
   className,
 }) => (
-  <span className={`inline-flex items-center gap-2 font-bold text-[16px] text-pg-label ${className || ''}`}>
+  <span className={`inline-flex items-center gap-2 text-pg-label ${className || ''}`}>
     <PgLogoMark />
-    {label}
+    <span className="flex flex-col items-start text-left leading-tight">
+      <span className="inline-flex items-center gap-1 text-[15px] font-bold">
+        {label}
+        <img src="/verification-tick.png" alt="Verified" className="h-4 w-4 object-contain" />
+      </span>
+      <span className="text-[11px] font-normal text-pg-label2">@publicgermany</span>
+    </span>
   </span>
 );
 

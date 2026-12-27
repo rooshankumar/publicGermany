@@ -800,16 +800,16 @@ export default function StudentProfile() {
                               </td>
                               <td className="px-3 py-2 sm:px-4 sm:py-2.5 whitespace-nowrap">
                                 <span className="text-foreground">
-                                  {app.application_start_date ? new Date(app.application_start_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—'}
+                                  {app.application_start_date ? new Date(app.application_start_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '-'}
                                 </span>
                               </td>
                               <td className="px-3 py-2 sm:px-4 sm:py-2.5 whitespace-nowrap">
                                 <span className={isOffer ? 'text-orange-700 font-medium' : 'text-foreground'}>
-                                  {app.application_end_date ? new Date(app.application_end_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—'}
+                                  {app.application_end_date ? new Date(app.application_end_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '-'}
                                 </span>
                               </td>
                               <td className="px-3 py-2 sm:px-4 sm:py-2.5 whitespace-nowrap hidden sm:table-cell">
-                                <span className="text-muted-foreground">{app.application_method || '—'}</span>
+                                <span className="text-muted-foreground">{app.application_method || '-'}</span>
                               </td>
                               <td className="px-3 py-2 sm:px-4 sm:py-2.5">
                                 <Badge 
@@ -1036,17 +1036,17 @@ export default function StudentProfile() {
                                 </td>
                                 <td className="px-3 py-2 sm:px-4 sm:py-3 whitespace-nowrap">
                                   <p className="text-foreground">
-                                    {app.application_start_date ? new Date(app.application_start_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—'}
+                                    {app.application_start_date ? new Date(app.application_start_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '-'}
                                   </p>
                                 </td>
                                 <td className="px-3 py-2 sm:px-4 sm:py-3 whitespace-nowrap">
                                   <p className={`font-medium ${isOffer ? 'text-orange-700' : 'text-foreground'}`}>
-                                    {app.application_end_date ? new Date(app.application_end_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—'}
+                                    {app.application_end_date ? new Date(app.application_end_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '-'}
                                   </p>
                                 </td>
                                 <td className="px-3 py-2 sm:px-4 sm:py-3 whitespace-nowrap hidden sm:table-cell">
                                   <span className="text-muted-foreground text-xs">
-                                    {app.application_method || '—'}
+                                    {app.application_method || '-'}
                                   </span>
                                 </td>
                                 <td className="px-3 py-2 sm:px-4 sm:py-3">
@@ -1188,7 +1188,7 @@ export default function StudentProfile() {
                                 </Select>
                               </div>
                             ) : (
-                              <span className="text-[10px] text-muted-foreground">—</span>
+                              <span className="text-[10px] text-muted-foreground">-</span>
                             )}
                           </td>
                         </tr>

@@ -263,7 +263,7 @@ export default function ManualPayments({
                   <tr key={r.id} className="hover:bg-muted/20">
                     <td className="px-2 py-2 sm:px-4 sm:py-2">
                       <p className="font-semibold truncate">{r.client_name}</p>
-                      <p className="text-[9px] text-muted-foreground truncate">{r.client_email || r.client_phone || '—'}</p>
+                      <p className="text-[9px] text-muted-foreground truncate">{r.client_email || r.client_phone || '-'}</p>
                     </td>
                     <td className="px-2 py-2 sm:px-4 sm:py-2 capitalize">{r.service_name}</td>
                     <td className="px-2 py-2 sm:px-4 sm:py-2 font-medium">{r.currency} {Number(r.amount).toLocaleString()}</td>

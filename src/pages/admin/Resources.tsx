@@ -9,12 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   FileText, 
   ExternalLink, 
-  Download, 
   Trash2, 
   Plus, 
-  LayoutGrid, 
-  Table as TableIcon,
-  Loader2
+  Loader2,
+  Pencil,
+  Check,
+  X,
 } from 'lucide-react';
 
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +24,9 @@ const AdminResources = () => {
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
   const { toast } = useToast();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
 
   const fetchResources = async () => {
     setLoading(true);
@@ -97,6 +100,41 @@ const AdminResources = () => {
     }
   };
 
+  const startEditing = (resource: any) => {
+    setEditingId(resource.id);
+    setEditTitle(resource.title || '');
+    setEditDescription(resource.description || '');
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setEditTitle('');
+    setEditDescription('');
+  };
+
+  const saveRename = async (id: string) => {
+    const title = editTitle.trim();
+    if (!title) {
+      toast({ title: 'Title required', description: 'Enter a name for the resource.', variant: 'destructive' });
+      return;
+    }
+    const { error } = await supabase
+      .from('resources')
+      .update({
+        title,
+        description: editDescription.trim(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id);
+    if (error) {
+      toast({ title: 'Could not rename resource', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Resource updated', description: 'The public resource name and description have changed.' });
+    cancelEditing();
+    fetchResources();
+  };
+
   return (
     <Layout>
       <div className="space-y-3">
@@ -142,8 +180,27 @@ const AdminResources = () => {
                         .map((resource) => (
                           <tr key={resource.id} className="border-b hover:bg-muted/30">
                             <td className="p-1.5">
-                              <p className="text-[11px] font-medium truncate max-w-[160px]">{resource.title}</p>
-                              {resource.description && <p className="text-[9px] text-muted-foreground line-clamp-1">{resource.description}</p>}
+                              {editingId === resource.id ? (
+                                <div className="min-w-[220px] space-y-1">
+                                  <input
+                                    value={editTitle}
+                                    onChange={(event) => setEditTitle(event.target.value)}
+                                    className="h-7 w-full rounded border border-border bg-background px-2 text-[11px]"
+                                    aria-label="Resource title"
+                                  />
+                                  <input
+                                    value={editDescription}
+                                    onChange={(event) => setEditDescription(event.target.value)}
+                                    className="h-7 w-full rounded border border-border bg-background px-2 text-[9px]"
+                                    aria-label="Resource description"
+                                  />
+                                </div>
+                              ) : (
+                                <>
+                                  <p className="text-[11px] font-medium truncate max-w-[160px]">{resource.title}</p>
+                                  {resource.description && <p className="text-[9px] text-muted-foreground line-clamp-1">{resource.description}</p>}
+                                </>
+                              )}
                             </td>
                             <td className="p-1.5"><Badge className="text-[8px] px-1 py-0 h-4">{resource.category}</Badge></td>
                             <td className="p-1.5 text-[10px]">{resource.type}</td>
@@ -152,6 +209,14 @@ const AdminResources = () => {
                             </td>
                             <td className="p-1.5">
                               <div className="flex items-center gap-1">
+                                {editingId === resource.id ? (
+                                  <>
+                                    <button onClick={() => saveRename(resource.id)} className="p-1 rounded hover:bg-green-500/10 text-green-700" title="Save name"><Check className="h-3 w-3" /></button>
+                                    <button onClick={cancelEditing} className="p-1 rounded hover:bg-muted/60" title="Cancel"><X className="h-3 w-3" /></button>
+                                  </>
+                                ) : (
+                                  <button onClick={() => startEditing(resource)} className="p-1 rounded hover:bg-muted/60" title="Rename or edit"><Pencil className="h-3 w-3" /></button>
+                                )}
                                 {resource.view_url && (
                                   <a href={resource.view_url} target="_blank" className="p-1 rounded hover:bg-muted/60" title="View"><FileText className="h-3 w-3" /></a>
                                 )}

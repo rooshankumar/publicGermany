@@ -4,7 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import logos from '@/assets/logos.png';
+import { getWhatsAppUrl } from '@/lib/publicLinks';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 interface BlogSummary {
   id: string;
@@ -35,6 +37,33 @@ const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const activeCategory = searchParams.get('category') || 'all';
+
+  useEffect(() => {
+    document.title = 'Germany Study Blog | Public Germany';
+    const setMeta = (name: string, content: string, property = false) => {
+      const attr = property ? 'property' : 'name';
+      let element = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute(attr, name);
+        document.head.appendChild(element);
+      }
+      element.setAttribute('content', content);
+    };
+    const description = 'Simple guides on APS, uni-assist, blocked accounts, SOP, costs and Winter 2027 applications.';
+    setMeta('description', description);
+    setMeta('og:title', 'Germany Study Blog | Public Germany', true);
+    setMeta('og:description', description, true);
+    setMeta('og:type', 'website', true);
+    setMeta('og:url', `${window.location.origin}/blog`, true);
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', `${window.location.origin}/blog`);
+  }, []);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -78,47 +107,19 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <header className="w-full py-3 px-4 md:px-6 bg-background/95 backdrop-blur-sm border-b sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-3 min-w-0" aria-label="Back to home">
-            <div className="h-10 w-10 rounded-md overflow-hidden shrink-0">
-              <img src={logos} alt="publicgermany logo" className="h-full w-full object-contain object-center" />
-            </div>
-            <div className="flex flex-col leading-tight">
-              <span className="font-bold text-lg tracking-tight whitespace-nowrap">publicgermany</span>
-              <span className="text-[11px] text-muted-foreground">Blog</span>
-            </div>
-          </Link>
-          <nav className="hidden md:flex items-center gap-4 text-sm font-medium text-foreground/90">
-            <Link to="/" className="hover:text-primary whitespace-nowrap">Home</Link>
-            <Link to="/services" className="hover:text-primary whitespace-nowrap">Services</Link>
-            <Link to="/resources" className="hover:text-primary whitespace-nowrap">Resources</Link>
-            <Link to="/blog" className="text-primary whitespace-nowrap">Blog</Link>
-            <Link to="/converter" className="hover:text-primary whitespace-nowrap">Grade Converter</Link>
-            <Link to="/contact" className="hover:text-primary whitespace-nowrap">Contact</Link>
-          </nav>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-              <Link to="/auth">Sign In</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link to="/auth">Get Started Free</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="flex-1">
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 sm:space-y-8">
           <div className="space-y-3">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Your Complete Guide to Study in Germany</h1>
             <p className="text-muted-foreground max-w-2xl">
-              APS, universities, visas, timelines, mistakes, updates – deep‑dive articles written for Indian students
+              APS, universities, visas, timelines, mistakes and updates. Practical articles written for Indian students
               planning their German education.
             </p>
             <div>
               <Button asChild size="sm" className="mt-1">
-                <Link to="/auth">Start Your Journey Free</Link>
+                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
               </Button>
             </div>
           </div>
@@ -208,6 +209,7 @@ const Blog = () => {
           </div>
         </section>
       </main>
+      <PublicFooter />
     </div>
   );
 };

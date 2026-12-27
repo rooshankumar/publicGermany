@@ -152,7 +152,7 @@ const useAuthState = () => {
   };
 
   useEffect(() => {
-    // Set up auth state listener FIRST — keep callback synchronous to avoid deadlocks
+    // Set up auth state listener FIRST - keep callback synchronous to avoid deadlocks
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (import.meta.env.MODE !== 'production') {

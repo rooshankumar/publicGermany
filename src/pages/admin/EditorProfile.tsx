@@ -84,7 +84,7 @@ export default function EditorProfile() {
     toast({ title: 'Referral rejected' });
     const r = referrals.find((x: any) => x.id === id);
     notifyEditor(
-      'Update on your referral — publicGermany',
+      'Update on your referral - publicGermany',
       `Your referral <strong>${r?.full_name || ''}</strong> has been marked as <strong>Not Interested</strong> by our team.<br><br>You can view the full timeline in your editor dashboard.`
     );
     refetch();
@@ -104,7 +104,7 @@ export default function EditorProfile() {
       });
       toast({ title: 'Referral verified', description: 'Editor can no longer edit this referral. Revenue tracked.' });
       notifyEditor(
-        'Your referral was verified — publicGermany',
+        'Your referral was verified - publicGermany',
         `Good news! Your referral <strong>${r.full_name || ''}</strong> has been <strong>verified</strong> by our team and your commission is now marked as earned.<br><br>Commission is settled offline as per your agreement.`
       );
       refetch();
@@ -131,7 +131,7 @@ export default function EditorProfile() {
     await update.mutateAsync({ id: r.id, patch: { converted_at: new Date().toISOString(), current_status: 'completed' } });
     toast({ title: 'Marked as converted', description: 'Create the student account in the Students module and link manually.' });
     notifyEditor(
-      'Your referral converted — publicGermany',
+      'Your referral converted - publicGermany',
       `Congratulations! Your referral <strong>${r.full_name || ''}</strong> has been <strong>converted to a student</strong>.<br><br>Thank you for growing the publicGermany family.`
     );
     refetch();
@@ -214,7 +214,7 @@ export default function EditorProfile() {
                 </div>
               </td>
               <td className="p-2 hidden sm:table-cell">
-                <span className="text-[10px] text-muted-foreground">{r.phone || r.email || '—'}</span>
+                <span className="text-[10px] text-muted-foreground">{r.phone || r.email || '-'}</span>
               </td>
               <td className="p-2 hidden md:table-cell">
                 <div className="flex flex-wrap gap-0.5">
@@ -278,11 +278,11 @@ export default function EditorProfile() {
           <div className="border-t">
             <div className="grid grid-cols-[140px_1fr] items-center gap-4 px-4 py-2 odd:bg-muted/30">
               <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">Full Name</div>
-              <div className="text-sm text-card-foreground">{editor.full_name || '—'}</div>
+              <div className="text-sm text-card-foreground">{editor.full_name || '-'}</div>
             </div>
             <div className="grid grid-cols-[140px_1fr] items-center gap-4 px-4 py-2 odd:bg-muted/30">
               <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">Email</div>
-              <div className="text-sm text-card-foreground">{email || '—'}</div>
+              <div className="text-sm text-card-foreground">{email || '-'}</div>
             </div>
             <div className="grid grid-cols-[140px_1fr] items-center gap-4 px-4 py-2 odd:bg-muted/30">
               <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">Role</div>
@@ -371,13 +371,13 @@ export default function EditorProfile() {
                     {assigned.map(s => (
                       <tr key={s.user_id} className="border-b hover:bg-muted/30 transition-colors cursor-pointer" onClick={() => navigate(`/admin/students/${s.user_id}`)}>
                         <td className="p-2">
-                          <span className="font-medium text-[11px]">{s.full_name || '—'}</span>
+                          <span className="font-medium text-[11px]">{s.full_name || '-'}</span>
                         </td>
                         <td className="p-2 hidden sm:table-cell">
-                          <span className="text-[10px] text-muted-foreground">{s.country_of_education || '—'}</span>
+                          <span className="text-[10px] text-muted-foreground">{s.country_of_education || '-'}</span>
                         </td>
                         <td className="p-2">
-                          <span className="text-[10px] text-muted-foreground">{s.assigned_at ? new Date(s.assigned_at).toLocaleDateString() : '—'}</span>
+                          <span className="text-[10px] text-muted-foreground">{s.assigned_at ? new Date(s.assigned_at).toLocaleDateString() : '-'}</span>
                         </td>
                         <td className="p-2 text-right">
                           <ChevronRight className="h-3.5 w-3.5 text-muted-foreground inline-block" />

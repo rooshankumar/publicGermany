@@ -260,7 +260,7 @@ export default function ReferralDetails() {
               {referral.verified_by_admin && <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[8px] font-medium bg-emerald-600 text-white gap-0.5"><ShieldCheck className="h-2.5 w-2.5" />Approved</span>}
             </div>
             <p className="text-[10px] text-muted-foreground mt-1">
-              {referral.phone || '—'} · {referral.email || '—'} · {referral.city || ''}
+              {referral.phone || '-'} · {referral.email || '-'} · {referral.city || ''}
               {referral.total_fees && <> · {referral.total_fees}</>}
               {referral.trainer_name && <> · Trainer: {referral.trainer_name}</>}
             </p>
@@ -425,35 +425,35 @@ export default function ReferralDetails() {
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Phone</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.phone || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.phone || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">WhatsApp</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.whatsapp || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.whatsapp || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Email</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.email || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.email || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">City</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.city || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.city || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Lead Source</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.lead_source || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.lead_source || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Trainer</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.trainer_name || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.trainer_name || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Next Follow-up</td>
-                        <td className="px-3 py-2 text-card-foreground/80">{referral.next_followup_date || '—'}</td>
+                        <td className="px-3 py-2 text-card-foreground/80">{referral.next_followup_date || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Total Fees</td>
-                        <td className="px-3 py-2 font-medium text-card-foreground">{referral.total_fees || '—'}</td>
+                        <td className="px-3 py-2 font-medium text-card-foreground">{referral.total_fees || '-'}</td>
                       </tr>
                       <tr className="hover:bg-muted/20 transition-colors">
                         <td className="px-3 py-2 text-muted-foreground font-medium">Verification</td>

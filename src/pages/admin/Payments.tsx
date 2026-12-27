@@ -225,7 +225,7 @@ export default function Payments() {
         const statusText = (payload.status ?? currentStatus ?? 'pending') as string;
         const resolvedAmount = (payload.amount ?? currentAmount ?? defaultAmount);
         const resolvedCurrency = (currentCurrency ?? defaultCurrency ?? 'INR');
-        const amountText = resolvedAmount != null ? `${resolvedCurrency} ${Number(resolvedAmount).toLocaleString()}` : '—';
+        const amountText = resolvedAmount != null ? `${resolvedCurrency} ${Number(resolvedAmount).toLocaleString()}` : '-';
 
         // Compute totals
         // 1) Received sum for this request (status = 'received')

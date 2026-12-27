@@ -307,7 +307,7 @@ export function generateContractHTML(data: ContractData): string {
   <div class="header">
     <img src="https://rzbnrlfujjxyrypbafdp.supabase.co/storage/v1/object/public/avatars/logo.png" crossorigin="anonymous">
     <div class="title">publicgermany</div>
-    <div class="subtitle">Service Agreement — Version 2</div>
+    <div class="subtitle">Service Agreement - Version 2</div>
   </div>
 
   <div class="section-title">Client Declaration</div>
@@ -433,7 +433,7 @@ export function generateContractHTML(data: ContractData): string {
   </div>
 
   <div class="qr-section">
-    <p><strong>Public Germany — Your Partner for German Public Universities</strong></p>
+    <p><strong>Public Germany - Your Partner for German Public Universities</strong></p>
     <img src="https://rzbnrlfujjxyrypbafdp.supabase.co/storage/v1/object/public/avatars/frame.png" crossorigin="anonymous">
     <br>
     <strong>publicgermany.vercel.app</strong>

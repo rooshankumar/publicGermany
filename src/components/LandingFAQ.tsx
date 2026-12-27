@@ -16,7 +16,7 @@ const tabs: FAQTab[] = [
           { q: "Can I study in English?", a: <>Yes. Many Bachelor's and especially Master's programs are taught entirely in English.</> },
           { q: "Do I need German?", a: <>Not for English-taught programs, but basic German helps with daily life, internships, and part-time jobs.</> },
           { q: "Do I need an APS Certificate?", a: <>Indian applicants generally require an APS Certificate before applying for a student visa and for many university applications.</> },
-          { q: "What is the estimated study budget from preparation to arrival?", a: <>The estimated total is <strong>₹15.9 lakh–₹16.8 lakh</strong>, using a reference rate of €1 = ₹102 on 20 November 2026. This excludes consultancy fees; private-university applicants should add tuition. Actual costs and exchange rates vary.</> },
+          { q: "What is the estimated study budget from preparation to arrival?", a: <>The estimated total is <strong>₹15.9 lakh–₹16.8 lakh</strong>, using a reference rate of €1 = ₹102, checked 27 December 2026. This excludes consultancy fees; private-university applicants should add tuition. Actual costs and exchange rates vary.</> },
           { q: "Can I work while studying?", a: <>Yes. International students may work according to current German immigration regulations.</> },
           { q: "How long does the complete process take?", a: <>Typically <strong>8–12 months</strong> from preparation to departure.</> },
           { q: "Can I stay in Germany after graduation?", a: <>Yes. Graduates can apply for a post-study residence permit to look for qualified employment.</> },
@@ -48,7 +48,7 @@ const tabs: FAQTab[] = [
                     <li>Classes usually begin: <strong>March or April</strong></li>
                   </ul>
                 </div>
-                <p className="text-xs italic">Exact dates vary by university — always check the official website.</p>
+                <p className="text-xs italic">Exact dates vary by university - always check the official website.</p>
               </div>
             ),
           },
@@ -130,7 +130,7 @@ export default function LandingFAQ() {
       <div className="container mx-auto max-w-4xl px-4">
         <div className="text-center mb-8">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-pg-label">Germany Study FAQ</h2>
-          <p className="text-pg-label2 mt-2">Everything you need to know — grouped by what you're applying for.</p>
+          <p className="text-pg-label2 mt-2">Everything you need to know - grouped by what you're applying for.</p>
         </div>
 
         {/* Tabs */}

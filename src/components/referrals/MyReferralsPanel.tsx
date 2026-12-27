@@ -117,7 +117,7 @@ export default function MyReferralsPanel() {
                         {r.full_name}
                         {r.verified_by_admin && <ShieldCheck className="h-3 w-3 text-green-600" />}
                       </div>
-                      <div className="text-xs text-muted-foreground">{r.phone || r.email || '—'}</div>
+                      <div className="text-xs text-muted-foreground">{r.phone || r.email || '-'}</div>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1 max-w-[220px]">
@@ -135,7 +135,7 @@ export default function MyReferralsPanel() {
                     <TableCell>
                       <Badge variant="outline" className={`text-[10px] capitalize ${priorityColor(r.priority)}`}>{r.priority}</Badge>
                     </TableCell>
-                    <TableCell className="text-sm">{r.next_followup_date || '—'}</TableCell>
+                    <TableCell className="text-sm">{r.next_followup_date || '-'}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">{new Date(r.updated_at).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <button

@@ -160,7 +160,7 @@ export default function Applications() {
         if (to) {
           const { wrapInEmailTemplate, getPersonalizedGreeting, signOffs } = await import('@/lib/emailTemplate');
           const contentParts: string[] = [];
-          contentParts.push(`Your application for <strong>${app?.university_name || ''}</strong> — <em>${app?.program_name || ''}</em> is now <strong>${status.replace('_',' ')}</strong>.`);
+          contentParts.push(`Your application for <strong>${app?.university_name || ''}</strong> - <em>${app?.program_name || ''}</em> is now <strong>${status.replace('_',' ')}</strong>.`);
           if (updatedNotes) contentParts.push(`<br/><br/><strong>Admin notes:</strong><br/>${(updatedNotes || '').replace(/\n/g, '<br/>')}`);
           const deadline = (app as any)?.application_end_date ? new Date((app as any).application_end_date) : null;
           if (deadline) {
@@ -314,11 +314,11 @@ export default function Applications() {
                           </td>
                           <td className="p-1.5">
                             <span className="text-[10px] whitespace-nowrap">
-                              {(app as any).application_end_date ? new Date((app as any).application_end_date).toLocaleDateString() : '—'}
+                              {(app as any).application_end_date ? new Date((app as any).application_end_date).toLocaleDateString() : '-'}
                             </span>
                           </td>
                           <td className="p-1.5">
-                            <span className="text-[10px]">{app.fees_eur ? `€${app.fees_eur}` : '—'}</span>
+                            <span className="text-[10px]">{app.fees_eur ? `€${app.fees_eur}` : '-'}</span>
                           </td>
                           <td className="p-1.5">
                             <span className="text-[10px] whitespace-nowrap">{new Date(app.created_at).toLocaleDateString()}</span>
@@ -348,8 +348,8 @@ export default function Applications() {
                   <p><strong>Student:</strong> {selectedApp.profiles?.full_name}</p>
                   <p><strong>University:</strong> {selectedApp.university_name}</p>
                   <p><strong>Program:</strong> {selectedApp.program_name}</p>
-                  <p><strong>Fees:</strong> {selectedApp.fees_eur ? `€${selectedApp.fees_eur}` : '—'}</p>
-                  <p><strong>Deadline:</strong> {(selectedApp as any).application_end_date ? new Date((selectedApp as any).application_end_date).toLocaleDateString() : '—'}</p>
+                  <p><strong>Fees:</strong> {selectedApp.fees_eur ? `€${selectedApp.fees_eur}` : '-'}</p>
+                  <p><strong>Deadline:</strong> {(selectedApp as any).application_end_date ? new Date((selectedApp as any).application_end_date).toLocaleDateString() : '-'}</p>
                 </div>
                 <div className="space-y-1.5">
                   <Select value={selectedApp.status} onValueChange={(status) => updateApplicationStatus(selectedApp.id, status)}>

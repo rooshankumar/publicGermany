@@ -178,8 +178,8 @@ export function ExcelUpload({ onUpload }: ExcelUploadProps) {
                 }
                 // Handle string dates
                 else if (typeof appDate === 'string') {
-                  // Normalize different dash characters (-, –, —) to standard dash
-                  appDate = appDate.replace(/[–—]/g, '-');
+                  // Normalize different dash characters (-, –, -) to standard dash
+                  appDate = appDate.replace(/[–-]/g, '-');
                   
                   const monthMap: any = {
                     'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',

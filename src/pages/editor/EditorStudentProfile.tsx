@@ -237,7 +237,7 @@ const EditorStudentProfile = () => {
                           ].map(([label, value]) => (
                             <div key={label as string} className="border-l-2 border-border/50 pl-2 py-0.5">
                               <p className="text-[9px] font-semibold tracking-wider uppercase text-muted-foreground">{label as string}</p>
-                              <p className="text-[11px] font-medium mt-0.5 text-card-foreground truncate">{(value as string) || '—'}</p>
+                              <p className="text-[11px] font-medium mt-0.5 text-card-foreground truncate">{(value as string) || '-'}</p>
                             </div>
                           ))}
                         </div>

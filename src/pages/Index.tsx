@@ -1,8 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, Target, Plane, FileText, MessagesSquare, Luggage, Menu, X } from 'lucide-react';
-import { PWAInstallButton, PWAInstallPopup } from '@/components/PWAInstallPrompt';
-import PgLogo, { PgLogoMark } from '@/components/PgLogo';
+import FlowerThemeToggle from '@/components/FlowerThemeToggle';
+import SocialLinks from '@/components/SocialLinks';
+import {
+  ADMISSION_DEFINITION,
+  PAY_AFTER_ADMISSION_PATH_A_RULE,
+  PAY_AFTER_ADMISSION_ROLLOVER,
+  REFUND_SUMMARY,
+  STUDY_COST,
+} from '@/lib/servicePricing';
+import { getWhatsAppUrl } from '@/lib/publicLinks';
+import PgLogo from '@/components/PgLogo';
 import { useServicePackages } from '@/hooks/useServiceData';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -39,7 +48,11 @@ type LiveReview = {
   review_text: string;
   service_type: string | null;
   created_at: string;
-  profiles?: { full_name: string | null; avatar_url: string | null } | null;
+  profiles?: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
+  university_name?: string | null;
 };
 
 const useLiveReviews = (limit = 8) => {
@@ -48,11 +61,29 @@ const useLiveReviews = (limit = 8) => {
     (async () => {
       const { data } = await (supabase as any)
         .from('reviews')
-        .select('id, rating, review_text, service_type, created_at, profiles ( full_name, avatar_url )')
+        .select('id, user_id, rating, review_text, service_type, created_at, profiles ( full_name, avatar_url )')
         .eq('is_approved', true)
         .order('created_at', { ascending: false })
         .limit(limit);
-      setReviews((data || []) as LiveReview[]);
+      const reviewRows = (data || []) as Array<LiveReview & { user_id: string }>;
+      const userIds = Array.from(new Set(reviewRows.map((review) => review.user_id).filter(Boolean)));
+      let applications: Array<{ user_id: string; university_name: string | null; program_name: string | null }> = [];
+      if (userIds.length > 0) {
+        const { data: applicationRows } = await (supabase as any)
+          .from('applications')
+          .select('user_id, university_name, program_name')
+          .in('user_id', userIds)
+          .not('university_name', 'is', null)
+          .limit(userIds.length * 5);
+        applications = (applicationRows || []) as typeof applications;
+      }
+      setReviews(reviewRows.map((review) => {
+        const application = applications.find((row) => row.user_id === review.user_id);
+        return {
+          ...review,
+          university_name: application?.university_name || null,
+        };
+      }));
     })();
   }, [limit]);
   return reviews;
@@ -63,29 +94,22 @@ const Header: React.FC = () => {
   const [open, setOpen] = useState(false);
   return (
     <header className="pg-blur sticky top-0 z-50 border-b border-pg-sep">
-      <div className="max-w-[1080px] mx-auto flex items-center justify-between px-6 h-[52px]">
+      <div className="max-w-[1080px] mx-auto flex h-[52px] items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center"><PgLogo /></Link>
-        <nav className="hidden md:flex gap-7">
-          {[
-            { href: '#features', label: 'Features' },
-            { href: '#stories', label: 'Stories' },
-            { href: '#pricing', label: 'Pricing' },
-            { href: '#faq', label: 'FAQ' },
-          ].map((l) => (
-            <a key={l.href} href={l.href} className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">
-              {l.label}
-            </a>
-          ))}
-          <Link to="/languages" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">
-            Languages
-          </Link>
+        <nav className="hidden lg:flex gap-6">
+          <Link to="/" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Home</Link>
+          <Link to="/services" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Services</Link>
+          <Link to="/resources" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Resources</Link>
+          <Link to="/blog" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Blog</Link>
+          <Link to="/about" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">About</Link>
+          <Link to="/contact" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Contact</Link>
         </nav>
         <div className="flex items-center gap-3">
-          <PWAInstallButton className="h-8 w-8 p-0 inline-flex" />
           <Link to="/auth" className="hidden sm:inline text-[14px] font-medium text-pg-label2 hover:text-pg-label">Sign in</Link>
-          <Link to="/auth" className="pg-btn pg-btn-primary pg-btn-sm">Get started</Link>
+          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="hidden sm:inline-flex pg-btn pg-btn-primary pg-btn-sm">Free profile check</a>
+          <FlowerThemeToggle />
           <button
-            className="md:hidden p-1.5 -mr-1.5"
+            className="lg:hidden p-1.5 -mr-1.5"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((v) => !v)}
           >
@@ -94,22 +118,16 @@ const Header: React.FC = () => {
         </div>
       </div>
       {open && (
-        <div className="md:hidden absolute left-0 right-0 top-[52px] pg-blur border-b border-pg-sep">
-          <div className="flex flex-col gap-3 px-6 py-4">
-            {['features', 'stories', 'pricing', 'faq'].map((s) => (
-              <a
-                key={s}
-                href={`#${s}`}
-                onClick={() => setOpen(false)}
-                className="text-[15px] font-medium text-pg-label capitalize"
-              >
-                {s}
-              </a>
-            ))}
+        <div className="lg:hidden absolute left-0 right-0 top-[52px] border-b border-pg-sep bg-pg-bg shadow-lg">
+          <div className="flex flex-col gap-1 px-6 py-4">
+            <Link to="/" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Home</Link>
             <Link to="/services" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Services</Link>
-            <Link to="/languages" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Languages</Link>
-            <Link to="/blog" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Blog</Link>
-            <Link to="/contact" onClick={() => setOpen(false)} className="text-[15px] font-medium text-pg-label">Contact</Link>
+            <Link to="/resources" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Resources</Link>
+            <Link to="/blog" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Blog</Link>
+            <Link to="/about" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">About</Link>
+            <Link to="/contact" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Contact</Link>
+            <Link to="/auth" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label sm:hidden">Sign in</Link>
+            <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="mt-2 pg-btn pg-btn-primary w-full">Free profile check</a>
           </div>
         </div>
       )}
@@ -119,34 +137,60 @@ const Header: React.FC = () => {
 
 // ---------- Hero ----------
 const Hero: React.FC = () => {
-  const { students } = useLiveStats();
   const years = useYearsOfExperience();
-  const studentsLabel = students === null ? '…' : `${students}+`;
   return (
-    <section className="px-6 pt-14 pb-10 text-center">
-      <div className="max-w-[1080px] mx-auto">
-        <div className="flex justify-center mb-5">
+    <section className="relative overflow-hidden px-6 pt-14 pb-10 text-center">
+      <div className="relative z-10 mx-auto max-w-[1080px]">
+        <div className="mb-5 flex justify-center">
           <PgLogo />
         </div>
-        <h1 className="text-[clamp(32px,6vw,52px)] leading-[1.06] font-bold tracking-[-0.02em] max-w-[680px] mx-auto mb-3.5 text-pg-label">
+        <h1 className="mx-auto mb-3.5 max-w-[680px] text-[clamp(32px,6vw,52px)] font-bold leading-[1.06] tracking-[-0.02em] text-pg-label">
           Study in Germany,<br />without the guesswork<span className="text-pg-accent">.</span>
         </h1>
-        <p className="text-[18px] text-pg-label2 max-w-[480px] mx-auto mb-7">
-          One guided path through APS, university applications, and your visa — start to finish.
+        <p className="mx-auto mb-7 max-w-[480px] text-[18px] text-pg-label2">
+          One guided path through APS, university applications, and your visa, start to finish.
         </p>
-        <div className="flex gap-2.5 justify-center flex-wrap mb-6">
-          <Link to="/auth" className="pg-btn pg-btn-primary">Start free</Link>
+        <div className="mb-6 flex flex-wrap justify-center gap-2.5">
+          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="pg-btn pg-btn-primary">Free profile check on WhatsApp</a>
           <a href="#features" className="pg-btn pg-btn-secondary">See how it works</a>
-          <PWAInstallButton label="📱 Install App" className="text-[15px] font-medium" />
         </div>
-        <div className="flex items-center justify-center gap-4 text-[13px] text-pg-label3 flex-wrap">
-          <span><b className="text-pg-label2 font-semibold">{studentsLabel}</b> students guided</span>
-          <span className="w-[3px] h-[3px] rounded-full bg-pg-label3" />
-          <span><b className="text-pg-label2 font-semibold">{years}</b> of experience</span>
-          <span className="w-[3px] h-[3px] rounded-full bg-pg-label3" />
-          <span>Since <b className="text-pg-label2 font-semibold">April 2024</b></span>
+        <p className="mb-5 text-[12.5px] text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
+        <p className="mx-auto mb-5 max-w-[520px] text-[12.5px] text-pg-label2">
+          Nobody can promise an admission or a visa. I plan it properly and do my best.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-4 text-[13px] text-pg-label3">
+          <span><b className="font-semibold text-pg-label2">7-10</b> targeted applications</span>
+          <span className="h-[3px] w-[3px] rounded-full bg-pg-label3" />
+          <span><b className="font-semibold text-pg-label2">{years}</b> of experience</span>
+          <span className="h-[3px] w-[3px] rounded-full bg-pg-label3" />
+          <span>Since <b className="font-semibold text-pg-label2">April 2024</b></span>
+        </div>
+        <div className="relative mx-auto mt-8 w-full max-w-[280px] sm:max-w-[310px]">
+          <div className="aspect-[9/16] max-h-[560px] overflow-hidden rounded-[44px] bg-pg-bg2 shadow-xl">
+            <video
+              className="h-full w-full object-cover"
+              src="/kia-welcome.mp4"
+              poster="/kia-welcome-poster.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              loading="lazy"
+              aria-label="Kia welcoming students with a wave"
+            />
+          </div>
+          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-pg-sep bg-pg-bg px-4 py-2 text-sm font-semibold text-pg-label shadow-lg">
+            Hi juniors, I am Kia.
+          </div>
         </div>
       </div>
+      <img
+        src="/flower.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 animate-[spin_60s_linear_infinite] object-contain opacity-25 motion-reduce:animate-none md:bottom-[-116px] md:right-[-84px] md:h-[340px] md:w-[340px]"
+      />
     </section>
   );
 };
@@ -157,7 +201,7 @@ const FEATURES = [
   { icon: Target, title: 'University fit', desc: 'A shortlist matched to your grades, budget, and course.' },
   { icon: Plane, title: 'Visa support', desc: 'Full guidance from blocked account to VFS appointment.' },
   { icon: FileText, title: 'Documents', desc: "SOPs, LORs, and CVs reviewed until they're ready." },
-  { icon: MessagesSquare, title: '1:1 consultations', desc: "Advisors who've placed students in your exact field." },
+  { icon: MessagesSquare, title: '1:1 consultations', desc: 'Course and university questions answered personally.' },
   { icon: Luggage, title: 'Pre-departure', desc: 'Housing, insurance, and settling-in support.' },
 ] as const;
 
@@ -186,27 +230,31 @@ const Stars: React.FC<{ n: number }> = ({ n }) => (
   <div className="text-pg-gold text-[11px] leading-none">{'★'.repeat(n)}{'☆'.repeat(5 - n)}</div>
 );
 
-const initialOf = (name?: string | null) => (name?.trim()?.[0] || 'S').toUpperCase();
-
 const ReviewCard: React.FC<{ r: LiveReview }> = ({ r }) => {
   const [expanded, setExpanded] = useState(false);
-  const name = r.profiles?.full_name || 'Student';
   const text = r.review_text || '';
   const isLong = text.length > 180;
+  const fullName = r.profiles?.full_name?.trim();
+  const name = fullName || 'Student';
+  const university = r.university_name?.trim();
   return (
     <div className={`snap-start shrink-0 w-[260px] bg-pg-bg2 rounded-[14px] p-[18px] flex flex-col gap-2 ${expanded ? 'self-start' : ''}`}>
       <div className="flex items-center gap-2.5">
         {r.profiles?.avatar_url ? (
-          <img src={r.profiles.avatar_url} alt={name} className="w-[34px] h-[34px] rounded-full object-cover" />
+          <img
+            src={r.profiles.avatar_url}
+            alt={name}
+            className="h-[34px] w-[34px] rounded-full object-cover"
+          />
         ) : (
           <div className="w-[34px] h-[34px] rounded-full bg-pg-label text-pg-bg flex items-center justify-center font-semibold text-[13px]">
-            {initialOf(name)}
+            {name[0].toUpperCase()}
           </div>
         )}
         <div>
           <div className="font-semibold text-[13.5px] text-pg-label">{name}</div>
           <div className="text-[11.5px] text-pg-label3">
-            {r.service_type && r.service_type !== 'general' ? r.service_type : 'Student'}
+            {university || (r.service_type && r.service_type !== 'general' ? r.service_type : 'Verified student review')}
           </div>
         </div>
       </div>
@@ -232,7 +280,7 @@ const Testimonials: React.FC = () => {
     <section id="stories" className="py-[52px]">
       <div className="max-w-[1080px] mx-auto px-6 mb-6">
         <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-1.5">Testimonials</div>
-        <h2 className="text-[clamp(24px,4vw,32px)]">Students who made it</h2>
+        <h2 className="text-[clamp(24px,4vw,32px)]">Students share their experience</h2>
       </div>
       <div className="pg-carousel flex items-start gap-3 overflow-x-auto snap-x snap-mandatory px-6 pb-2">
         {reviews.map((r) => <ReviewCard key={r.id} r={r} />)}
@@ -321,7 +369,7 @@ const PartnerServices: React.FC = () => {
               Everything else your Germany file needs
             </h2>
             <p className="text-[14.5px] text-pg-label2 mt-2 max-w-[480px] leading-[1.6]">
-              IELTS, financing, and German language — vetted specialists, one tap away from the full picture.
+              IELTS, financing, and German language - vetted specialists, one tap away from the full picture.
             </p>
           </div>
         </div>
@@ -356,19 +404,31 @@ const PartnerServices: React.FC = () => {
 
 // ---------- Pricing ----------
 const Pricing: React.FC = () => {
-  const navigate = useNavigate();
   const { data: packages = [] } = useServicePackages();
+  const fallbackCards = [
+    { id: 'admission', slug: 'standard-admission', title: 'Admission', priceLabel: '₹35,000', paymentSummary: 'Standard', badge: null, highlighted: false, description: '', features: [] },
+    { id: 'admission-later', slug: 'pay-after-admission', title: 'Admission - pay later', priceLabel: '₹60,000', paymentSummary: '₹5,000 advance + ₹55,000 after first admission', badge: null, highlighted: true, description: '', features: [] },
+    { id: 'visa', slug: 'standard-visa', title: 'Visa', priceLabel: '₹20,000', paymentSummary: 'Standard', badge: null, highlighted: false, description: '', features: [] },
+    { id: 'visa-later', slug: 'pay-after-visa', title: 'Visa - pay later', priceLabel: '₹25,000', paymentSummary: '₹5,000 advance + ₹20,000 after visa', badge: null, highlighted: false, description: '', features: [] },
+  ];
+  const cards = packages.length > 0 ? packages : fallbackCards;
   return (
     <section id="pricing" className="py-[52px]">
       <div className="max-w-[1080px] mx-auto px-6 mb-7">
         <div className="text-center max-w-[520px] mx-auto">
           <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-1.5">Pricing</div>
           <h2 className="text-[clamp(24px,4vw,32px)] mb-2">A package for wherever you're starting</h2>
-          <p className="text-[15.5px] text-pg-label2">Transparent, staged pricing — no surprise fees mid-application.</p>
+          <p className="text-[15.5px] text-pg-label2">Transparent, staged pricing - no surprise fees mid-application.</p>
+          <p className="mt-3 text-[13px] text-pg-label2">
+            Admission + Visa: <strong>₹55,000 standard</strong> or <strong>₹85,000 pay later</strong>.
+          </p>
+          <p className="mt-2 text-[13px] text-pg-label2">
+            Work is the same. Pay now, you get a discount. Pay later, I wait and take more risk, so the price is higher.
+          </p>
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 px-6 max-w-[1080px] mx-auto">
-        {packages.map((p) => (
+        {cards.map((p) => (
           <div
             key={p.id}
             className={`bg-pg-bg rounded-[20px] p-4 sm:p-5 flex flex-col relative border ${
@@ -391,14 +451,27 @@ const Pricing: React.FC = () => {
                 </li>
               ))}
             </ul>
-            <button
-              onClick={() => navigate(`/services?package=${p.slug}`)}
+            <a
+              href={getWhatsAppUrl(`Hi, I want to request the ${p.title} service for Germany.`)}
+              target="_blank"
+              rel="noreferrer"
               className={`pg-btn pg-btn-sm mt-auto w-full ${p.highlighted ? 'pg-btn-primary' : 'pg-btn-secondary'}`}
             >
-              Request
-            </button>
+              Request on WhatsApp
+            </a>
           </div>
         ))}
+      </div>
+      <div className="mx-auto mt-5 max-w-[1080px] px-6">
+        <p className="text-center text-[12.5px] text-pg-label2">{ADMISSION_DEFINITION}</p>
+        <p className="mt-2 text-center text-[12.5px] text-pg-label2">{REFUND_SUMMARY} <Link to="/refund-policy" className="font-semibold text-pg-accent hover:underline">Read refund policy</Link></p>
+        <p className="mt-2 text-center text-[12.5px] text-pg-label2">{PAY_AFTER_ADMISSION_ROLLOVER} {PAY_AFTER_ADMISSION_PATH_A_RULE}</p>
+        <p className="mt-3 text-center text-[12.5px] text-pg-label2">
+          Nobody can promise an admission or a visa. I plan it properly and do my best.
+        </p>
+        <p className="mt-2 text-center text-[12px] text-pg-label3">
+          Third-party costs excluded: APS, dMAT, IELTS, uni-assist, blocked account and visa/VFS.
+        </p>
       </div>
     </section>
   );
@@ -423,9 +496,13 @@ const FAQ_GROUPS: FaqGroup[] = [
     stage: 'start',
     label: 'Getting Started',
     items: [
-      { tag: 'What', q: "What's the first step to studying in Germany?", a: "Build your profile with us — academics, budget, and target course. We'll tell you within days whether Germany's a good fit and what your realistic university shortlist looks like." },
-      { tag: 'When', q: 'When should I start the process?', a: 'Ideally 8–12 months before your intake. APS, applications, and visa processing all take time — starting early gives you room for delays without missing intake deadlines.' },
-      { tag: 'How', q: 'Do I need to know German to apply?', a: 'Not for English-taught programs. But even A1–A2 German helps with daily life, part-time jobs, and visa interviews — we offer courses from A1 through C1.' },
+      { tag: 'What', q: "What's the first step to studying in Germany?", a: "Build your profile with us - academics, budget, and target course. We'll tell you within days whether Germany's a good fit and what your realistic university shortlist looks like." },
+      { tag: 'When', q: 'When should I start the process?', a: 'Ideally 8–12 months before your intake. APS, applications, and visa processing all take time - starting early gives you room for delays without missing intake deadlines.' },
+      { tag: 'How', q: 'Do I need to know German to apply?', a: 'Not for English-taught programs. But even A1–A2 German helps with daily life, part-time jobs, and visa interviews - we offer courses from A1 through C1.' },
+      { tag: 'What', q: 'Can I apply with a 3-year degree?', a: 'Sometimes. Eligibility depends on university requirements, credit structure, course fit, and APS assessment.' },
+      { tag: 'What', q: 'Do backlogs or a study gap stop me?', a: 'Not automatically. We check the number of backlogs, whether cleared, your gap reason, and the requirements of each target course.' },
+      { tag: 'How', q: 'Is IELTS 6.0 or 6.5 enough?', a: 'It depends on the university and course. Many programmes require 6.5; some accept 6.0 or additional evidence.' },
+      { tag: 'What', q: 'Can I change my field?', a: 'A field change is possible when your degree and application documents show enough relevant knowledge. Course selection matters more after a change.' },
     ],
   },
   {
@@ -433,7 +510,9 @@ const FAQ_GROUPS: FaqGroup[] = [
     label: 'Applications & APS',
     items: [
       { tag: 'What', q: 'Do I need an APS certificate?', a: "Most Indian applicants need APS certification before German universities process their application. We'll confirm if it applies to your specific course and university." },
-      { tag: 'What', q: 'Which documents do I need for applications?', a: 'Academic transcripts, degree certificates, SOP, LORs, CV, language proof (IELTS/German), and APS certificate — the exact list depends on your university and course.' },
+      { tag: 'How', q: 'Do I need dMAT for APS?', a: 'Only for affected fields. We confirm this from the APS and course requirements before you pay or take the exam.' },
+      { tag: 'How', q: 'Do I need uni-assist or VPD?', a: 'Only for universities that use uni-assist or ask for a VPD. We check this before application and publish the exact requirement for your shortlist.' },
+      { tag: 'What', q: 'Which documents do I need for applications?', a: 'Academic transcripts, degree certificates, SOP, LORs, CV, language proof (IELTS/German), and APS certificate - the exact list depends on your university and course.' },
       { tag: 'How', q: 'How many programmes are shortlisted?', a: 'Admission support typically includes approximately 8 shortlisted programmes based on your grades, budget, and course fit. Shortlisting is different from submitting applications; extra applications or changes after submission may incur additional charges.' },
       { tag: 'When', q: 'How long does APS take?', a: 'Typically 4–8 weeks from document submission to certificate, depending on your certificate type and current processing volumes.' },
     ],
@@ -442,18 +521,20 @@ const FAQ_GROUPS: FaqGroup[] = [
     stage: 'money',
     label: 'Money & Visa',
     items: [
-      { tag: 'How', q: 'How much money do I need in my blocked account?', a: "The government sets an annual minimum that's revised periodically — we confirm the current exact figure with you when you start your blocked account." },
-      { tag: 'How', q: 'Do I need an education loan, or can I self-fund?', a: 'Either works. If you need a loan, we connect you with financing built specifically for Germany-bound students — low interest and minimal insurance requirements.' },
-      { tag: 'When', q: 'How early should I apply for a visa?', a: 'As soon as you have your admission offer — ideally 3 months before your intended travel date, since VFS appointment slots fill up fast in peak season.' },
-      { tag: 'What', q: "What does the visa application need beyond my admission letter?", a: 'Blocked account confirmation, health insurance, accommodation proof, and a visa-specific SOP — we review each document before you submit.' },
+      { tag: 'How', q: 'How much money do I need in my blocked account?', a: "The government sets an annual minimum that's revised periodically - we confirm the current exact figure with you when you start your blocked account." },
+      { tag: 'How', q: 'What is the rough total cost?', a: `A rough public-university budget is ₹${STUDY_COST.minimumLakh}–₹${STUDY_COST.maximumLakh} lakh at €1 = ₹${STUDY_COST.exchangeRate}, checked ${STUDY_COST.checkedDate}. It includes preparation and living estimates but excludes consultancy fees and private tuition. Re-check rates and deposits before payment.` },
+      { tag: 'When', q: 'What is the Winter 2027 timeline?', a: 'Plan IELTS and German language work early, confirm APS and dMAT where required, finish the shortlist, submit applications, prepare for admission, open the blocked account, then apply for your visa.' },
+      { tag: 'How', q: 'Do I need an education loan, or can I self-fund?', a: 'Either works. If you need a loan, we connect you with financing built specifically for Germany-bound students - low interest and minimal insurance requirements.' },
+      { tag: 'When', q: 'How early should I apply for a visa?', a: 'As soon as you have your admission offer - ideally 3 months before your intended travel date, since VFS appointment slots fill up fast in peak season.' },
+      { tag: 'What', q: "What does the visa application need beyond my admission letter?", a: 'Blocked account confirmation, health insurance, accommodation proof, and a visa-specific SOP - we review each document before you submit.' },
     ],
   },
   {
     stage: 'after',
     label: 'Life in Germany',
     items: [
-      { tag: 'How', q: 'Can I work part-time as a student?', a: 'Yes — international students can work up to 140 full or 280 half days per year, which comfortably covers living expenses alongside your studies.' },
-      { tag: 'What', q: 'Can I stay in Germany after graduation?', a: 'Yes — graduates get an 18-month post-study work visa to find a job related to their degree, which can then convert to a work or EU Blue Card visa.' },
+      { tag: 'How', q: 'Can I work part-time as a student?', a: 'Yes - international students can work up to 140 full or 280 half days per year, which comfortably covers living expenses alongside your studies.' },
+      { tag: 'What', q: 'Can I stay in Germany after graduation?', a: 'Yes - graduates get an 18-month post-study work visa to find a job related to their degree, which can then convert to a work or EU Blue Card visa.' },
     ],
   },
 ];
@@ -488,7 +569,7 @@ const FAQ: React.FC = () => {
           <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-pg-accent mb-2.5">Questions</div>
           <h2 className="text-[clamp(24px,4vw,32px)] mb-1.5">Frequently asked</h2>
           <p className="text-[14px] sm:text-[15px] text-pg-label2 leading-[1.6] mb-8 max-w-[520px]">
-            The what, when, and how of studying in Germany — organized by stage, so you only read what you need right now.
+            The what, when, and how of studying in Germany - organized by stage, so you only read what you need right now.
           </p>
         </div>
 
@@ -563,10 +644,14 @@ const FAQ: React.FC = () => {
 const FinalCTA: React.FC = () => (
   <section className="py-[52px]">
     <div className="max-w-[1080px] mx-auto px-6">
-      <div className="bg-pg-label text-pg-bg dark:bg-pg-bg3 dark:text-pg-label rounded-[20px] px-5 sm:px-8 py-10 sm:py-11 text-center">
-        <h2 className="text-pg-bg dark:text-pg-label text-[clamp(22px,3.6vw,30px)] mb-2">Start your Germany file today</h2>
-        <p className="text-pg-label3 dark:text-pg-label2 mb-6 text-[15px]">Free to create. No commitment until you're ready.</p>
-        <Link to="/auth" className="pg-btn pg-btn-primary">Get started free</Link>
+      <div className="relative overflow-hidden bg-pg-label text-pg-bg dark:bg-pg-bg3 dark:text-pg-label rounded-[44px] px-5 sm:px-8 py-10 sm:py-11 text-center">
+        <img src="/flower.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 animate-[spin_60s_linear_infinite] object-contain opacity-25 motion-reduce:animate-none md:bottom-[-70px] md:right-[-48px] md:h-72 md:w-72" />
+        <h2 className="text-pg-bg dark:text-pg-label text-[clamp(22px,3.6vw,30px)] mb-2">Get your free profile check.</h2>
+        <p className="text-pg-label3 dark:text-pg-label2 mb-6 text-[15px]">12 questions, no payment, reply within 24 hours.</p>
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="pg-btn pg-btn-primary">Free profile check on WhatsApp</a>
+        </div>
+        <p className="mt-5 text-[12.5px] text-pg-label3">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
       </div>
     </div>
   </section>
@@ -589,8 +674,10 @@ const Footer: React.FC = () => (
           <Link to="/privacy" className="text-[13px] text-pg-label2 hover:text-pg-label">Privacy</Link>
           <Link to="/terms" className="text-[13px] text-pg-label2 hover:text-pg-label">Terms</Link>
           <Link to="/refund-policy" className="text-[13px] text-pg-label2 hover:text-pg-label">Refunds</Link>
-          <a href="https://www.instagram.com/publicgermany/" target="_blank" rel="noreferrer" className="text-[13px] text-pg-label2 hover:text-pg-label">Instagram</a>
-          <a href="https://t.me/publicgermany" target="_blank" rel="noreferrer" className="text-[13px] text-pg-label2 hover:text-pg-label">Telegram</a>
+          <SocialLinks
+            className="gap-x-5"
+            linkClassName="text-[13px] text-pg-label2 hover:text-pg-label"
+          />
         </div>
       </div>
       <div className="text-[12.5px] text-pg-label3 mt-4.5">
@@ -604,12 +691,12 @@ const Footer: React.FC = () => (
 // ---------- Page ----------
 const Index: React.FC = () => {
   useEffect(() => {
-    document.title = 'publicgermany — Study in Germany, guided';
+    document.title = 'Study in Germany | Public Germany';
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', 'One guided path through APS, university applications, and your German student visa. Trusted by real students since April 2024.');
+    if (meta) meta.setAttribute('content', 'Free profile check for German public universities. Guidance for APS, applications, admission and student visa from Public Germany.');
   }, []);
   return (
-    <div className="min-h-screen bg-pg-bg text-pg-label">
+    <div className="safe-bottom md:pb-0 min-h-screen bg-pg-bg text-pg-label">
       <Header />
       <main>
         <Hero />
@@ -622,7 +709,17 @@ const Index: React.FC = () => {
         <FinalCTA />
       </main>
       <Footer />
-      <PWAInstallPopup />
+      <nav className="fixed inset-x-0 bottom-0 z-[70] grid grid-cols-3 border-t border-pg-sep bg-pg-bg px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2 md:hidden" aria-label="Quick homepage actions">
+        <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="flex min-h-12 flex-col items-center justify-center text-[11px] font-semibold text-pg-accent">
+          WhatsApp
+        </a>
+        <Link to="/profile-check" className="flex min-h-12 flex-col items-center justify-center border-x border-pg-sep text-[11px] font-semibold text-pg-label">
+          Profile Check
+        </Link>
+        <a href="#pricing" className="flex min-h-12 flex-col items-center justify-center text-[11px] font-semibold text-pg-label">
+          Pricing
+        </a>
+      </nav>
     </div>
   );
 };

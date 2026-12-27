@@ -51,7 +51,12 @@ const ResourceUpload = ({ onUploadSuccess }: { onUploadSuccess?: () => void }) =
 
     try {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`;
+      const safeTitle = formData.title
+        .trim()
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '')
+        .toLowerCase() || 'resource';
+      const fileName = `${safeTitle}.${fileExt?.toLowerCase()}`;
       const filePath = `${formData.category}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage.from('resources').upload(filePath, file);

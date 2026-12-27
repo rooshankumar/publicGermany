@@ -45,7 +45,7 @@ const LanguageCourseCatalog = ({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="ielts-heading" className="text-2xl font-bold">IELTS Academic</h2>
-            <p className="mt-1 text-muted-foreground">Expert-led by Ruchi Gulatee Puri — 17+ years of experience</p>
+            <p className="mt-1 text-muted-foreground">Expert-led by Ruchi Gulatee Puri - 17+ years of experience</p>
           </div>
           <div className="rounded-lg bg-primary/5 px-4 py-2">
             <span className="text-xl font-extrabold text-primary">₹5,999</span>

@@ -19,7 +19,7 @@ const Terms: React.FC = () => (
       <p className="mb-6">
         Public Germany (`publicgermany`) is operated by <strong>ROSHN GLOBAL</strong>, a sole proprietorship and Micro Enterprise
         registered under the Ministry of Micro, Small and Medium Enterprises, Government of India. Its Udyam Registration Number is
-        <strong> UDYAM-BR-26-0260208</strong>; the stated industry classification is NIC 85500 — Educational support services
+        <strong> UDYAM-BR-26-0260208</strong>; the stated industry classification is NIC 85500 - Educational support services
         (Major Activity: Services). The stated incorporation date is 01/09/2025 and Udyam registration/classification date is
         20/11/2026. The registered location is Patna, Bihar, India 800003. By accessing or using the
         <a className="text-primary hover:underline ml-1" href="https://publicgermany.vercel.app" target="_blank" rel="noreferrer">

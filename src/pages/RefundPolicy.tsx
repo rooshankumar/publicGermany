@@ -17,7 +17,7 @@ const RefundPolicy: React.FC = () => (
       <p className="mb-6">
         Public Germany (`publicgermany`) is operated by <strong>ROSHN GLOBAL</strong>, a sole proprietorship and Micro Enterprise registered
         under the Ministry of Micro, Small and Medium Enterprises, Government of India. Udyam Registration Number:
-        <strong> UDYAM-BR-26-0260208</strong>; NIC 85500 — Educational support services (Major Activity: Services). Stated incorporation
+        <strong> UDYAM-BR-26-0260208</strong>; NIC 85500 - Educational support services (Major Activity: Services). Stated incorporation
         date: 01/09/2025; Udyam registration/classification date: 20/11/2026. Registered location: Patna, Bihar, India 800003.
         This policy applies to paid educational support services purchased through our website.
       </p>
@@ -36,22 +36,22 @@ const RefundPolicy: React.FC = () => (
         additional time to post the funds.
       </p>
 
-      <h2 className="text-xl font-semibold mt-8 mb-3">3. Post-onboarding withdrawal — 50% rule</h2>
+      <h2 className="text-xl font-semibold mt-8 mb-3">3. Post-onboarding withdrawal - 50% rule</h2>
       <p className="mb-4">
         If you decide to withdraw after onboarding, 50% of the total fee for the selected admission or visa service is payable, regardless
         of whether you selected the Standard (Path A) or Pay After (Path B) payment option. This is subject to applicable law.
       </p>
       <ul className="list-disc pl-6 space-y-3 mb-6">
         <li>
-          <strong>Path A — Standard:</strong> If you withdraw after onboarding, 50% of the service's total fee is retained/payable. Any amount
+          <strong>Path A - Standard:</strong> If you withdraw after onboarding, 50% of the service's total fee is retained/payable. Any amount
           already paid above that 50% may be refunded within 5–7 business days, unless the full service has already been delivered.
         </li>
         <li>
-          <strong>Path B — Pay After Admission:</strong> The ₹5,000 advance is non-refundable once onboarding starts. On withdrawal, an
+          <strong>Path B - Pay After Admission:</strong> The ₹5,000 advance is non-refundable once onboarding starts. On withdrawal, an
           additional amount may be due so that the total payable reaches 50% of the ₹60,000 package fee (₹30,000 total).
         </li>
         <li>
-          <strong>Path B — Pay After Visa:</strong> The ₹5,000 advance is non-refundable once onboarding starts. On withdrawal, an
+          <strong>Path B - Pay After Visa:</strong> The ₹5,000 advance is non-refundable once onboarding starts. On withdrawal, an
           additional amount may be due so that the total payable reaches 50% of the ₹25,000 package fee (₹12,500 total).
         </li>
         <li>

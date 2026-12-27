@@ -60,6 +60,7 @@ const EditorDashboard = lazy(() => import("./pages/editor/EditorDashboard"));
 const EditorStudentProfile = lazy(() => import("./pages/editor/EditorStudentProfile"));
 const ReferralDetails = lazy(() => import("./pages/editor/ReferralDetails"));
 const AdminEditorProfile = lazy(() => import("./pages/admin/EditorProfile"));
+const ProfileCheck = lazy(() => import("./pages/ProfileCheck"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -176,13 +177,10 @@ const AppRoutes = () => {
             <GermanCourse />
           </ProtectedRoute>
         } />
-        <Route path="/resources" element={
-          <ProtectedRoute>
-            <Resources />
-          </ProtectedRoute>
-        } />
+        <Route path="/resources" element={<Resources />} />
         {/* Make Contact public so it's accessible from the home page */}
         <Route path="/contact" element={<Contact />} />
+        <Route path="/profile-check" element={<ProfileCheck />} />
         {/* Public Blog and Help Center */}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />

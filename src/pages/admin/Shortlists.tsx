@@ -168,7 +168,7 @@ export default function Shortlists() {
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <div>
             <h1 className="text-base font-bold text-foreground">Student Shortlists</h1>
-            <p className="text-[10px] text-muted-foreground">Started students — full shortlist details at one glance</p>
+            <p className="text-[10px] text-muted-foreground">Started students - full shortlist details at one glance</p>
           </div>
           <Button size="sm" className="h-8 text-xs gap-1.5" onClick={handleDownloadAll} disabled={downloadingAll || !filtered.length}>
             <Download className="h-3.5 w-3.5" />
@@ -236,7 +236,7 @@ export default function Shortlists() {
                       {s.full_name || 'Unnamed student'}
                     </Link>
                     <p className="text-[10px] text-muted-foreground truncate">
-                      {[s.email, s.phone].filter(Boolean).join(' · ') || '—'}
+                      {[s.email, s.phone].filter(Boolean).join(' · ') || '-'}
                     </p>
                   </div>
                   <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1 shrink-0" onClick={() => handleDownloadOne(s)} disabled={downloadingId === s.user_id}>
@@ -244,12 +244,12 @@ export default function Shortlists() {
                   </Button>
                 </div>
                 <div className="px-3 py-1.5 border-b text-[10px] text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5">
-                  <span>Bachelor: <b className="text-foreground font-medium">{[s.bachelor_degree_name, s.bachelor_field].filter(Boolean).join(', ') || '—'}</b></span>
-                  <span>CGPA: <b className="text-foreground font-medium">{s.bachelor_cgpa_percentage || '—'}</b></span>
-                  <span>IELTS/TOEFL: <b className="text-foreground font-medium">{s.ielts_toefl_score || '—'}</b></span>
-                  <span>German: <b className="text-foreground font-medium uppercase">{s.german_level || '—'}</b></span>
-                  <span>Intake: <b className="text-foreground font-medium">{s.intake || '—'}</b></span>
-                  <span>Target: <b className="text-foreground font-medium">{s.intended_master_course || '—'}</b></span>
+                  <span>Bachelor: <b className="text-foreground font-medium">{[s.bachelor_degree_name, s.bachelor_field].filter(Boolean).join(', ') || '-'}</b></span>
+                  <span>CGPA: <b className="text-foreground font-medium">{s.bachelor_cgpa_percentage || '-'}</b></span>
+                  <span>IELTS/TOEFL: <b className="text-foreground font-medium">{s.ielts_toefl_score || '-'}</b></span>
+                  <span>German: <b className="text-foreground font-medium uppercase">{s.german_level || '-'}</b></span>
+                  <span>Intake: <b className="text-foreground font-medium">{s.intake || '-'}</b></span>
+                  <span>Target: <b className="text-foreground font-medium">{s.intended_master_course || '-'}</b></span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-[11px] border-collapse">
@@ -275,9 +275,9 @@ export default function Shortlists() {
                           <td className={`${td} text-muted-foreground min-w-[160px]`}>{a.program_name}</td>
                           <td className={`${td} whitespace-nowrap`}>{fmtDate(a.application_start_date)}</td>
                           <td className={`${td} whitespace-nowrap font-medium`}>{fmtDate(a.application_end_date)}</td>
-                          <td className={td}>{a.application_method || '—'}</td>
-                          <td className={td}>{a.german_requirement || '—'}</td>
-                          <td className={td}>{a.ielts_requirement || '—'}</td>
+                          <td className={td}>{a.application_method || '-'}</td>
+                          <td className={td}>{a.german_requirement || '-'}</td>
+                          <td className={td}>{a.ielts_requirement || '-'}</td>
                           <td className={td}>
                             <Badge variant="secondary" className={`${getStatusBadge(a.status)} text-[9px] px-1.5 py-0 h-4`}>
                               {STATUS_LABEL[a.status] || a.status}

@@ -1,5 +1,3 @@
-import React, { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,8 +10,9 @@ import {
   ArrowRight,
   Loader2,
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
 import { supabase } from "@/integrations/supabase/client";
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 // --- Interfaces ---
 interface Resource {
@@ -33,12 +32,14 @@ interface Resource {
 }
 
 const Resources = () => {
-  const { user } = useAuth();
-  const [activeSection, setActiveSection] = useState<'IELTS' | 'German' | 'Additional'>('IELTS');
+  const [activeSection, setActiveSection] = useState<'IELTS' | 'German' | 'Additional'>('Additional');
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    document.title = 'Germany Study Resources | Public Germany';
+    const meta = document.querySelector('meta[name="description"]');
+    meta?.setAttribute('content', 'Download Public Germany guides and study resources for APS, IELTS, university applications and travel to Germany.');
     const fetchResources = async () => {
       setLoading(true);
       try {
@@ -48,7 +49,35 @@ const Resources = () => {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setResources((data as unknown as Resource[]) || []);
+        const suppliedResources: Resource[] = [
+          {
+            id: 'public-cost-breakdown',
+            title: 'Germany Study Cost Breakdown',
+            description: 'A dated cost overview from exams and applications to blocked account, visa, travel and first-month setup.',
+            category: 'Additional',
+            type: 'PDF',
+            tags: ['cost', 'winter-2027'],
+            is_new: true,
+            download_url: '/Germany-Study-Cost-Breakdown.pdf',
+            view_url: '/Germany-Study-Cost-Breakdown.pdf',
+          },
+          {
+            id: 'public-packing-guide',
+            title: 'Public Germany Packing Guide',
+            description: 'Documents, money, medicines, baggage rules and a practical checklist for travel to Germany.',
+            category: 'Additional',
+            type: 'PDF',
+            tags: ['packing', 'travel'],
+            is_new: true,
+            download_url: '/Public-Germany-Packing-Guide.pdf',
+            view_url: '/Public-Germany-Packing-Guide.pdf',
+          },
+        ];
+        const databaseResources = (data as unknown as Resource[]) || [];
+        const merged = [...databaseResources, ...suppliedResources];
+        setResources(merged.filter((resource, index, all) => (
+          all.findIndex((candidate) => candidate.title.trim().toLowerCase() === resource.title.trim().toLowerCase()) === index
+        )));
       } catch (error) {
         console.error('Error fetching resources:', error);
       } finally {
@@ -151,12 +180,14 @@ const Resources = () => {
   );
 
   return (
-    <Layout>
-      <div className="max-w-5xl mx-auto px-2 sm:px-6 py-10 space-y-8">
-        <div className="glass-panel p-6 border-border/30">
-          <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Resources</h1>
-          <p className="text-muted-foreground">
-            Explore major study material sets and all official portals for your exam and university needs.
+    <div className="min-h-screen bg-pg-bg text-pg-label">
+      <PublicHeader />
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+        <div className="rounded-[44px] border border-pg-sep bg-pg-bg2 p-6 sm:p-8">
+          <p className="text-sm font-semibold uppercase tracking-wide text-pg-accent">Free public resources</p>
+          <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Germany study resources</h1>
+          <p className="mt-3 max-w-2xl text-pg-label2">
+            Download practical guides for cost planning, packing, exams and university preparation. No sign-in is required for basic resources.
           </p>
         </div>
 
@@ -196,8 +227,9 @@ const Resources = () => {
             </>
           )}
         </div>
-      </div>
+      </main>
 
+      <PublicFooter />
       <style>
         {`
           .animate-fadein {
@@ -211,7 +243,7 @@ const Resources = () => {
           .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;}
         `}
       </style>
-    </Layout>
+    </div>
   );
 };
 

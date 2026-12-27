@@ -326,8 +326,8 @@ export default function StudentRequests() {
                       <tr key={request.id} className="hover:bg-muted/30 transition-colors">
                         <td className="p-1.5"><span className="text-[11px] capitalize">{request.service_type?.replace(/_/g, ' ')}</span></td>
                         <td className="p-1.5"><Badge className={`${getStatusColor(request.status)} text-[8px] px-1 py-0 h-4`}>{request.status}</Badge></td>
-                        <td className="p-1.5"><span className={`text-[10px] ${getPriorityColor(request.preferred_timeline)}`}>{request.preferred_timeline || '—'}</span></td>
-                        <td className="p-1.5 text-[10px]">{request.service_price ? `${request.service_currency || 'INR'} ${request.service_price}` : '—'}</td>
+                        <td className="p-1.5"><span className={`text-[10px] ${getPriorityColor(request.preferred_timeline)}`}>{request.preferred_timeline || '-'}</span></td>
+                        <td className="p-1.5 text-[10px]">{request.service_price ? `${request.service_currency || 'INR'} ${request.service_price}` : '-'}</td>
                         <td className="p-1.5 text-[10px] whitespace-nowrap">{new Date(request.created_at).toLocaleDateString()}</td>
                         <td className="p-1.5">
                           <Button size="sm" variant="outline" className="h-6 text-[9px] px-1.5"

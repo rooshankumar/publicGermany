@@ -1,5 +1,5 @@
 /**
- * CV Import Parser — extracts structured data from PDF/DOCX text
+ * CV Import Parser - extracts structured data from PDF/DOCX text
  * Uses pattern matching to identify common CV sections and populate form fields.
  */
 
@@ -22,14 +22,14 @@ export interface ImportedCVData {
 //
 // Two formats are supported:
 //
-// FORMAT A — URI annotation (current, reliable):
+// FORMAT A - URI annotation (current, reliable):
 //   The metadata is embedded as an <a href="...PGCVMETA-{payload}-ENDPGCVMETA">
 //   link in the HTML. PDFShift/Chrome converts this to a PDF URI annotation,
 //   which is stored as a literal ASCII string in the PDF object structure.
 //   A raw latin1 byte scan will find it directly.
 //   Uses '-' as separator because ':' is octal-escaped by PDF as '\072'.
 //
-// FORMAT B — text layer (legacy):
+// FORMAT B - text layer (legacy):
 //   PGCVMETA:{payload}:ENDPGCVMETA
 //   Embedded as visible-but-tiny text. Only works if the PDF renderer stores
 //   text as ASCII (not CIDFont glyph IDs). PDFShift/Chrome does NOT do this,
@@ -67,7 +67,7 @@ function normalizeRawBytes(text: string): string {
 function extractPayload(text: string, prefix: string, suffix: string, maxLen = 20000): string | null {
   const start = text.indexOf(prefix);
   if (start === -1) return null;
-  // Search up to maxLen chars ahead — rich HTML descriptions + 80px avatar thumbnail
+  // Search up to maxLen chars ahead - rich HTML descriptions + 80px avatar thumbnail
   // can push the payload to ~14000-16000 chars when both are present.
   // Image annotations (photo / signature) use a much larger window.
   const searchEnd = Math.min(text.length, start + prefix.length + maxLen);
@@ -128,7 +128,7 @@ export function extractEmbeddedCVDataFromText(text: string): ImportedCVData | nu
     }
   }
 
-  // ── Strategy 3: Loose scan (no end marker) — backward compat ─────────────
+  // ── Strategy 3: Loose scan (no end marker) - backward compat ─────────────
   // For very old PDFs that only had a start marker with no end marker.
   const looseStart = normalized.indexOf(TEXT_PREFIX);
   if (looseStart === -1) return null;
@@ -187,7 +187,7 @@ export async function extractEmbeddedCVDataFromPDF(file: File): Promise<Imported
 
   // ── Raw PDF byte scan ─────────────────────────────────────────────────────
   // PDFShift preserves <a href> links as PDF URI annotations stored as
-  // literal ASCII strings — findable by raw latin1 scan.
+  // literal ASCII strings - findable by raw latin1 scan.
   // Also handles browser print-to-PDF which sometimes embeds readable text.
   const rawPdfText = new TextDecoder("latin1").decode(new Uint8Array(arrayBuffer));
   const fromRawScan = extractEmbeddedCVDataFromText(rawPdfText);
@@ -388,7 +388,7 @@ export function parseImportedCVJson(text: string): ImportedCVData | null {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Markdown template — plain-text format
+// Markdown template - plain-text format
 //
 // The downloadable template is plain Markdown: sections are `## Heading`,
 // entries are `### Entry N`, fields are `- Label: value` lines. Markdown is
@@ -405,7 +405,7 @@ export function buildCVMarkdownTemplate(): string {
 
 > HOW TO USE THIS TEMPLATE
 > 1. Replace each value after the colon with your details. Keep the labels exactly as written.
-> 2. Leave a field blank (nothing after the colon) if you don't have the information — blank fields are hidden in the CV.
+> 2. Leave a field blank (nothing after the colon) if you don't have the information - blank fields are hidden in the CV.
 > 3. To add more entries (e.g. a second degree), copy the whole block from \"### Entry\" to just before the next \"### Entry\" and fill it in.
 > 4. Dates: use Mon YYYY (e.g. Oct 2022) or a plain year (e.g. 2022). Date of birth: 15 Aug 1998 or YYYY-MM-DD.
 > 5. Final Grade: your CGPA / GPA / percentage (e.g. 8.33). Max Scale: the maximum possible score (10, 100, etc.).
@@ -932,7 +932,7 @@ function parseEntries(lines: string[], map: Record<string, string>): Array<{
     if (DESC_KEYS.has(key)) lastDescKey = key;
   };
 
-  // Column labels of the current multi-column table (| A | B | C |) — reused by
+  // Column labels of the current multi-column table (| A | B | C |) - reused by
   // the following data rows until the table ends.
   let tableHeaders: string[] | null = null;
 
@@ -956,7 +956,7 @@ function parseEntries(lines: string[], map: Record<string, string>): Array<{
         const isSeparator = cells.every(c => /^[-=:]+$/.test(c.trim()));
         if (isSeparator) continue;
         if (tableHeaders && cells.length === tableHeaders.length) {
-          // Data row — map each cell to its column label
+          // Data row - map each cell to its column label
           cells.forEach((cell, i) => {
             const hLabel = tableHeaders![i];
             const key = hLabel && map[hLabel];
@@ -965,7 +965,7 @@ function parseEntries(lines: string[], map: Record<string, string>): Array<{
         } else {
           const firstKey = map[normalizeLabel(cells[0])];
           if (firstKey) {
-            // Header row — remember the column labels
+            // Header row - remember the column labels
             tableHeaders = cells.map(c => normalizeLabel(c));
           } else {
             tableHeaders = null; // orphan data row without a header
@@ -1015,7 +1015,7 @@ function applyDuration(e: Record<string, unknown>): void {
     delete e.duration;
     return;
   }
-  const parts = d.split(/\s*(?:–|—|-|to|till|until)\s*/i).map(s => s.trim()).filter(Boolean);
+  const parts = d.split(/\s*(?:–|-|-|to|till|until)\s*/i).map(s => s.trim()).filter(Boolean);
   if (parts.length >= 1 && parts[0]) e.start_date = parts[0];
   if (parts.length >= 2) {
     if (/^(present|current|ongoing|now)$/i.test(parts[1])) {
@@ -1179,7 +1179,7 @@ export function parseImportedCVMarkdown(text: string): ImportedCVData | null {
         sections.push(current);
         continue;
       }
-      // Unrecognized heading — keep collecting into the current section
+      // Unrecognized heading - keep collecting into the current section
       continue;
     }
     // Plain-text section line (e.g. "EDUCATION" or "Work Experience")
@@ -1305,7 +1305,7 @@ export function parseImportedCVMarkdown(text: string): ImportedCVData | null {
   }
 
   if (!found && Object.keys(personal).length === 0) {
-    // Last resort: no recognizable sections — scan the whole document for labels
+    // Last resort: no recognizable sections - scan the whole document for labels
     return parseLoose(text);
   }
 

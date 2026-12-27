@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { ReviewList } from '@/components/ReviewList';
+import { useEffect } from 'react';
 
 export default function ReviewsFeedPage() {
+  useEffect(() => {
+    document.title = 'Student reviews | Public Germany';
+  }, []);
   return (
     <main className="min-h-screen bg-background">
       <div className="container mx-auto max-w-4xl px-4 py-8 sm:px-6">

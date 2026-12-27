@@ -22,7 +22,7 @@ const Privacy: React.FC = () => {
         <p className="mb-6">
           Public Germany (`publicgermany`) is operated by <strong>ROSHN GLOBAL</strong>, a sole proprietorship and Micro Enterprise
           registered under the Ministry of Micro, Small and Medium Enterprises, Government of India (Udyam Registration Number:
-          <strong> UDYAM-BR-26-0260208</strong>; NIC 85500 — Educational support services). The stated incorporation date is
+          <strong> UDYAM-BR-26-0260208</strong>; NIC 85500 - Educational support services). The stated incorporation date is
           01/09/2025 and Udyam registration/classification date is 20/11/2026. Registered location: Patna, Bihar, India 800003.
           In this notice, “we” means ROSHN GLOBAL. It explains how we handle personal information when you use our website and services at
           <a className="text-primary hover:underline ml-1" href="https://publicgermany.vercel.app" target="_blank" rel="noreferrer">https://publicgermany.vercel.app</a>.

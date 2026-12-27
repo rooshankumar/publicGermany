@@ -6,7 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import logos from '@/assets/logos.png';
+import { getWhatsAppUrl } from '@/lib/publicLinks';
+import PublicHeader from '@/components/PublicHeader';
+import PublicFooter from '@/components/PublicFooter';
 
 interface Blog {
   id: string;
@@ -54,6 +56,80 @@ const BlogPost = () => {
 
     fetchPost();
   }, [slug]);
+
+  useEffect(() => {
+    if (!post) return;
+    const title = post.seo_title || `${post.title} | Public Germany`;
+    const description = post.seo_description || post.excerpt || 'A simple Public Germany guide for studying in Germany.';
+    document.title = title.endsWith(' | Public Germany') ? title : `${title} | Public Germany`;
+    const setMeta = (name: string, content: string, property = false) => {
+      const attr = property ? 'property' : 'name';
+      let element = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute(attr, name);
+        document.head.appendChild(element);
+      }
+      element.setAttribute('content', content);
+    };
+    setMeta('description', description);
+    setMeta('og:title', title, true);
+    setMeta('og:description', description, true);
+    setMeta('og:type', 'article', true);
+    setMeta('og:url', `${window.location.origin}/blog/${post.slug}`, true);
+    if (post.featured_image_url) setMeta('og:image', post.featured_image_url, true);
+
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', `${window.location.origin}/blog/${post.slug}`);
+
+    const articleJson = document.createElement('script');
+    articleJson.type = 'application/ld+json';
+    articleJson.id = 'blog-article-schema';
+    articleJson.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: post.title,
+      description,
+      datePublished: post.published_at,
+      dateModified: post.updated_at,
+      author: { '@type': 'Organization', name: 'Public Germany' },
+      publisher: { '@type': 'Organization', name: 'Public Germany' },
+      mainEntityOfPage: `${window.location.origin}/blog/${post.slug}`,
+      ...(post.featured_image_url ? { image: [post.featured_image_url] } : {}),
+    });
+    document.getElementById(articleJson.id)?.remove();
+    document.head.appendChild(articleJson);
+
+    const faqMatches = Array.from(post.content_markdown.matchAll(/\*\*(.+?)\*\*\s*(.+?)(?=\n\n|\n\*\*|$)/g));
+    if (faqMatches.length > 0) {
+      const faqJson = document.createElement('script');
+      faqJson.type = 'application/ld+json';
+      faqJson.id = 'blog-faq-schema';
+      faqJson.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqMatches.map((match) => ({
+          '@type': 'Question',
+          name: match[1].trim(),
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: match[2].trim(),
+          },
+        })),
+      });
+      document.getElementById(faqJson.id)?.remove();
+      document.head.appendChild(faqJson);
+    }
+    return () => {
+      document.getElementById(articleJson.id)?.remove();
+      document.getElementById('blog-faq-schema')?.remove();
+    };
+  }, [post]);
 
   const headings = useMemo(() => {
     if (!post?.content_markdown) return [] as { id: string; text: string }[];
@@ -139,35 +215,7 @@ const BlogPost = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <header className="w-full py-3 px-4 md:px-6 bg-background/95 backdrop-blur-sm border-b sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-3 min-w-0" aria-label="Back to home">
-            <div className="h-10 w-10 rounded-md overflow-hidden shrink-0">
-              <img src={logos} alt="publicgermany logo" className="h-full w-full object-contain object-center" />
-            </div>
-            <div className="flex flex-col leading-tight">
-              <span className="font-bold text-lg tracking-tight whitespace-nowrap">publicgermany</span>
-              <span className="text-[11px] text-muted-foreground">Blog</span>
-            </div>
-          </Link>
-          <nav className="hidden md:flex items-center gap-4 text-sm font-medium text-foreground/90">
-            <Link to="/" className="hover:text-primary whitespace-nowrap">Home</Link>
-            <Link to="/services" className="hover:text-primary whitespace-nowrap">Services</Link>
-            <Link to="/resources" className="hover:text-primary whitespace-nowrap">Resources</Link>
-            <Link to="/blog" className="text-primary whitespace-nowrap">Blog</Link>
-            <Link to="/converter" className="hover:text-primary whitespace-nowrap">Grade Converter</Link>
-            <Link to="/contact" className="hover:text-primary whitespace-nowrap">Contact</Link>
-          </nav>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-              <Link to="/auth">Sign In</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link to="/auth">Get Started Free</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="flex-1">
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
@@ -183,12 +231,12 @@ const BlogPost = () => {
                 </Badge>
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{post.title}</h1>
                 <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                  <span>By publicgermany Team</span>
-                  {publishedDate && <span>• Published {publishedDate}</span>}
+                  <span>By Public Germany</span>
+                  {publishedDate && <span>Published {publishedDate}</span>}
                   {lastUpdatedDate && lastUpdatedDate !== publishedDate && (
-                    <span>• Updated {lastUpdatedDate}</span>
+                    <span>Updated {lastUpdatedDate}</span>
                   )}
-                  {post.read_time_minutes && <span>• {post.read_time_minutes} min read</span>}
+                  {post.read_time_minutes && <span>{post.read_time_minutes} min read</span>}
                 </div>
               </div>
 
@@ -214,7 +262,7 @@ const BlogPost = () => {
                         </p>
                       </div>
                       <Button asChild>
-                        <Link to="/auth">Get Started Free</Link>
+                        <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">Free profile check on WhatsApp</a>
                       </Button>
                     </CardContent>
                   </Card>
@@ -264,6 +312,7 @@ const BlogPost = () => {
           )}
         </section>
       </main>
+      <PublicFooter />
     </div>
   );
 };

@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import FullScreenLoader from '@/components/FullScreenLoader';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { PgLogoMark } from '@/components/PgLogo';
 import { Loader2, ArrowLeft, Check } from 'lucide-react';
 
@@ -17,18 +15,6 @@ const Auth = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
-
-  const { data: studentCount } = useQuery({
-    queryKey: ['student-count'],
-    queryFn: async () => {
-      const { count } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true })
-        .eq('role', 'student');
-      return count || 0;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
 
   const resetBanners = () => {
     setError(null);
@@ -242,7 +228,7 @@ const Auth = () => {
           </div>
 
           <p className="mt-5 text-center text-[12.5px] text-pg-label3">
-            Trusted by <span className="font-semibold text-pg-label">{studentCount ? `${studentCount}+` : '50+'}</span> students.
+            Guided personally by Roshan since April 2024.
           </p>
           <div className="mt-3 text-center text-[11.5px] text-pg-label3 flex gap-3 justify-center">
             <Link to="/privacy" className="hover:text-pg-label">Privacy</Link>

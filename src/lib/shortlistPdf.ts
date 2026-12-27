@@ -47,13 +47,13 @@ const LINE = [220, 220, 224] as const;
 export function fmtFees(app: ShortlistApp): string {
   if (app.fees_eur_per_semester != null) return `EUR ${app.fees_eur_per_semester}`;
   if (app.fees_eur) return `EUR ${app.fees_eur}`;
-  return '—';
+  return '-';
 }
 
 export function fmtDate(d: string | null): string {
-  if (!d) return '—';
+  if (!d) return '-';
   const dt = new Date(d);
-  if (isNaN(dt.getTime())) return '—';
+  if (isNaN(dt.getTime())) return '-';
   return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
 }
 
@@ -71,7 +71,7 @@ export async function buildShortlistPdfDoc(students: ShortlistStudent[], opts?: 
   };
   const footer = () => {
     doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(...MUTED);
-    doc.text('publicGermany — Student Shortlists', M, PH - 5);
+    doc.text('publicGermany - Student Shortlists', M, PH - 5);
     doc.text(`Page ${pageNo}`, PW - M, PH - 5, { align: 'right' });
   };
 
@@ -134,12 +134,12 @@ export async function buildShortlistPdfDoc(students: ShortlistStudent[], opts?: 
     y += 6;
     // Vitals line
     const vit = [
-      `Bachelor: ${[s.bachelor_degree_name, s.bachelor_field].filter(Boolean).join(', ') || '—'}`,
-      `CGPA: ${s.bachelor_cgpa_percentage || '—'}`,
-      `IELTS/TOEFL: ${s.ielts_toefl_score || '—'}`,
-      `German: ${(s.german_level || '—').toUpperCase()}`,
-      `Intake: ${s.intake || '—'}`,
-      `Target: ${s.intended_master_course || '—'}`,
+      `Bachelor: ${[s.bachelor_degree_name, s.bachelor_field].filter(Boolean).join(', ') || '-'}`,
+      `CGPA: ${s.bachelor_cgpa_percentage || '-'}`,
+      `IELTS/TOEFL: ${s.ielts_toefl_score || '-'}`,
+      `German: ${(s.german_level || '-').toUpperCase()}`,
+      `Intake: ${s.intake || '-'}`,
+      `Target: ${s.intended_master_course || '-'}`,
     ].join('   |   ');
     doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(...MUTED);
     doc.text(doc.splitTextToSize(vit, W - 4)[0], M + 2, y + 3.6);
@@ -149,14 +149,14 @@ export async function buildShortlistPdfDoc(students: ShortlistStudent[], opts?: 
     s.applications.forEach((app, idx) => {
       const cells = [
         String(idx + 1),
-        app.university_name || '—',
-        app.program_name || '—',
+        app.university_name || '-',
+        app.program_name || '-',
         fmtDate(app.application_start_date),
         fmtDate(app.application_end_date),
-        app.application_method || '—',
-        app.german_requirement || '—',
-        app.ielts_requirement || '—',
-        STATUS_LABEL[app.status] || app.status || '—',
+        app.application_method || '-',
+        app.german_requirement || '-',
+        app.ielts_requirement || '-',
+        STATUS_LABEL[app.status] || app.status || '-',
         fmtFees(app),
       ];
       doc.setFontSize(7);

@@ -73,7 +73,7 @@ export function generateEligibilityPDFHTML(profile: ProfileInput, result: Evalua
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Evaluation — ${profile.full_name || 'Student'}</title>
+<title>Evaluation - ${profile.full_name || 'Student'}</title>
 <style>
   @page { size: A4; margin: 0; }
   @media print { body { -webkit-print-color-adjust: exact; } }

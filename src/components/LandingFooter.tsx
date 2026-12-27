@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import SocialLinks from "@/components/SocialLinks";
 
 export default function LandingFooter() {
   return (
@@ -12,8 +13,7 @@ export default function LandingFooter() {
           <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
           <Link to="/terms" className="hover:underline">Terms</Link>
           <Link to="/refund-policy" className="hover:underline">Refund &amp; Cancellation</Link>
-          <a href="https://www.instagram.com/publicgermany/" target="_blank" rel="noreferrer" className="hover:underline">Instagram</a>
-          <a href="https://t.me/publicgermany" target="_blank" rel="noreferrer" className="hover:underline">Telegram</a>
+          <SocialLinks className="gap-4" linkClassName="hover:underline" />
         </div>
         <div className="text-xs text-center md:text-right">
           <p>Public Germany is operated by ROSHN GLOBAL, a sole proprietorship registered in Patna, Bihar, India.</p>

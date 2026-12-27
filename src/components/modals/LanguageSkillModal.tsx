@@ -82,7 +82,7 @@ export const LanguageSkillModal = ({ open, onOpenChange, entry, onSave, isLoadin
                     onValueChange={(val) => handleChange(skill, val || null)}
                   >
                     <SelectTrigger id={skill} className="h-9">
-                      <SelectValue placeholder="—" />
+                      <SelectValue placeholder="-" />
                     </SelectTrigger>
                     <SelectContent>
                       {CEFR_LEVELS.map((level) => (

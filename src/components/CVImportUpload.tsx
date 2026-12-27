@@ -59,7 +59,7 @@ export default function CVImportUpload({ onImport }: CVImportUploadProps) {
         const data = parseImportedCVMarkdown(text);
         if (!data) {        toast({
           title: "No CV data found",
-          description: "The file needs to keep the template format — lines like 'Full Name: Jane Doe' under a heading such as 'Education'. Download the template, fill it in, and upload it again.",
+          description: "The file needs to keep the template format - lines like 'Full Name: Jane Doe' under a heading such as 'Education'. Download the template, fill it in, and upload it again.",
           variant: "destructive",
         });
           return;

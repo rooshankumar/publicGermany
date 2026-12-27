@@ -119,7 +119,7 @@ export function PWAInstallPopup() {
       e.preventDefault();
       setDeferredPrompt(e);
       // Show popup after a short delay
-      setTimeout(() => setShowPopup(true), 2000);
+      setTimeout(() => setShowPopup(true), 15000);
     };
 
     const handleAppInstalled = () => {
@@ -135,7 +135,7 @@ export function PWAInstallPopup() {
     if (isIOSDevice) {
       const dismissed = localStorage.getItem(PWA_PROMPT_DISMISSED_KEY);
       if (!dismissed || Date.now() - parseInt(dismissed, 10) > PWA_PROMPT_COOLDOWN) {
-        setTimeout(() => setShowPopup(true), 2000);
+        setTimeout(() => setShowPopup(true), 15000);
       }
     }
 

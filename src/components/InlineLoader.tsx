@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** Inline branded loader — same tricolor language as the fullscreen loader, at section scale. */
+/** Inline branded loader - same tricolor language as the fullscreen loader, at section scale. */
 const InlineLoader: React.FC<{ label?: string; className?: string }> = ({
   label = 'Loading',
   className = '',

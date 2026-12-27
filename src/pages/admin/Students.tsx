@@ -356,8 +356,8 @@ export default function Students() {
                           </div>
                         </td>
                         <td className="p-1 hidden sm:table-cell"><Badge variant="outline" className="font-mono text-[8px] px-1 py-0 h-4">{generateStudentId(students.indexOf(student) + 1)}</Badge></td>
-                        <td className="p-1 hidden md:table-cell"><Badge className={`${getAPSStatusColor(student.aps_pathway)} text-[8px] px-1 py-0`}>{student.aps_pathway?.replace('_', ' ').toUpperCase() || '—'}</Badge></td>
-                        <td className="p-1 hidden md:table-cell"><Badge className={`${getGermanLevelColor(student.german_level)} text-[8px] px-1 py-0`}>{student.german_level?.toUpperCase() || '—'}</Badge></td>
+                        <td className="p-1 hidden md:table-cell"><Badge className={`${getAPSStatusColor(student.aps_pathway)} text-[8px] px-1 py-0`}>{student.aps_pathway?.replace('_', ' ').toUpperCase() || '-'}</Badge></td>
+                        <td className="p-1 hidden md:table-cell"><Badge className={`${getGermanLevelColor(student.german_level)} text-[8px] px-1 py-0`}>{student.german_level?.toUpperCase() || '-'}</Badge></td>
                         <td className="p-1 hidden lg:table-cell"><div className="flex items-center gap-1"><div className="w-12 bg-muted rounded-full h-1.5"><div className="bg-primary h-1.5 rounded-full" style={{ width: `${progress}%` }} /></div><span className="text-[10px] text-muted-foreground">{progress}%</span></div></td>
                         <td className="p-1 hidden lg:table-cell"><span className="text-[11px]">{student.applications?.length || 0}</span></td>
                         <td className="p-1"><div className="flex items-center gap-1"><GraduationCap className="h-3 w-3 text-muted-foreground" /><span className="text-[11px]">{student.documents?.length || 0}</span>{student.documents && student.documents.length > 0 ? <Button size="sm" variant="outline" className="h-5 text-[8px] px-1" onClick={() => { setDocsForStudent({ full_name: student.full_name, documents: (student.documents as any) || [] }); setDocsOpen(true); }}>View</Button> : null}</div></td>
@@ -375,7 +375,7 @@ export default function Students() {
 
       <Dialog open={docsOpen} onOpenChange={setDocsOpen}>
         <DialogContent className="w-[95vw] max-w-[95vw] sm:max-w-2xl p-4">
-          <DialogHeader><DialogTitle className="text-sm">Documents {docsForStudent?.full_name ? `— ${docsForStudent.full_name}` : ''}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-sm">Documents {docsForStudent?.full_name ? `- ${docsForStudent.full_name}` : ''}</DialogTitle></DialogHeader>
           <div className="space-y-2 max-h-[60vh] overflow-y-auto">
             {(!docsForStudent?.documents || docsForStudent.documents.length === 0) && <p className="text-xs text-muted-foreground text-center py-3">No documents uploaded.</p>}
             {docsForStudent?.documents?.map((doc: any) => (

@@ -52,6 +52,10 @@ export default function AdminBlog() {
     title: '',
     slug: '',
     category: 'general',
+    excerpt: '',
+    seo_title: '',
+    seo_description: '',
+    tags: '',
     content_markdown: '',
     featured_image_url: '',
     status: 'draft' as BlogRow['status'],
@@ -62,6 +66,10 @@ export default function AdminBlog() {
       title: '',
       slug: '',
       category: 'general',
+      excerpt: '',
+      seo_title: '',
+      seo_description: '',
+      tags: '',
       content_markdown: '',
       featured_image_url: '',
       status: 'draft',
@@ -100,13 +108,17 @@ export default function AdminBlog() {
     try {
       const { data } = await (supabase as any)
         .from('blogs')
-        .select('content_markdown, featured_image_url')
+        .select('content_markdown, featured_image_url, excerpt, seo_title, seo_description, tags')
         .eq('id', blog.id)
         .single();
       setFormValues({
         title: blog.title,
         slug: blog.slug,
         category: blog.category,
+        excerpt: data?.excerpt || '',
+        seo_title: data?.seo_title || '',
+        seo_description: data?.seo_description || '',
+        tags: Array.isArray(data?.tags) ? data.tags.join(', ') : '',
         content_markdown: data?.content_markdown || '',
         featured_image_url: data?.featured_image_url || '',
         status: blog.status,
@@ -116,6 +128,10 @@ export default function AdminBlog() {
         title: blog.title,
         slug: blog.slug,
         category: blog.category,
+        excerpt: '',
+        seo_title: '',
+        seo_description: '',
+        tags: '',
         content_markdown: '',
         featured_image_url: '',
         status: blog.status,
@@ -180,6 +196,10 @@ export default function AdminBlog() {
         title: formValues.title.trim(),
         slug: formValues.slug.trim(),
         category: formValues.category,
+        excerpt: formValues.excerpt.trim() || null,
+        seo_title: formValues.seo_title.trim() || null,
+        seo_description: formValues.seo_description.trim() || null,
+        tags: formValues.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
         content_markdown: formValues.content_markdown,
         featured_image_url: formValues.featured_image_url || null,
         read_time_minutes: readTime,
@@ -265,6 +285,12 @@ export default function AdminBlog() {
                     </Select>
                   </div>
                 </div>
+                <div className="grid grid-cols-1 gap-2">
+                  <div className="space-y-1"><Label className="text-[11px]">Excerpt</Label><Textarea value={formValues.excerpt} onChange={(e) => setFormValues((prev) => ({ ...prev, excerpt: e.target.value }))} rows={2} placeholder="Short summary for blog cards and search" className="text-xs" /></div>
+                  <div className="space-y-1"><Label className="text-[11px]">SEO title</Label><Input value={formValues.seo_title} onChange={(e) => setFormValues((prev) => ({ ...prev, seo_title: e.target.value }))} placeholder="Page title | Public Germany" className="h-7 text-xs" /></div>
+                  <div className="space-y-1"><Label className="text-[11px]">SEO description</Label><Textarea value={formValues.seo_description} onChange={(e) => setFormValues((prev) => ({ ...prev, seo_description: e.target.value }))} rows={2} placeholder="Easy-language search description" className="text-xs" /></div>
+                  <div className="space-y-1"><Label className="text-[11px]">Tags</Label><Input value={formValues.tags} onChange={(e) => setFormValues((prev) => ({ ...prev, tags: e.target.value }))} placeholder="APS, Germany, Winter 2027" className="h-7 text-xs" /></div>
+                </div>
                 <div className="space-y-1"><Label className="text-[11px]">Content (Markdown)</Label>
                   <Textarea value={formValues.content_markdown} onChange={(e) => setFormValues((prev) => ({ ...prev, content_markdown: e.target.value }))} rows={10} required placeholder="Write your blog content here in Markdown..." className="text-xs" />
                 </div>
@@ -311,7 +337,7 @@ export default function AdminBlog() {
                       <TableCell className="py-1.5">
                         <Badge variant={blog.status === 'published' ? 'default' : blog.status === 'scheduled' ? 'secondary' : 'outline'} className="text-[9px] px-1 py-0">{blog.status}</Badge>
                       </TableCell>
-                      <TableCell className="text-[10px] text-muted-foreground py-1.5">{blog.published_at ? new Date(blog.published_at).toLocaleDateString() : '—'}</TableCell>
+                      <TableCell className="text-[10px] text-muted-foreground py-1.5">{blog.published_at ? new Date(blog.published_at).toLocaleDateString() : '-'}</TableCell>
                       <TableCell className="py-1.5">
                         <div className="flex items-center gap-1">
                           <Button size="icon" variant="ghost" onClick={() => openEditDialog(blog)} className="h-6 w-6"><Edit className="h-3 w-3" /></Button>

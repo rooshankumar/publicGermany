@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// CV Template Builder — single-page Europass-style CV
+// CV Template Builder - single-page Europass-style CV
 // Matches the user-provided cv_template.html exactly.
 // Same builder is used for the live preview and the PDFShift edge function,
 // so what you see in the preview is what you download.
@@ -477,10 +477,10 @@ function buildLanguages(langs: any[], lang?: CVLanguageCode): string {
   const rows = others.map(l => `
 <tr>
   <td class="lang-name">${escapeHtml(l.language_name || "")}</td>
-  <td>${escapeHtml(l.listening || "—")}</td>
-  <td>${escapeHtml(l.reading   || "—")}</td>
-  <td>${escapeHtml(l.writing   || "—")}</td>
-  <td>${escapeHtml(l.speaking  || "—")}</td>
+  <td>${escapeHtml(l.listening || "-")}</td>
+  <td>${escapeHtml(l.reading   || "-")}</td>
+  <td>${escapeHtml(l.writing   || "-")}</td>
+  <td>${escapeHtml(l.speaking  || "-")}</td>
 </tr>`).join("");
 
   const table = others.length ? `
@@ -606,7 +606,7 @@ html, body {
   padding: 0 ${dens.padX} ${dens.padY} ${dens.padX};
 }
 
-/* HEADER — full-bleed across the page */
+/* HEADER - full-bleed across the page */
 .header {
   display: flex;
   align-items: center;
@@ -683,7 +683,7 @@ html, body {
 .cert-meta  { font-size: calc(9px * var(--font-scale)); color: #444; line-height: 1.5; }
 .cert-meta b { color: #222; }
 
-/* LANGUAGE TABLE — strictly L/R/W/S */
+/* LANGUAGE TABLE - strictly L/R/W/S */
 .lang-table { width: 100%; border-collapse: collapse; font-size: calc(8.8px * var(--font-scale)); margin-top: 3px; page-break-inside: avoid; }
 .lang-table th {
   background: var(--accent); color: #fff;
@@ -714,7 +714,7 @@ html, body {
 .sig-box img { height: 40px; object-fit: contain; display: block; margin: 0 auto 2px; }
 .sig-label { font-size: calc(8px * var(--font-scale)); color: #555; border-top: 1px solid #bbb; padding-top: 2px; font-style: italic; }
 
-/* SCREEN PREVIEW — single page, no extra blank canvas */
+/* SCREEN PREVIEW - single page, no extra blank canvas */
 @media screen {
   html, body { background: #fff; }
   .page { width: 100%; max-width: 100%; margin: 0; box-shadow: none; }
