@@ -217,6 +217,8 @@ const Documents = () => {
           ? 'The new document was saved, but the previous file could not be removed.'
           : editingAdditionalDoc ? 'Document replaced successfully' : 'Document uploaded successfully',
         duration: 3000,
+        className: 'max-w-[320px] !border-green-700 !bg-green-600 !p-3 !text-xs !font-bold !text-white shadow-lg',
+        descriptionClassName: '!text-[11px] !font-semibold !text-white/90',
       });
       setSelectedFile(null);
       setCustomFileName('');

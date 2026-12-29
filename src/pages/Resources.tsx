@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +32,31 @@ interface Resource {
   is_new?: boolean;
 }
 
+const suppliedResources: Resource[] = [
+  {
+    id: 'public-cost-breakdown',
+    title: 'Germany Study Cost Breakdown',
+    description: 'A dated cost overview from exams and applications to blocked account, visa, travel and first-month setup.',
+    category: 'Additional',
+    type: 'PDF',
+    tags: ['cost', 'winter-2027'],
+    is_new: true,
+    download_url: '/Germany-Study-Cost-Breakdown.pdf',
+    view_url: '/Germany-Study-Cost-Breakdown.pdf',
+  },
+  {
+    id: 'public-packing-guide',
+    title: 'Public Germany Packing Guide',
+    description: 'Documents, money, medicines, baggage rules and a practical checklist for travel to Germany.',
+    category: 'Additional',
+    type: 'PDF',
+    tags: ['packing', 'travel'],
+    is_new: true,
+    download_url: '/Public-Germany-Packing-Guide.pdf',
+    view_url: '/Public-Germany-Packing-Guide.pdf',
+  },
+];
+
 const Resources = () => {
   const [activeSection, setActiveSection] = useState<'IELTS' | 'German' | 'Additional'>('Additional');
   const [resources, setResources] = useState<Resource[]>([]);
@@ -49,30 +75,6 @@ const Resources = () => {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        const suppliedResources: Resource[] = [
-          {
-            id: 'public-cost-breakdown',
-            title: 'Germany Study Cost Breakdown',
-            description: 'A dated cost overview from exams and applications to blocked account, visa, travel and first-month setup.',
-            category: 'Additional',
-            type: 'PDF',
-            tags: ['cost', 'winter-2027'],
-            is_new: true,
-            download_url: '/Germany-Study-Cost-Breakdown.pdf',
-            view_url: '/Germany-Study-Cost-Breakdown.pdf',
-          },
-          {
-            id: 'public-packing-guide',
-            title: 'Public Germany Packing Guide',
-            description: 'Documents, money, medicines, baggage rules and a practical checklist for travel to Germany.',
-            category: 'Additional',
-            type: 'PDF',
-            tags: ['packing', 'travel'],
-            is_new: true,
-            download_url: '/Public-Germany-Packing-Guide.pdf',
-            view_url: '/Public-Germany-Packing-Guide.pdf',
-          },
-        ];
         const databaseResources = (data as unknown as Resource[]) || [];
         const merged = [...databaseResources, ...suppliedResources];
         setResources(merged.filter((resource, index, all) => (
@@ -80,6 +82,7 @@ const Resources = () => {
         )));
       } catch (error) {
         console.error('Error fetching resources:', error);
+        setResources(suppliedResources);
       } finally {
         setLoading(false);
       }

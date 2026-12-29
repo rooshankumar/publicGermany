@@ -289,6 +289,8 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
       sonnerToast.success('Successfully uploaded', {
         description: 'Your document has been submitted for review.',
         duration: 3000,
+        className: 'max-w-[320px] !border-green-700 !bg-green-600 !p-3 !text-xs !font-bold !text-white shadow-lg',
+        descriptionClassName: '!text-[11px] !font-semibold !text-white/90',
       });
 
       try {
