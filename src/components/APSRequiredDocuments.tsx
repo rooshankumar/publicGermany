@@ -4,10 +4,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Loader2 } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { toast as sonnerToast } from '@/components/ui/sonner';
+import { uploadWithProgress } from '@/lib/uploadWithProgress';
 import { sendEmail } from '@/lib/sendEmail';
 
-export type DocumentCategoryId = 'personal' | 'academic' | 'visa';
+export type DocumentCategoryId = 'personal' | 'academic' | 'visa' | 'additional';
 
 export interface AdditionalDocument {
   id: string;
@@ -36,6 +38,7 @@ export const DOCUMENT_CATEGORIES: { id: DocumentCategoryId; label: string; keys:
     ],
   },
   { id: 'visa', label: 'Visa', keys: ['aps_certificate', 'admission_letter', 'financial_proof', 'health_insurance'] },
+  { id: 'additional', label: 'Additional', keys: [] },
 ];
 
 export const DOCUMENTS = [
@@ -162,6 +165,7 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
   const { toast } = useToast();
   const [docs, setDocs] = useState<Record<string, DocumentMeta | null>>({});
   const [loadingDoc, setLoadingDoc] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [fetching, setFetching] = useState(true);
   const initialLoadDone = useRef(false);
   const requiredList = requiredDocuments && requiredDocuments.length > 0 ? requiredDocuments : (DOCUMENTS as RequiredDocumentDef[]);
@@ -225,6 +229,7 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
     }
 
     setLoadingDoc(key);
+    setUploadProgress(0);
     try {
       const originalExt = (() => { const dot = file.name.lastIndexOf('.'); return dot >= 0 ? file.name.slice(dot) : ''; })();
       const base = CATEGORY_BASE_FILENAME[key] || key;
@@ -235,13 +240,20 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
       const filePath = `${profile.user_id}/${key}/${fileName}`;
 
       // Upload new file FIRST (safe order: don't delete old until new succeeds)
-      const { error: uploadError } = await supabase.storage
-        .from('documents')
-        .upload(filePath, file, { upsert: false, cacheControl: '3600' });
-      if (uploadError) {
+      try {
+        await uploadWithProgress({
+          bucket: 'documents',
+          path: filePath,
+          file,
+          onProgress: setUploadProgress,
+        });
+      } catch (uploadError) {
         console.error('Upload error:', uploadError);
-        throw new Error(uploadError.message === 'The resource already exists'
-          ? 'A file with this name already exists. Please try again.'
+        if (uploadError instanceof Error && uploadError.message.includes('already exists')) {
+          throw new Error('A file with this name already exists. Please try again.');
+        }
+        throw new Error(uploadError instanceof Error
+          ? uploadError.message
           : 'Failed to upload file. Please try again or contact support.');
       }
 
@@ -274,7 +286,10 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
       }
 
       await fetchDocs();
-      toast({ title: 'Document uploaded', description: 'Your document has been submitted for review.' });
+      sonnerToast.success('Successfully uploaded', {
+        description: 'Your document has been submitted for review.',
+        duration: 3000,
+      });
 
       try {
         const { data: { user } } = await supabase.auth.getUser();
@@ -294,7 +309,10 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
         description: error instanceof Error ? error.message : 'Unknown error occurred. Please try again.',
         variant: 'destructive',
       });
-    } finally { setLoadingDoc(null); }
+    } finally {
+      setLoadingDoc(null);
+      setUploadProgress(0);
+    }
   };
 
   // Render a single document row
@@ -322,6 +340,7 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
           accept={doc.accept}
           hasDocument={!!docData}
           loading={loadingDoc === doc.key}
+          progress={uploadProgress}
           onUpload={(file) => handleUpload(doc.key, file)}
           onView={() => docData && openDocument(docData.upload_path, docData.file_url)}
         />
@@ -331,25 +350,27 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
 
   return (
     <div className="w-full">
-      {fetching ? (
-        <div className="divide-y divide-border/60 rounded-lg border px-4">
-          {categoryDocs.map(document => (
-            <div key={document.key} className="flex min-h-14 items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-muted animate-pulse" />
-                <span className="h-4 w-40 max-w-[55vw] rounded bg-muted animate-pulse" />
+      {activeCategory !== 'additional' && (
+        fetching ? (
+          <div className="divide-y divide-border/60 rounded-lg border px-4">
+            {categoryDocs.map(document => (
+              <div key={document.key} className="flex min-h-14 items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-muted animate-pulse" />
+                  <span className="h-4 w-40 max-w-[55vw] rounded bg-muted animate-pulse" />
+                </div>
+                <span className="h-11 w-20 rounded-md bg-muted animate-pulse" />
               </div>
-              <span className="h-11 w-20 rounded-md bg-muted animate-pulse" />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="divide-y divide-border/60 rounded-lg border px-4">
-          {categoryDocs.map(renderDocRow)}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="divide-y divide-border/60 rounded-lg border px-4">
+            {categoryDocs.map(renderDocRow)}
+          </div>
+        )
       )}
 
-      {activeCategory === 'academic' && onUploadAdditional && (
+      {activeCategory === 'additional' && onUploadAdditional && (
         <section className="mt-6">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 className="text-sm font-medium">Additional documents</h2>
@@ -409,12 +430,14 @@ function DocumentActionButton({
   accept,
   hasDocument,
   loading,
+  progress,
   onUpload,
   onView,
 }: {
   accept?: string;
   hasDocument: boolean;
   loading: boolean;
+  progress: number;
   onUpload: (file: File) => void;
   onView: () => void;
 }) {
@@ -433,11 +456,19 @@ function DocumentActionButton({
           if (file) onUpload(file);
         }}
       />
-      {hasDocument ? (
+      {loading ? (
+        <div className="w-24 space-y-1" role="status" aria-label={`Uploading document: ${progress}%`}>
+          <div className="flex justify-between text-[10px] text-muted-foreground">
+            <span>Uploading</span>
+            <span>{progress}%</span>
+          </div>
+          <Progress value={progress} className="h-1.5" />
+        </div>
+      ) : hasDocument ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="min-h-11 min-w-28 px-3 text-xs" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'View / Replace'}
+              View / Replace
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -449,10 +480,9 @@ function DocumentActionButton({
         <Button
           variant="outline"
           className="min-h-11 min-w-20 px-3"
-          disabled={loading}
           onClick={() => inputRef.current?.click()}
         >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Upload'}
+          Upload
         </Button>
       )}
     </>

@@ -107,12 +107,11 @@ const Header: React.FC = () => {
           <Link to="/contact" className="text-[14px] font-medium text-pg-label2 hover:text-pg-label transition-colors">Contact</Link>
         </nav>
         <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-          <Link to="/auth" className="hidden text-[14px] font-medium text-pg-label2 hover:text-pg-label lg:inline">Sign in</Link>
-          <Link to="/profile-check" className="hidden pg-btn pg-btn-primary pg-btn-sm lg:inline-flex">Free profile check</Link>
+          <Link to="/profile-check" className="!hidden pg-btn pg-btn-primary pg-btn-sm lg:!inline-flex">Free profile check</Link>
           <FlowerThemeToggle />
           <button
             type="button"
-            className="-mr-1.5 p-1.5 lg:hidden"
+            className="-mr-1.5 shrink-0 p-1.5 lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -131,7 +130,6 @@ const Header: React.FC = () => {
             <a href="#stories" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Stories</a>
             <Link to="/about" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">About</Link>
             <Link to="/contact" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label">Contact</Link>
-            <Link to="/auth" onClick={() => setOpen(false)} className="py-2 text-[15px] font-medium text-pg-label sm:hidden">Sign in</Link>
             <Link to="/profile-check" onClick={() => setOpen(false)} className="mt-2 pg-btn pg-btn-primary w-full">Free profile check</Link>
           </div>
         </div>
@@ -145,7 +143,7 @@ const Hero: React.FC = () => {
   const years = useYearsOfExperience();
   return (
     <section className="relative overflow-hidden px-5 py-12 sm:px-6 sm:py-16 lg:py-10">
-      <div className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 lg:min-h-[80vh] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+      <div className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
         <div className="text-center lg:text-left">
           <div className="mb-5 flex justify-center lg:justify-start">
             <span className="rounded-full border border-pg-accent/20 bg-pg-accent/10 px-3 py-1.5 text-xs font-semibold text-pg-accent">
@@ -155,12 +153,13 @@ const Hero: React.FC = () => {
           <h1 className="mx-auto mb-4 max-w-[680px] text-[clamp(32px,6vw,52px)] font-bold leading-[1.06] tracking-[-0.02em] text-pg-label lg:mx-0">
             Study in Germany,<br />without the guesswork<span className="text-pg-accent">.</span>
           </h1>
-          <p className="mx-auto mb-7 max-w-[520px] text-[18px] text-pg-label2 lg:mx-0">
+          <p className="mx-auto mb-7 max-w-[520px] text-[16px] leading-relaxed text-pg-label2 sm:text-[18px] lg:mx-0">
             One guided path through APS, university applications, and your visa, start to finish.
           </p>
-          <div className="mb-6 flex flex-wrap justify-center gap-2.5 lg:justify-start">
-            <Link to="/profile-check" className="pg-btn pg-btn-primary">Free profile check</Link>
-            <a href="#features" className="pg-btn pg-btn-secondary">See how it works</a>
+          <div className="mb-6 flex flex-nowrap justify-center gap-1.5 sm:gap-2.5 lg:justify-start">
+            <Link to="/profile-check" className="pg-btn pg-btn-primary !px-1.5 !py-2 !text-[11px] max-[359px]:!text-[10px] sm:!px-4 sm:!py-3 sm:!text-sm">Free profile check</Link>
+            <a href="#features" className="pg-btn pg-btn-secondary !px-1.5 !py-2 !text-[11px] max-[359px]:!text-[10px] sm:!px-4 sm:!py-3 sm:!text-sm">See how it works</a>
+            <Link to="/auth" className="pg-btn pg-btn-secondary !px-1.5 !py-2 !text-[11px] max-[359px]:!text-[10px] sm:!px-4 sm:!py-3 sm:!text-sm">Sign in</Link>
           </div>
           <p className="mb-4 text-[12.5px] text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
           <p className="mx-auto mb-5 max-w-[520px] text-[12.5px] text-pg-label2 lg:mx-0">
@@ -174,16 +173,22 @@ const Hero: React.FC = () => {
             <span>Since <b className="font-semibold text-pg-label2">April 2024</b></span>
           </div>
         </div>
-        <div className="relative mx-auto lg:mx-0">
-          <div className="aspect-[9/16] w-[min(100%,360px,42.1875vh)] max-h-[75vh] overflow-hidden rounded-3xl bg-pg-bg2 shadow-2xl lg:w-[min(100%,405px,43.875vh)] lg:max-h-[78vh]">
+        <div className="relative mx-auto aspect-square w-[min(78vw,360px)] lg:mx-0 lg:mt-0 lg:w-[min(100%,390px)]" aria-label="Kia in Germany">
+          <a
+            href="https://www.instagram.com/publicgermany/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit Public Germany on Instagram"
+            className="absolute left-[6%] top-[2%] h-[88%] w-[88%] overflow-hidden rounded-full border-[6px] border-pg-bg bg-pg-bg2 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.3)] transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pg-accent sm:border-8"
+          >
             <img
-              className="h-full w-full object-cover"
-              src="/kia-hero-card.png"
-              alt="Kia on a German university campus"
+              className="h-full w-full object-cover object-[50%_26%]"
+              src="/kia-homepage.png"
+              alt="Kia, in a close portrait on a German university campus"
               fetchPriority="high"
             />
-          </div>
-          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-pg-sep bg-pg-bg px-4 py-2 text-sm font-semibold text-pg-label shadow-lg">
+          </a>
+          <div className="absolute bottom-[3%] right-[0%] rounded-full border border-pg-sep bg-pg-bg px-3 py-2 text-[11px] font-semibold text-pg-label shadow-lg sm:px-4 sm:text-sm">
             Hi juniors, I am Kia.
           </div>
         </div>
@@ -710,9 +715,12 @@ const Footer: React.FC = () => (
 // ---------- Page ----------
 const Index: React.FC = () => {
   useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('homepage-no-scrollbar');
     document.title = 'Study in Germany | Public Germany';
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', 'Free profile check for German public universities. Guidance for APS, applications, admission and student visa from Public Germany.');
+    return () => root.classList.remove('homepage-no-scrollbar');
   }, []);
   return (
     <div className="min-h-screen bg-pg-bg text-pg-label">

@@ -15,6 +15,8 @@ import APSRequiredDocuments, {
 } from '@/components/APSRequiredDocuments';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { toast as sonnerToast } from '@/components/ui/sonner';
+import { uploadWithProgress } from '@/lib/uploadWithProgress';
 
 type UserDocument = {
   id: string;
@@ -139,7 +141,7 @@ const Documents = () => {
 
     try {
       setUploading(true);
-      setAdditionalUploadProgress(10);
+      setAdditionalUploadProgress(0);
       
       const fileExt = selectedFile.name.split('.').pop();
       const firstName = profile?.full_name?.split(' ')[0] || 'user';
@@ -162,22 +164,17 @@ const Documents = () => {
       const fileName = `${firstName}_${sanitizedName}`;
       const filePath = `additional/${profile.user_id}/${Date.now()}_${fileName}`;
 
-      setAdditionalUploadProgress(30);
-      
-      const { error: uploadError } = await supabase.storage
-        .from('documents')
-        .upload(filePath, selectedFile);
-
-      if (uploadError) throw uploadError;
-      
-      setAdditionalUploadProgress(60);
+      await uploadWithProgress({
+        bucket: 'documents',
+        path: filePath,
+        file: selectedFile,
+        onProgress: setAdditionalUploadProgress,
+      });
 
       const { data: { publicUrl } } = supabase.storage
         .from('documents')
         .getPublicUrl(filePath);
 
-      setAdditionalUploadProgress(75);
-      
       const documentRecord = {
           user_id: profile.user_id,
           file_name: fileName,
@@ -194,8 +191,6 @@ const Documents = () => {
         : await supabase.from('documents').insert(documentRecord);
 
       if (dbError) throw dbError;
-
-      setAdditionalUploadProgress(90);
 
       let oldFileCleanupFailed = false;
       if (editingAdditionalDoc?.upload_path) {
@@ -217,11 +212,11 @@ const Documents = () => {
       if (result.data) setAdditionalDocs(result.data);
 
       setAdditionalUploadProgress(100);
-      toast({
-        title: editingAdditionalDoc ? 'Document replaced' : 'Success',
+      sonnerToast.success('Successfully uploaded', {
         description: oldFileCleanupFailed
           ? 'The new document was saved, but the previous file could not be removed.'
           : editingAdditionalDoc ? 'Document replaced successfully' : 'Document uploaded successfully',
+        duration: 3000,
       });
       setSelectedFile(null);
       setCustomFileName('');
@@ -247,7 +242,7 @@ const Documents = () => {
       <div className="w-[calc(100%+1.5rem)] -mx-3 px-4 space-y-4 pb-8 sm:w-[calc(100%+2rem)] sm:-mx-4 lg:mx-auto lg:w-full lg:max-w-[720px]">
         <h1 className="text-lg font-bold tracking-tight">My Documents</h1>
         <Progress value={uploadProgress} className="h-1" aria-label="Document approval progress" />
-        <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Document categories">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2" role="tablist" aria-label="Document categories">
           {DOCUMENT_CATEGORIES.map((category) => (
             <Button
               key={category.id}
@@ -256,7 +251,7 @@ const Documents = () => {
               aria-selected={activeCategory === category.id}
               onClick={() => setActiveCategory(category.id)}
               variant={activeCategory === category.id ? 'default' : 'outline'}
-              className="min-h-11 rounded-full px-2 text-sm"
+              className="min-h-11 min-w-0 whitespace-nowrap rounded-full px-1 text-[11px] sm:px-2 sm:text-sm"
             >
               {category.label}
             </Button>
