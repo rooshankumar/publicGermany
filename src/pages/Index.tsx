@@ -163,7 +163,7 @@ const Hero: React.FC = () => {
           </div>
           <p className="mb-4 text-[12.5px] text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-[13px] text-pg-label3 lg:justify-start">
-            <span><b className="font-semibold text-pg-label2">7-10</b> targeted applications</span>
+            <span><b className="font-semibold text-pg-label2">8-10</b> Limited Applicants Per intake only</span>
             <span className="hidden h-[3px] w-[3px] rounded-full bg-pg-label3 sm:block" />
             <span><b className="font-semibold text-pg-label2">{years}</b> of experience</span>
             <span className="hidden h-[3px] w-[3px] rounded-full bg-pg-label3 sm:block" />
@@ -412,7 +412,7 @@ const PartnerServices: React.FC = () => {
 const Pricing: React.FC = () => {
   const { data: packages = [] } = useServicePackages();
   const fallbackCards = [
-    { id: 'admission', slug: 'standard-admission', title: 'Admission', priceLabel: '₹35,000', paymentSummary: 'Standard', badge: null, highlighted: false, description: '', features: [] },
+    { id: 'admission', slug: 'standard-admission', title: 'Admission', priceLabel: '₹40,000', paymentSummary: 'Standard', badge: null, highlighted: false, description: '', features: [] },
     { id: 'admission-later', slug: 'pay-after-admission', title: 'Admission - pay later', priceLabel: '₹60,000', paymentSummary: '₹5,000 advance + ₹55,000 after first admission', badge: null, highlighted: true, description: '', features: [] },
     { id: 'visa', slug: 'standard-visa', title: 'Visa', priceLabel: '₹20,000', paymentSummary: 'Standard', badge: null, highlighted: false, description: '', features: [] },
     { id: 'visa-later', slug: 'pay-after-visa', title: 'Visa - pay later', priceLabel: '₹25,000', paymentSummary: '₹5,000 advance + ₹20,000 after visa', badge: null, highlighted: false, description: '', features: [] },

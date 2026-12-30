@@ -71,7 +71,7 @@ WITH pkg AS (
      25000, 2000, 'Risk-Free', 'ShieldCheck', 2),
     ('Standard Admission', 'standard-admission',
      'Complete admission package — profile evaluation to university applications. Paid before the application process begins.',
-     35000, NULL, NULL, 'BookOpen', 3),
+     40000, NULL, NULL, 'BookOpen', 3),
     ('Standard Visa Application', 'standard-visa',
      'Complete visa application support. Paid before the visa process begins.',
      20000, NULL, NULL, 'Plane', 4)

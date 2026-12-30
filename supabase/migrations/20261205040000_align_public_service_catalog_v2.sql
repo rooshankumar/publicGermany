@@ -9,7 +9,7 @@ SET
   price = CASE slug
     WHEN 'pay-after-admission' THEN 60000
     WHEN 'pay-after-visa' THEN 25000
-    WHEN 'standard-admission' THEN 35000
+    WHEN 'standard-admission' THEN 40000
     WHEN 'standard-visa' THEN 20000
   END,
   advance_amount = CASE

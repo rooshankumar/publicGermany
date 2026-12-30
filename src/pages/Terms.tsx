@@ -56,7 +56,7 @@ const Terms: React.FC = () => (
         document organization or profile evaluation commences.
       </p>
       <ul className="list-disc pl-6 space-y-3">
-        <li><strong>Standard Admission:</strong> ₹35,000 is due in full before the admission application process begins.</li>
+        <li><strong>Standard Admission:</strong> ₹40,000 is due in full before the admission application process begins.</li>
         <li><strong>Pay After Admission:</strong> ₹5,000 is due at onboarding. The remaining ₹55,000 is due within 7 days after the first university admission offer is received from any shortlisted or applied programme.</li>
         <li><strong>Standard Visa Application:</strong> ₹20,000 is due in full before the visa process begins.</li>
         <li>

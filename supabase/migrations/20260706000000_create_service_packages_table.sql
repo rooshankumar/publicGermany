@@ -85,7 +85,7 @@ VALUES
     'Standard Admission',
     'standard-admission',
     'Full admission support with payment before the application process starts.',
-    35000,
+    40000,
     NULL,
     NULL,
     'school',

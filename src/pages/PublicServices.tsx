@@ -33,7 +33,7 @@ const PublicServices: React.FC = () => {
     };
 
     const desc =
-      'Standard Admission ₹35,000; Pay After Admission ₹60,000 (₹5,000 advance); Standard Visa ₹20,000; Pay After Visa ₹25,000 (₹5,000 advance). Individual services from ₹1,000.';
+      'Standard Admission ₹40,000; Pay After Admission ₹60,000 (₹5,000 advance); Standard Visa ₹20,000; Pay After Visa ₹25,000 (₹5,000 advance). Individual services from ₹1,000.';
     setMeta('description', desc);
     setMeta('og:title', 'Germany Study Abroad Service Packages - publicgermany', 'property');
     setMeta('og:description', desc, 'property');

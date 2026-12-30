@@ -1,7 +1,7 @@
 export const SERVICE_ADVANCE_AMOUNT = 5_000;
 
 export const SERVICE_PACKAGES = {
-  admissionStandard: { name: 'Admission standard', price: 35_000 },
+  admissionStandard: { name: 'Admission standard', price: 40_000 },
   admissionPayLater: { name: 'Admission pay after admission', price: 60_000, advance: 5_000, balance: 55_000 },
   visaStandard: { name: 'Visa standard', price: 20_000 },
   visaPayLater: { name: 'Visa pay after visa', price: 25_000, advance: 5_000, balance: 20_000 },
