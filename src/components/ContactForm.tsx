@@ -17,6 +17,7 @@ import {
   normalizeNationalNumber,
 } from '@/lib/phoneNumber';
 import { PROFILE_CHECK_QUESTIONS } from '@/lib/profileCheckQuestions';
+import { calculateModifiedBavarianGrade, formatGermanGradeEstimate } from '@/lib/germanGrade';
 
 export const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,6 +32,8 @@ export const ContactForm = () => {
   const validWhatsapp = isValidInternationalPhoneNumber(callingCode, whatsapp);
   const answeredCount = answers.filter((answer) => answer.trim()).length;
   const progress = Math.round((answeredCount / PROFILE_CHECK_QUESTIONS.length) * 100);
+  const germanGrade = calculateModifiedBavarianGrade(answers[1], answers[4]);
+  const germanGradeEstimate = formatGermanGradeEstimate(germanGrade);
   const { toast } = useToast();
 
   const handleSubmit = async (event: FormEvent) => {
@@ -51,7 +54,7 @@ export const ContactForm = () => {
     const message = PROFILE_CHECK_QUESTIONS
       .map(({ prompt }, index) => `${index + 1}. ${prompt}\r\n${answers[index].replace(/\s*\r?\n\s*/g, ' ').trim()}`)
       .join('\r\n');
-    const whatsappMessage = `I would like a free profile check for Germany.\r\n\r\n${message}\r\n\r\nMy WhatsApp number: ${fullWhatsappNumber}${email.trim() ? `\r\nMy email: ${email.trim()}` : ''}`;
+    const whatsappMessage = `I would like a free profile check for Germany.\r\n\r\n${message}\r\n\r\n${germanGradeEstimate}\r\n\r\nMy WhatsApp number: ${fullWhatsappNumber}${email.trim() ? `\r\nMy email: ${email.trim()}` : ''}`;
     const whatsappTab = window.open('about:blank', '_blank');
     if (whatsappTab) whatsappTab.opener = null;
     const attribution = getLeadAttribution();
@@ -60,15 +63,18 @@ export const ContactForm = () => {
       email: email.trim() || 'contact@publicgermany.local',
       inquiry_type: 'free_profile_check',
       subject: 'Free profile check',
-      message: `WhatsApp: ${fullWhatsappNumber}\r\n\r\n${message}`,
+      message: `WhatsApp: ${fullWhatsappNumber}\r\n\r\n${message}\r\n\r\n${germanGradeEstimate}`,
       whatsapp: fullWhatsappNumber,
       status: 'New',
       duplicate_key: duplicateKey,
       next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      profile_check_answers: PROFILE_CHECK_QUESTIONS.reduce<Record<string, string>>((result, question, index) => {
-        result[`q${index + 1}`] = `${question.prompt}\r\n${answers[index].trim()}`;
-        return result;
-      }, {}),
+      profile_check_answers: {
+        ...PROFILE_CHECK_QUESTIONS.reduce<Record<string, string>>((result, question, index) => {
+          result[`q${index + 1}`] = `${question.prompt}\r\n${answers[index].trim()}`;
+          return result;
+        }, {}),
+        german_grade: germanGradeEstimate,
+      },
       ...attribution,
     }]);
     setIsSubmitting(false);
@@ -173,6 +179,11 @@ export const ContactForm = () => {
           )}
         </div>
       ))}
+      <p className="rounded-lg bg-pg-bg2 p-3 text-sm text-pg-label2" aria-live="polite">
+        {germanGrade === null && !answers[1].trim() && !answers[4].trim()
+          ? 'Enter your grade and minimum passing grade to calculate the German grade automatically.'
+          : germanGradeEstimate}
+      </p>
       <p className="text-sm text-pg-label2">Free profile check. No payment. Reply within 24 hours.</p>
       <p className="text-sm text-pg-label2">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
       <label className="flex items-start gap-3 text-sm text-pg-label2">

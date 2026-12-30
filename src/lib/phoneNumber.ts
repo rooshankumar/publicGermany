@@ -10,8 +10,19 @@ export const getMaximumNationalNumberLength = (callingCode: string) => {
   return Math.max(0, Math.min(14, 15 - callingCodeDigits));
 };
 
-export const normalizeNationalNumber = (value: string, callingCode: string) =>
-  value.replace(/\D/g, '').slice(0, getMaximumNationalNumberLength(callingCode));
+export const normalizeNationalNumber = (value: string, callingCode: string) => {
+  const digits = value.replace(/\D/g, '');
+  const callingCodeDigits = callingCode.replace(/\D/g, '');
+  const hasInternationalPrefix = /^\s*(?:\+|00)/.test(value);
+  const digitsWithoutInternationalPrefix = value.trim().startsWith('00') ? digits.slice(2) : digits;
+  const hasMatchingCountryCode = digitsWithoutInternationalPrefix.startsWith(callingCodeDigits);
+  const isFullIndianMobileNumber = callingCodeDigits === '91' && /^91[6-9]\d{9}$/.test(digits);
+  const nationalDigits = (hasInternationalPrefix && hasMatchingCountryCode) || isFullIndianMobileNumber
+    ? digitsWithoutInternationalPrefix.slice(callingCodeDigits.length)
+    : digits;
+
+  return nationalDigits.slice(0, getMaximumNationalNumberLength(callingCode));
+};
 
 export const isValidInternationalPhoneNumber = (callingCode: string, nationalNumber: string) => {
   const callingCodeDigits = callingCode.replace(/\D/g, '');

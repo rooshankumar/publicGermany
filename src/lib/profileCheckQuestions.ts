@@ -4,8 +4,8 @@ export const PROFILE_CHECK_QUESTIONS = [
     example: 'B.Tech in Computer Science, Delhi University',
   },
   {
-    prompt: 'Your CGPA or percentage?',
-    example: '7.8 CGPA or 78%',
+    prompt: 'Your CGPA/percentage and maximum scale?',
+    example: '6.18/10, 78/100, or 3.2/4',
   },
   {
     prompt: 'Degree duration - 3 years or 4 years?',
@@ -16,8 +16,8 @@ export const PROFILE_CHECK_QUESTIONS = [
     example: '160 credits',
   },
   {
-    prompt: 'Minimum CGPA needed to pass in your university? Mostly 5, some universities 4.',
-    example: '5.0 CGPA',
+    prompt: 'Minimum passing grade on that same scale?',
+    example: '5.0 on a 10-point scale',
   },
   {
     prompt: 'IELTS score? If not done, write "pending".',

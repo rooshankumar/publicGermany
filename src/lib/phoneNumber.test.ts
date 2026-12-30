@@ -18,6 +18,12 @@ describe('international WhatsApp numbers', () => {
     assert.equal(formatInternationalPhoneNumber(callingCode, nationalNumber), '+442079460958');
   });
 
+  it('accepts a pasted full international number when its country code matches', () => {
+    assert.equal(normalizeNationalNumber('+91 81056 44082', '+91'), '8105644082');
+    assert.equal(normalizeNationalNumber('918105644082', '+91'), '8105644082');
+    assert.equal(normalizeNationalNumber('+44 20 7946 0958', '+44'), '2079460958');
+  });
+
   it('keeps Indian mobile validation strict while the default code is +91', () => {
     assert.equal(isValidInternationalPhoneNumber('+91', '9876543210'), true);
     assert.equal(isValidInternationalPhoneNumber('+91', '5876543210'), false);

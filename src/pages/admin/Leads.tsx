@@ -273,6 +273,12 @@ export default function AdminLeads() {
                               </div>
                             );
                           })}
+                          {answers && typeof answers === 'object' && !Array.isArray(answers) && typeof answers.german_grade === 'string' && (
+                            <div className="rounded-lg border bg-background p-3">
+                              <p className="text-xs font-medium text-muted-foreground">German grade estimate</p>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{answers.german_grade}</p>
+                            </div>
+                          )}
                         </section>
                       )}
                       <section className="space-y-2">

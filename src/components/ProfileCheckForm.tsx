@@ -17,6 +17,7 @@ import {
   normalizeNationalNumber,
 } from '@/lib/phoneNumber';
 import { PROFILE_CHECK_QUESTIONS } from '@/lib/profileCheckQuestions';
+import { calculateModifiedBavarianGrade, formatGermanGradeEstimate } from '@/lib/germanGrade';
 
 export default function ProfileCheckForm() {
   const [callingCode, setCallingCode] = useState(DEFAULT_CALLING_CODE);
@@ -32,10 +33,13 @@ export default function ProfileCheckForm() {
   const validWhatsapp = isValidInternationalPhoneNumber(callingCode, whatsapp);
   const answeredCount = answers.filter((answer) => answer.trim()).length;
   const progress = Math.round((answeredCount / PROFILE_CHECK_QUESTIONS.length) * 100);
+  const showSubmitRequirements = answeredCount === PROFILE_CHECK_QUESTIONS.length && (!consent || !validWhatsapp);
+  const germanGrade = calculateModifiedBavarianGrade(answers[1], answers[4]);
+  const germanGradeEstimate = formatGermanGradeEstimate(germanGrade);
   const answersMessage = PROFILE_CHECK_QUESTIONS
     .map(({ prompt }, index) => `${index + 1}. ${prompt}\r\n${answers[index].replace(/\s*\r?\n\s*/g, ' ').trim()}`)
     .join('\r\n');
-  const whatsappMessage = `I would like a free profile check for Germany.\r\n\r\n${answersMessage}\r\n\r\nMy WhatsApp number: ${fullWhatsappNumber}${email.trim() ? `\r\nMy email: ${email.trim()}` : ''}`;
+  const whatsappMessage = `I would like a free profile check for Germany.\r\n\r\n${answersMessage}\r\n\r\n${germanGradeEstimate}\r\n\r\nMy WhatsApp number: ${fullWhatsappNumber}${email.trim() ? `\r\nMy email: ${email.trim()}` : ''}`;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -60,15 +64,18 @@ export default function ProfileCheckForm() {
       email: email.trim() || 'profile-check@publicgermany.local',
       inquiry_type: 'free_profile_check',
       subject: 'Free profile check',
-      message: `WhatsApp: ${fullWhatsappNumber}\r\n\r\n${answersMessage}`,
+      message: `WhatsApp: ${fullWhatsappNumber}\r\n\r\n${answersMessage}\r\n\r\n${germanGradeEstimate}`,
       whatsapp: fullWhatsappNumber,
       status: 'New',
       duplicate_key: duplicateKey,
       next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      profile_check_answers: PROFILE_CHECK_QUESTIONS.reduce<Record<string, string>>((result, question, index) => {
-        result[`q${index + 1}`] = `${question.prompt}\r\n${answers[index].trim()}`;
-        return result;
-      }, {}),
+      profile_check_answers: {
+        ...PROFILE_CHECK_QUESTIONS.reduce<Record<string, string>>((result, question, index) => {
+          result[`q${index + 1}`] = `${question.prompt}\r\n${answers[index].trim()}`;
+          return result;
+        }, {}),
+        german_grade: germanGradeEstimate,
+      },
       ...attribution,
     }]);
     setSaving(false);
@@ -179,6 +186,11 @@ export default function ProfileCheckForm() {
           />
         </label>
       ))}
+      <p className="rounded-lg bg-pg-bg2 p-3 text-sm text-pg-label2" aria-live="polite">
+        {germanGrade === null && !answers[1].trim() && !answers[4].trim()
+          ? 'Enter your grade and minimum passing grade to calculate the German grade automatically.'
+          : germanGradeEstimate}
+      </p>
       <p className="text-sm text-pg-label2">Free profile check. No payment. Reply within 24 hours.</p>
       <label className="flex items-start gap-3 text-sm text-pg-label2">
         <Checkbox
@@ -189,9 +201,24 @@ export default function ProfileCheckForm() {
         />
         <span>I consent to using these details only for my profile check and follow-up.</span>
       </label>
-      <Button type="submit" disabled={saving || !consent || !validWhatsapp || answeredCount !== PROFILE_CHECK_QUESTIONS.length} className="w-full bg-[#FF6A00] hover:bg-[#D95500]">
+      <Button
+        type="submit"
+        disabled={saving || !consent || !validWhatsapp || answeredCount !== PROFILE_CHECK_QUESTIONS.length}
+        aria-describedby={showSubmitRequirements ? 'profile-check-submit-help' : undefined}
+        className="w-full bg-[#FF6A00] hover:bg-[#D95500]"
+      >
         {saving ? 'Preparing...' : 'Show my next step'}
       </Button>
+      {showSubmitRequirements && (
+        <div id="profile-check-submit-help" className="space-y-1 text-sm text-destructive" aria-live="polite">
+          {!validWhatsapp && (
+            <p>
+              Enter a valid WhatsApp number. With +91, use a 10-digit Indian mobile number beginning with 6-9; for other countries, enter the number without the country code.
+            </p>
+          )}
+          {!consent && <p>Check the consent box to continue.</p>}
+        </div>
+      )}
     </form>
   );
 }
