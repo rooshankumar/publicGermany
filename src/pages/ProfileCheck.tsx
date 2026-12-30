@@ -19,7 +19,6 @@ export default function ProfileCheck() {
           <p className="text-sm font-semibold text-[#FF6A00]">Free profile check</p>
           <h1 className="mt-2 text-4xl font-bold leading-tight">Answer 12 questions. I’ll check your next step.</h1>
           <p className="mt-3 text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
-          <p className="mt-3 max-w-2xl text-sm text-pg-label2">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
         </header>
         <ProfileCheckForm />
        </div>

@@ -185,7 +185,6 @@ export const ContactForm = () => {
           : germanGradeEstimate}
       </p>
       <p className="text-sm text-pg-label2">Free profile check. No payment. Reply within 24 hours.</p>
-      <p className="text-sm text-pg-label2">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
       <label className="flex items-start gap-3 text-sm text-pg-label2">
         <Checkbox
           checked={consent}

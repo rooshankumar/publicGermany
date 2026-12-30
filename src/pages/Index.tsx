@@ -162,9 +162,6 @@ const Hero: React.FC = () => {
             <Link to="/auth" className="pg-btn pg-btn-secondary !px-1.5 !py-2 !text-[11px] max-[359px]:!text-[10px] sm:!px-4 sm:!py-3 sm:!text-sm">Sign in</Link>
           </div>
           <p className="mb-4 text-[12.5px] text-pg-label2">Free profile check, no payment, reply within 24 hours.</p>
-          <p className="mx-auto mb-5 max-w-[520px] text-[12.5px] text-pg-label2 lg:mx-0">
-            Nobody can promise an admission or a visa. I plan it properly and do my best.
-          </p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-[13px] text-pg-label3 lg:justify-start">
             <span><b className="font-semibold text-pg-label2">7-10</b> targeted applications</span>
             <span className="hidden h-[3px] w-[3px] rounded-full bg-pg-label3 sm:block" />
@@ -475,9 +472,6 @@ const Pricing: React.FC = () => {
         <p className="text-center text-[12.5px] text-pg-label2">{ADMISSION_DEFINITION}</p>
         <p className="mt-2 text-center text-[12.5px] text-pg-label2">{REFUND_SUMMARY} <Link to="/refund-policy" className="font-semibold text-pg-accent hover:underline">Read refund policy</Link></p>
         <p className="mt-2 text-center text-[12.5px] text-pg-label2">{PAY_AFTER_ADMISSION_ROLLOVER} {PAY_AFTER_ADMISSION_PATH_A_RULE}</p>
-        <p className="mt-3 text-center text-[12.5px] text-pg-label2">
-          Nobody can promise an admission or a visa. I plan it properly and do my best.
-        </p>
         <p className="mt-2 text-center text-[12px] text-pg-label3">
           Third-party costs excluded: APS, dMAT, IELTS, uni-assist, blocked account and visa/VFS.
         </p>
@@ -675,7 +669,6 @@ const FinalCTA: React.FC = () => (
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link to="/profile-check" className="pg-btn pg-btn-primary">Free profile check</Link>
         </div>
-        <p className="mt-5 text-[12.5px] text-pg-label3">Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
       </div>
     </div>
   </section>

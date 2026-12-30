@@ -108,7 +108,7 @@ export default function ProfileCheckForm() {
           Your profile check is saved on our website. {whatsappOpened ? 'WhatsApp opened in a new tab; review and send your answers there.' : 'Open WhatsApp to send your answers.'}
         </p>
         <p className="mt-3 text-sm text-pg-label2">To join our WhatsApp group, tap the invite below and confirm Join in WhatsApp. Group membership requires your confirmation.</p>
-        <p className="mt-4 text-sm text-pg-label2">Reply within 24 hours. Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
+        <p className="mt-4 text-sm text-pg-label2">Reply within 24 hours.</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Button asChild className="bg-[#FF6A00] hover:bg-[#D95500]">
             <a href={getWhatsAppUrl(whatsappMessage)} target="_blank" rel="noreferrer">Send answers on WhatsApp</a>

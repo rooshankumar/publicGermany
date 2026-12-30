@@ -78,7 +78,6 @@ The public brand brief asks for white, light gray, near-black, gray, faint gray,
 - A separate `/profile-check` page retains the 12-question form for visitors who want to fill it in online.
 - The contact and profile-check forms request a WhatsApp number. The contact profile form also provides optional email.
 - Promise shown publicly: free profile check, no payment, reply within 24 hours.
-- Required no-guarantee statement: "Nobody can promise an admission or a visa. I plan it properly and do my best."
 
 ### Exact profile-check questions
 
@@ -202,7 +201,7 @@ The app also supports student accounts, personal documents, applications, servic
 ### Profile check: `/profile-check`
 
 - Public, left-aligned form in a centered `max-w-3xl` column.
-- Back-to-home link, orange section label, `36px` heading, short free/no-payment/24-hour description, and no-guarantee statement.
+- Back-to-home link, orange section label, `36px` heading, and short free/no-payment/24-hour description.
 - Form displays WhatsApp number and optional email, then the 12 ordered questions.
 - Submission records a `contact_submissions` entry and reveals the next step, including a direct WhatsApp action and optional account path.
 - Fixed mobile WhatsApp action remains visible at bottom-right.

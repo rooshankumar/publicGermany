@@ -30,9 +30,6 @@ export default function PublicFooter() {
             WhatsApp +91 7320867522
           </a>
         </div>
-        <p className="mt-5 text-[12.5px] text-pg-label3">
-          Nobody can promise an admission or a visa. I plan it properly and do my best.
-        </p>
         <div className="mt-4 text-[12.5px] text-pg-label3">
           <p>© {new Date().getFullYear()} Public Germany · Operated by ROSHN GLOBAL</p>
           <a href="mailto:publicgermany@outlook.com" className="mt-1 inline-block hover:text-pg-label">publicgermany@outlook.com</a>

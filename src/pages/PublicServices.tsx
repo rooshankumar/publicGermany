@@ -80,9 +80,6 @@ const PublicServices: React.FC = () => {
             <p className="text-muted-foreground md:text-lg">
               Your Partner for German Public Universities. Transparent pricing and personalized admission and visa support.
             </p>
-            <p className="mt-3 text-sm text-pg-label2">
-              Nobody can promise an admission or a visa. I plan it properly and do my best.
-            </p>
           </div>
 
           <PackagesShowcase
