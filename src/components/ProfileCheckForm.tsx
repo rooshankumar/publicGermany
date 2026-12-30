@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { getWhatsAppUrl } from '@/lib/publicLinks';
+import { getWhatsAppUrl, WHATSAPP_GROUP_INVITE } from '@/lib/publicLinks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -26,13 +26,14 @@ export default function ProfileCheckForm() {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [whatsappOpened, setWhatsappOpened] = useState(false);
   const { toast } = useToast();
   const fullWhatsappNumber = formatInternationalPhoneNumber(callingCode, whatsapp);
   const validWhatsapp = isValidInternationalPhoneNumber(callingCode, whatsapp);
   const answeredCount = answers.filter((answer) => answer.trim()).length;
   const progress = Math.round((answeredCount / PROFILE_CHECK_QUESTIONS.length) * 100);
   const answersMessage = PROFILE_CHECK_QUESTIONS
-    .map(({ prompt }, index) => `${index + 1}. ${prompt} ${answers[index].replace(/\s*\r?\n\s*/g, ' ').trim()}`)
+    .map(({ prompt }, index) => `${index + 1}. ${prompt}\r\n${answers[index].replace(/\s*\r?\n\s*/g, ' ').trim()}`)
     .join('\r\n');
   const whatsappMessage = `I would like a free profile check for Germany.\r\n\r\n${answersMessage}\r\n\r\nMy WhatsApp number: ${fullWhatsappNumber}${email.trim() ? `\r\nMy email: ${email.trim()}` : ''}`;
 
@@ -51,6 +52,8 @@ export default function ProfileCheckForm() {
       return;
     }
     setSaving(true);
+    const whatsappTab = window.open('about:blank', '_blank');
+    if (whatsappTab) whatsappTab.opener = null;
     const attribution = getLeadAttribution();
     const { error } = await supabase.from('contact_submissions').insert([{
       name: 'Free profile check',
@@ -63,13 +66,14 @@ export default function ProfileCheckForm() {
       duplicate_key: duplicateKey,
       next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       profile_check_answers: PROFILE_CHECK_QUESTIONS.reduce<Record<string, string>>((result, question, index) => {
-        result[`q${index + 1}`] = `${question.prompt} ${answers[index].trim()}`;
+        result[`q${index + 1}`] = `${question.prompt}\r\n${answers[index].trim()}`;
         return result;
       }, {}),
       ...attribution,
     }]);
     setSaving(false);
     if (error) {
+      whatsappTab?.close();
       if (error.code === '23505') {
         localStorage.setItem(duplicateKey, Date.now().toString());
         toast({
@@ -84,6 +88,9 @@ export default function ProfileCheckForm() {
     }
     localStorage.setItem(duplicateKey, Date.now().toString());
     setSubmitted(true);
+    const hasWhatsAppTab = Boolean(whatsappTab && !whatsappTab.closed);
+    setWhatsappOpened(hasWhatsAppTab);
+    if (hasWhatsAppTab && whatsappTab) whatsappTab.location.replace(getWhatsAppUrl(whatsappMessage));
   };
 
   if (submitted) {
@@ -91,12 +98,16 @@ export default function ProfileCheckForm() {
       <div className="rounded-[44px] bg-pg-bg2 p-6 sm:p-8">
         <h2 className="text-2xl font-bold">Your next step.</h2>
         <p className="mt-3 text-pg-label2">
-          Your profile check is ready. Send it on WhatsApp or create an account when you are ready to continue.
+          Your profile check is saved on our website. {whatsappOpened ? 'WhatsApp opened in a new tab; review and send your answers there.' : 'Open WhatsApp to send your answers.'}
         </p>
+        <p className="mt-3 text-sm text-pg-label2">To join our WhatsApp group, tap the invite below and confirm Join in WhatsApp. Group membership requires your confirmation.</p>
         <p className="mt-4 text-sm text-pg-label2">Reply within 24 hours. Nobody can promise an admission or a visa. I plan it properly and do my best.</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Button asChild className="bg-[#FF6A00] hover:bg-[#D95500]">
             <a href={getWhatsAppUrl(whatsappMessage)} target="_blank" rel="noreferrer">Send answers on WhatsApp</a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href={WHATSAPP_GROUP_INVITE} target="_blank" rel="noreferrer">Join WhatsApp group</a>
           </Button>
           <Button asChild variant="outline"><Link to="/auth?mode=signup">Create account</Link></Button>
         </div>

@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { PROFILE_CHECK_QUESTIONS } from '@/lib/profileCheckQuestions';
+import { Trash2 } from 'lucide-react';
 
 type LeadRow = Database['public']['Tables']['contact_submissions']['Row'];
 
@@ -31,9 +33,11 @@ export default function AdminLeads() {
   const [status, setStatus] = useState('all');
   const [source, setSource] = useState('all');
   const [editingLeadId, setEditingLeadId] = useState<string | null>(null);
+  const [expandedLeadId, setExpandedLeadId] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
   const [callOutcomeDraft, setCallOutcomeDraft] = useState('');
   const [savingLeadId, setSavingLeadId] = useState<string | null>(null);
+  const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const fetchLeads = useCallback(async () => {
@@ -118,6 +122,24 @@ export default function AdminLeads() {
     setLeads((current) => current.map((item) => item.id === lead.id ? { ...item, ...updatedDetails } : item));
     setEditingLeadId(null);
     toast({ title: 'Lead notes saved' });
+  };
+
+  const deleteLead = async (lead: LeadRow) => {
+    if (!window.confirm(`Delete the lead from "${lead.name}"? This cannot be undone.`)) return;
+    setDeletingLeadId(lead.id);
+    const { error } = await supabase
+      .from('contact_submissions')
+      .delete()
+      .eq('id', lead.id);
+    setDeletingLeadId(null);
+    if (error) {
+      toast({ title: 'Could not delete lead', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setLeads((current) => current.filter((item) => item.id !== lead.id));
+    if (editingLeadId === lead.id) setEditingLeadId(null);
+    if (expandedLeadId === lead.id) setExpandedLeadId(null);
+    toast({ title: 'Lead deleted' });
   };
 
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -211,7 +233,54 @@ export default function AdminLeads() {
                     </div>
                     {followupDue && <Badge variant="destructive" className="text-[8px]">Follow-up due</Badge>}
                   </div>
-                  <p className="line-clamp-3 whitespace-pre-wrap text-[11px] text-pg-label2">{lead.message}</p>
+                  <div>
+                    <p className="line-clamp-3 whitespace-pre-wrap break-words text-[11px] text-pg-label2">{lead.message}</p>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-[10px] text-[#f97316]"
+                      aria-expanded={expandedLeadId === lead.id}
+                      onClick={() => setExpandedLeadId((current) => current === lead.id ? null : lead.id)}
+                    >
+                      {expandedLeadId === lead.id ? 'Show less' : 'View full details'}
+                    </Button>
+                  </div>
+                  {expandedLeadId === lead.id && (
+                    <div className="space-y-4 rounded-xl border bg-muted/20 p-3 sm:p-4">
+                      <dl className="grid gap-3 text-xs sm:grid-cols-2">
+                        <div><dt className="text-muted-foreground">Email</dt><dd className="break-all font-medium">{lead.email || 'Not provided'}</dd></div>
+                        <div><dt className="text-muted-foreground">WhatsApp</dt><dd className="break-all font-medium">{lead.whatsapp || 'Not provided'}</dd></div>
+                        <div><dt className="text-muted-foreground">Inquiry type</dt><dd className="font-medium">{lead.inquiry_type.replace(/_/g, ' ')}</dd></div>
+                        <div><dt className="text-muted-foreground">Subject</dt><dd className="break-words font-medium">{lead.subject || 'Not provided'}</dd></div>
+                        <div><dt className="text-muted-foreground">Source</dt><dd className="break-words font-medium">{lead.lead_source || 'Website'}</dd></div>
+                        {lead.referral_name && <div><dt className="text-muted-foreground">Referral partner</dt><dd className="break-words font-medium">{lead.referral_name}</dd></div>}
+                        {lead.utm_source && <div><dt className="text-muted-foreground">UTM source</dt><dd className="break-words font-medium">{lead.utm_source}</dd></div>}
+                        {lead.utm_medium && <div><dt className="text-muted-foreground">UTM medium</dt><dd className="break-words font-medium">{lead.utm_medium}</dd></div>}
+                        {lead.utm_campaign && <div><dt className="text-muted-foreground">UTM campaign</dt><dd className="break-words font-medium">{lead.utm_campaign}</dd></div>}
+                      </dl>
+                      {lead.inquiry_type === 'free_profile_check' && (
+                        <section className="space-y-2">
+                          <h3 className="text-xs font-semibold">Profile check answers</h3>
+                          {PROFILE_CHECK_QUESTIONS.map((question, index) => {
+                            const answers = lead.profile_check_answers;
+                            const answer = answers && typeof answers === 'object' && !Array.isArray(answers)
+                              ? answers[`q${index + 1}`]
+                              : null;
+                            return (
+                              <div key={question.prompt} className="rounded-lg border bg-background p-3">
+                                <p className="text-xs font-medium text-muted-foreground">{question.prompt}</p>
+                                <p className="mt-1 whitespace-pre-wrap break-words text-sm">{typeof answer === 'string' && answer.trim() ? answer : 'Not provided'}</p>
+                              </div>
+                            );
+                          })}
+                        </section>
+                      )}
+                      <section className="space-y-2">
+                        <h3 className="text-xs font-semibold">{lead.inquiry_type === 'free_profile_check' ? 'Full submission' : 'Message'}</h3>
+                        <p className="whitespace-pre-wrap break-words rounded-lg border bg-background p-3 text-sm">{lead.message || 'No message provided'}</p>
+                      </section>
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-1 text-[9px] text-pg-label3">
                     <Badge variant="outline">{lead.lead_source || 'Website'}</Badge>
                     {lead.referral_name && <Badge variant="outline">Partner: {lead.referral_name}</Badge>}
@@ -247,6 +316,16 @@ export default function AdminLeads() {
                       onClick={() => editingLeadId === lead.id ? setEditingLeadId(null) : editLeadDetails(lead)}
                     >
                       {editingLeadId === lead.id ? 'Close notes' : 'Notes / call'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="h-7 text-[10px]"
+                      disabled={deletingLeadId === lead.id}
+                      onClick={() => deleteLead(lead)}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      {deletingLeadId === lead.id ? 'Deleting...' : 'Delete'}
                     </Button>
                   </div>
                   {editingLeadId === lead.id && (

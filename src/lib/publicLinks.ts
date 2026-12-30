@@ -1,6 +1,9 @@
 export const WHATSAPP_PREFILL =
   'I want a free profile check for Germany.';
 
+export const WHATSAPP_GROUP_INVITE =
+  'https://chat.whatsapp.com/HK3gSiuMuzNJtuQLgD24nx?s=cl&p=a&ilr=1';
+
 const personalizeMessage = (text: string) => {
   const message = text.trim();
   if (/^hey\s+roshn\b/i.test(message)) return message;

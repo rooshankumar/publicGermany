@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -23,15 +23,22 @@ import {
   Wrench,
   ListChecks,
   MessageCircle,
+  Search,
+  Mail,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 import { supabase } from '@/integrations/supabase/client';
 import ThemeToggle from '@/components/ThemeToggle';
+import FlowerThemeToggle from '@/components/FlowerThemeToggle';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import AdminMobileBottomNav from '@/components/AdminMobileBottomNav';
 import StudentMobileBottomNav from '@/components/StudentMobileBottomNav';
 import EditorMobileBottomNav from '@/components/EditorMobileBottomNav';
+
+const BulkEmailPanel = lazy(() => import('@/components/admin/BulkEmailPanel'));
 
 interface LayoutProps {
   children: ReactNode;
@@ -43,6 +50,8 @@ const Layout = ({ children }: LayoutProps) => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<Array<{ id: string; title: string; time: string; type?: string | null; ref_id?: string | null }>>([]);
   const [unseen, setUnseen] = useState(0);
+  const [emailPanelOpen, setEmailPanelOpen] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
   const [pendingReviews, setPendingReviews] = useState<number>(0);
   const [openRequests, setOpenRequests] = useState<number>(0);
   // Student-side counts
@@ -116,6 +125,26 @@ const Layout = ({ children }: LayoutProps) => {
   ];
 
   const navItems = isAdmin ? adminNavItems : isEditor ? editorNavItems : studentNavItems;
+  const adminPrimaryNav = [
+    { href: '/admin', label: 'Dashboard', icon: Home },
+    { href: '/admin/students', label: 'Students', icon: Users },
+    { href: '/admin/leads', label: 'Leads', icon: MessageCircle },
+    { href: '/admin/shortlists', label: 'Shortlists', icon: ListChecks },
+    { href: '/admin/payments', label: 'Payments', icon: FileText },
+    { href: '/admin/contracts', label: 'Contracts', icon: FileText },
+    { href: '/admin/blog', label: 'Blog', icon: BookOpen },
+    { href: '/admin/exports', label: 'Exports', icon: Settings },
+    { href: '/admin/requests', label: 'Requests', icon: FileBarChart },
+  ];
+  const adminSecondaryNav = [
+    { href: '/europass-cv', label: 'CV Editor', icon: FileText },
+    ...adminNavItems.filter((item) =>
+      !adminPrimaryNav.some((primary) => primary.href === item.href)
+    ),
+  ];
+  const currentAdminPage = [...adminPrimaryNav, ...adminSecondaryNav].find(
+    (item) => location.pathname === item.href || (item.href !== '/admin' && location.pathname.startsWith(`${item.href}/`))
+  );
 
   useEffect(() => {
     if (!profile?.user_id) return;
@@ -303,9 +332,70 @@ const Layout = ({ children }: LayoutProps) => {
       {/* Desktop Layout */}
       {/* If admin, show a top navigation bar. If student, show student top navigation. */}
       {isAdmin ? (
-        <div className="hidden md:flex min-h-screen flex-col">
+        <div className="hidden min-h-screen flex-row lg:flex">
+          <aside className="sticky top-0 flex h-screen w-60 shrink-0 self-start flex-col overflow-y-auto overscroll-contain border-r border-slate-200 bg-[#f8fafc] px-4 py-6 dark:border-[#262626] dark:bg-[#1a1a1a]">
+            <Link to="/admin" className="mb-8 flex items-center gap-3 px-2" aria-label="Admin dashboard">
+              <img src="/logo-circle.png" alt="" aria-hidden="true" className="h-8 w-8 rounded-full object-cover" />
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">Admin Console</span>
+            </Link>
+            <nav aria-label="Admin navigation" className="space-y-1">
+              {adminPrimaryNav.map((item) => {
+                const Icon = item.icon;
+                const active = location.pathname === item.href || (item.href !== '/admin' && location.pathname.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      const now = Date.now();
+                      if (item.href === '/admin/reviews') {
+                        setPendingReviews(0);
+                        setSuppressAdminReviews(true);
+                        try { localStorage.setItem(`badge_suppress:${profile?.user_id}:admin_reviews`, '1'); localStorage.setItem(`badge_seen_at:${profile?.user_id}:admin_reviews`, String(now)); } catch {}
+                      }
+                      if (item.href === '/admin/requests') {
+                        setOpenRequests(0);
+                        setSuppressAdminRequests(true);
+                        try { localStorage.setItem(`badge_suppress:${profile?.user_id}:admin_requests`, '1'); localStorage.setItem(`badge_seen_at:${profile?.user_id}:admin_requests`, String(now)); } catch {}
+                      }
+                    }}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                      active ? "bg-orange-500/10 text-[#f97316]" : "text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-white/5"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="flex-1">{item.label}</span>
+                    {item.href === '/admin/requests' && openRequests > 0 && !active && !suppressAdminRequests && (
+                      <span className="rounded-full bg-[#f97316] px-1.5 py-0.5 text-[10px] text-white">{openRequests > 99 ? '99+' : openRequests}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+            {adminSecondaryNav.length > 0 && (
+              <div className="mt-7 border-t border-slate-200 pt-4 dark:border-[#262626]">
+                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">More</p>
+                <nav aria-label="More admin pages" className="space-y-1">
+                  {adminSecondaryNav.map((item) => {
+                    const Icon = item.icon;
+                    const active = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+                    return (
+                      <Link key={item.href} to={item.href} aria-current={active ? 'page' : undefined} className={cn(
+                        "flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+                        active ? "bg-orange-500/10 text-[#f97316]" : "text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-white/5"
+                      )}>
+                        <Icon className="h-4 w-4" />{item.label === 'Blog Management' ? 'Blog' : item.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            )}
+          </aside>
           {/* Admin Top Navbar (Desktop) */}
-          <header className="sticky top-0 z-40 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/75 py-2 px-3 md:px-5">
+          <header className="hidden">
             <div className="mx-auto w-full max-w-6xl flex flex-wrap items-center justify-between gap-y-2">
               {/* Left: Brand */}
               <Link to="/admin" className="flex items-center gap-3 shrink-0" aria-label="Admin home">
@@ -475,10 +565,82 @@ const Layout = ({ children }: LayoutProps) => {
 
           {/* Main Content */}
           <div className="flex-1 flex flex-col">
-             <main className="flex-1 p-4">
+            <header className="sticky top-0 z-40 flex h-[72px] items-center justify-between gap-5 border-b border-slate-200 bg-white/95 px-8 backdrop-blur dark:border-[#262626] dark:bg-[#0f0f0f]/95">
+              <div className="min-w-[170px]">
+                <h1 className="text-base font-semibold text-slate-900 dark:text-white">{currentAdminPage?.label || 'Admin Dashboard'}</h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Public Germany administration</p>
+              </div>
+              <form className="relative w-full max-w-sm" role="search" onSubmit={(event) => {
+                event.preventDefault();
+                navigate(`/admin/students?search=${encodeURIComponent(adminSearch.trim())}`);
+              }}>
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input aria-label="Search students" placeholder="Search students..." value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} className="h-9 border-slate-200 bg-[#f8fafc] pl-9 dark:border-[#262626] dark:bg-[#1a1a1a]" />
+              </form>
+              <div className="flex shrink-0 items-center gap-3">
+                <Button onClick={() => setEmailPanelOpen(true)} className="h-9 bg-[#f97316] text-white hover:bg-[#ea6a10]">
+                  <Mail className="h-4 w-4" />Open Email Panel
+                </Button>
+                <div className="relative">
+                  <Button variant="ghost" size="icon" onClick={() => { setNotifOpen((value) => !value); setUnseen(0); }} aria-label="Notifications" className="relative h-9 w-9">
+                    <Bell className="h-4 w-4" />
+                    {unseen > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-destructive px-1 text-[10px] text-destructive-foreground">{unseen > 99 ? '99+' : unseen}</span>}
+                  </Button>
+                  {notifOpen && (
+                    <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-slate-200 bg-white text-slate-900 shadow-lg dark:border-[#262626] dark:bg-[#1a1a1a] dark:text-white">
+                      <div className="flex items-center justify-between border-b border-slate-200 p-3 text-sm font-medium dark:border-[#262626]">
+                        <span>Notifications</span><span className="text-xs text-slate-500">{unseen} unread</span>
+                      </div>
+                      <div className="max-h-64 overflow-auto">
+                        {notifications.length === 0 ? <p className="p-4 text-sm text-slate-500">No notifications yet</p> : notifications.map((notification) => (
+                          <button key={notification.id} onClick={() => {
+                            if (notification.type === 'student' && notification.ref_id) navigate(`/admin/students/${notification.ref_id}`);
+                            else if (notification.type === 'service_request') navigate('/admin/requests');
+                            else navigate('/admin');
+                            setNotifOpen(false);
+                          }} className="w-full border-b border-slate-100 p-3 text-left text-sm hover:bg-slate-50 dark:border-[#262626] dark:hover:bg-white/5">
+                            <span className="block font-medium">{notification.title}</span><span className="text-xs text-slate-500">{notification.time}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex justify-end gap-2 p-2">
+                        <Button size="sm" variant="ghost" onClick={markAllAsRead}>Mark all as read</Button>
+                        <Button size="sm" variant="ghost" onClick={() => setNotifications([])}>Clear</Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <FlowerThemeToggle className="h-9 w-9" />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="inline-flex h-9 w-9 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-[#f97316]/60" aria-label="Admin profile">
+                      <Avatar className="h-9 w-9 border border-slate-200 dark:border-[#262626]">
+                        <AvatarImage src={(profile as any)?.avatar_url || undefined} />
+                        <AvatarFallback className="bg-orange-500/10 text-sm font-semibold text-[#f97316]">{profile?.full_name?.charAt(0) || 'A'}</AvatarFallback>
+                      </Avatar>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={async () => { await signOut(); navigate('/'); }}>
+                      <LogOut className="mr-2 h-4 w-4" />Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </header>
+             <main className={cn("flex-1 bg-white text-slate-900 [--card:210_40%_98%] [--primary:21_91%_54%] [--border:220_14%_91%] dark:bg-[#0f0f0f] dark:text-white dark:[--card:0_0%_10%] dark:[--primary:21_91%_54%] dark:[--border:0_0%_15%]", location.pathname === '/admin' ? "p-0" : "p-4")}>
               {children}
             </main>
           </div>
+          <Dialog open={emailPanelOpen} onOpenChange={setEmailPanelOpen}>
+            <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto p-0 [&>button]:z-10">
+              <DialogHeader className="px-5 pt-5">
+                <DialogTitle>Email Panel</DialogTitle>
+                <DialogDescription>Compose and send an email to all users or selected recipients.</DialogDescription>
+              </DialogHeader>
+              {emailPanelOpen && <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading email panel...</div>}><BulkEmailPanel /></Suspense>}
+            </DialogContent>
+          </Dialog>
         </div>
       ) : (
         <div className="hidden md:flex min-h-screen flex-col">
@@ -554,7 +716,7 @@ const Layout = ({ children }: LayoutProps) => {
 
               {/* Right: Theme, Notifications, Avatar, Sign out */}
               <div className="flex items-center gap-1 shrink-0">
-                <ThemeToggle variant="icon" />
+                {isAdmin ? <FlowerThemeToggle className="h-8 w-8" /> : <ThemeToggle variant="icon" />}
                 <div className="relative">
                   <Button variant="ghost" size="icon" onClick={() => { setNotifOpen(v => !v); setUnseen(0); }} aria-label="Notifications" className="relative">
                     <Bell className="h-5 w-5" />
@@ -646,10 +808,10 @@ const Layout = ({ children }: LayoutProps) => {
       )}
 
       {/* Mobile Layout */}
-      <div className="md:hidden">
+      <div className={isAdmin ? "lg:hidden" : "md:hidden"}>
         {/* Mobile Header */}
         <header className="bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/75 border-b sticky top-0 z-50">
-            <div className="flex items-center justify-between h-12 px-2">
+            <div className="flex h-14 items-center justify-between px-2">
               {/* Left: Bell + Avatar */}
               <div className="flex items-center gap-1">
                 <div className="relative">
@@ -713,16 +875,21 @@ const Layout = ({ children }: LayoutProps) => {
                 <div className="h-6 w-6 rounded-sm overflow-hidden bg-white">
                   <img src={logos} alt="logo" className="h-full w-full object-contain" />
                 </div>
-                <span className="font-bold text-xs tracking-tight text-foreground">publicgermany</span>
+                <span className="font-bold text-xs tracking-tight text-foreground">{isAdmin ? currentAdminPage?.label || 'Admin Dashboard' : 'publicgermany'}</span>
               </div>
 
               {/* Right: Theme + Sign Out */}
               <div className="flex items-center gap-0.5">
-                <ThemeToggle variant="icon" />
+                {isAdmin && (
+                  <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setEmailPanelOpen(true)} aria-label="Open Email Panel">
+                    <Mail className="h-4 w-4" />
+                  </Button>
+                )}
+                {isAdmin ? <FlowerThemeToggle className="h-11 w-11" /> : <ThemeToggle variant="icon" />}
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
+                  className="h-10 w-10"
                   onClick={async () => {
                     if (window.confirm('Sign out?')) {
                       await signOut();
@@ -737,7 +904,7 @@ const Layout = ({ children }: LayoutProps) => {
           </header>
 
         {/* Mobile Main Content */}
-        <main className="p-3 sm:p-4 max-w-full pb-[calc(env(safe-area-inset-bottom)+4.5rem)] overflow-x-hidden">
+        <main className={cn("max-w-full overflow-x-hidden bg-white p-3 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] text-slate-900 dark:bg-[#0f0f0f] dark:text-white sm:p-4", isAdmin && "min-h-[calc(100vh-3.5rem)] [--card:210_40%_98%] [--primary:21_91%_54%] [--border:220_14%_91%] dark:[--card:0_0%_10%] dark:[--primary:21_91%_54%] dark:[--border:0_0%_15%]")}>
           {children}
         </main>
         {isAdmin ? <AdminMobileBottomNav /> : isEditor ? <EditorMobileBottomNav /> : <StudentMobileBottomNav />}

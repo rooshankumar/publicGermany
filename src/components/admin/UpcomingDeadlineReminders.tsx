@@ -21,7 +21,7 @@ interface UpcomingReminder {
   type: 'opening' | 'closing';
 }
 
-const UpcomingDeadlineReminders = () => {
+const UpcomingDeadlineReminders = ({ compact = false }: { compact?: boolean }) => {
   const [reminders, setReminders] = useState<UpcomingReminder[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -111,6 +111,42 @@ const UpcomingDeadlineReminders = () => {
       return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch { return dateStr; }
   };
+
+  if (compact) {
+    return (
+      <div>
+        <div className="mb-2 flex items-center justify-end gap-2">
+          <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={fetchUpcomingReminders} disabled={loading}>
+            <RefreshCw className={`mr-1 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Button size="sm" className="h-7 px-2 text-xs" onClick={triggerReminders} disabled={sending}>
+            <Send className={`mr-1 h-3.5 w-3.5 ${sending ? 'animate-pulse' : ''}`} />
+            Send Now
+          </Button>
+        </div>
+        {loading ? (
+          <div className="py-6 text-center text-sm text-muted-foreground">Loading deadlines...</div>
+        ) : reminders.length === 0 ? (
+          <div className="py-6 text-center text-sm text-muted-foreground">No upcoming deadlines</div>
+        ) : (
+          <div className="divide-y divide-slate-200 dark:divide-white/10">
+            {reminders.slice(0, 6).map((reminder) => (
+              <div key={reminder.id} className="flex items-center justify-between gap-3 py-3 first:pt-1">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{reminder.full_name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{reminder.university_name} · {reminder.type === 'opening' ? 'Opens' : 'Closes'} {formatDate(reminder.date)}</p>
+                </div>
+                <Badge variant={reminder.days_until <= 1 ? 'destructive' : reminder.days_until <= 3 ? 'default' : 'secondary'} className="shrink-0 text-[10px]">
+                  {reminder.days_until <= 0 ? 'Overdue' : getDaysLabel(reminder.days_until)}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const ReminderRow = ({ reminder, detailed = false }: { reminder: UpcomingReminder; detailed?: boolean }) => (
     <div className="flex items-center justify-between p-2 border rounded-lg text-sm">

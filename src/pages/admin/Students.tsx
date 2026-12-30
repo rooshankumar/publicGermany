@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   Search, 
   Filter, 
@@ -42,12 +42,13 @@ function useDebouncedValue<T>(value: T, delay = 300) {
 }
 
 export default function Students() {
+  const location = useLocation();
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [filteredStudents, setFilteredStudents] = useState<StudentProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [docsOpen, setDocsOpen] = useState(false);
   const [docsForStudent, setDocsForStudent] = useState<{full_name?: string|null; documents: any[]} | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get('search') || '');
   const [apsFilter, setApsFilter] = useState('all');
   const [germanFilter, setGermanFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest'); // 'newest' or 'oldest'

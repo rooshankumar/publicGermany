@@ -266,7 +266,9 @@ export function toLines(value: unknown): string[] {
 
 function fmtMonthYear(dateStr?: string | number, lang?: CVLanguageCode): string {
   if (!dateStr) return "";
-  const d = new Date(String(dateStr));
+  const value = String(dateStr).trim();
+  if (/^\d{4}$/.test(value)) return value;
+  const d = new Date(value);
   if (isNaN(d.getTime())) return "";
   return d.toLocaleDateString(localeOf(lang), { month: "short", year: "numeric" });
 }

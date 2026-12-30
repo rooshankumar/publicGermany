@@ -6,9 +6,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Users, FileText, GraduationCap, CreditCard, TrendingUp, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import BulkEmailPanel from '@/components/admin/BulkEmailPanel';
 import UpcomingDeadlineReminders from '@/components/admin/UpcomingDeadlineReminders';
-import { PgLogoMark } from '@/components/PgLogo';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 
 interface RevenueRow { amount: number; date: string }
 
@@ -182,106 +182,117 @@ const AdminDashboard = () => {
 
   return (
     <Layout>
-      <div className="space-y-3">
-        <div className="german-stripe w-full" />
-        <div className="flex items-center justify-between gap-3 rounded-[12px] border border-pg-sep bg-pg-bg px-3 py-2">
-          <div className="flex items-center gap-2">
-            <PgLogoMark />
-            <div>
-              <h1 className="text-sm font-semibold text-pg-label tracking-tight">Admin Dashboard</h1>
-              <p className="text-[10px] text-pg-label3">Live overview of all platform activities</p>
-            </div>
-          </div>
-          <span className="hidden sm:inline text-[9px] uppercase tracking-[0.15em] text-pg-label3">Admin</span>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-          <Link to="/admin/students"><Card className="hover:shadow-md transition-shadow cursor-pointer"><CardContent className="py-2 px-2.5"><div className="flex items-center justify-between"><div><p className="text-[9px] text-muted-foreground font-medium">Students</p><p className="text-base font-bold">{stats.totalStudents}</p></div><Users className="h-3.5 w-3.5 text-primary" /></div></CardContent></Card></Link>
-          <Link to="/admin/requests"><Card className="hover:shadow-md transition-shadow cursor-pointer"><CardContent className="py-2 px-2.5"><div className="flex items-center justify-between"><div><p className="text-[9px] text-muted-foreground font-medium">Pending</p><p className="text-base font-bold">{stats.pendingRequests}</p></div><GraduationCap className="h-3.5 w-3.5 text-warning" /></div></CardContent></Card></Link>
-          <Card>
-            <CardContent className="py-2 px-2.5">
-              <div className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <p className="text-[9px] text-muted-foreground font-medium">Revenue</p>
-                  <Link to="/admin/payments"><p className="text-base font-bold text-success">₹{Math.round(shownRevenue).toLocaleString()}</p></Link>
-                </div>
-                <CreditCard className="h-3.5 w-3.5 text-success shrink-0" />
+      <div className="min-h-full bg-white text-slate-900 dark:bg-[#0f0f0f] dark:text-white">
+            <div className="space-y-4 p-3 sm:p-5 lg:p-8">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <Link to="/admin/students">
+                  <Card className="h-full border-slate-200 bg-[#f8fafc] transition-shadow hover:shadow-md dark:border-white/10 dark:bg-[#1a1a1a]">
+                    <CardContent className="flex items-center justify-between p-4">
+                      <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Students</p><p className="mt-1 text-xl font-semibold">{stats.totalStudents}</p></div>
+                      <Users className="h-5 w-5 text-[#f97316]" />
+                    </CardContent>
+                  </Card>
+                </Link>
+                <Link to="/admin/requests">
+                  <Card className="h-full border-slate-200 bg-[#f8fafc] transition-shadow hover:shadow-md dark:border-white/10 dark:bg-[#1a1a1a]">
+                    <CardContent className="flex items-center justify-between p-4">
+                      <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pending</p><p className="mt-1 text-xl font-semibold">{stats.pendingRequests}</p></div>
+                      <GraduationCap className="h-5 w-5 text-[#f97316]" />
+                    </CardContent>
+                  </Card>
+                </Link>
+                <Card className="h-full border-slate-200 bg-[#f8fafc] dark:border-white/10 dark:bg-[#1a1a1a]">
+                  <CardContent className="p-3.5">
+                    <div className="flex items-center justify-between">
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Revenue</p>
+                        <Link to="/admin/payments"><p className="mt-1 truncate text-lg font-semibold text-[#f97316]">₹{Math.round(shownRevenue).toLocaleString()}</p></Link>
+                      </div>
+                      <CreditCard className="h-5 w-5 shrink-0 text-[#f97316]" />
+                    </div>
+                    <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">₹{Math.round(stats.pendingAmount).toLocaleString()} pending</p>
+                    <div className="mt-2 flex gap-1.5">
+                      <select aria-label="Bucket size" className="h-6 min-w-0 rounded border border-slate-200 bg-white px-1 text-[10px] dark:border-white/10 dark:bg-[#0f0f0f]" value={bucketSize} onChange={(event) => { setBucketSize(Number(event.target.value) as 4 | 6); setPeriodKey('all'); }}>
+                        <option value={4}>4-month</option><option value={6}>6-month</option>
+                      </select>
+                      <select aria-label="Revenue period" className="h-6 min-w-0 flex-1 rounded border border-slate-200 bg-white px-1 text-[10px] dark:border-white/10 dark:bg-[#0f0f0f]" value={periodKey} onChange={(event) => setPeriodKey(event.target.value)}>
+                        <option value="all">All time</option>
+                        {periods.map((period) => <option key={period.label} value={period.label}>{period.label}</option>)}
+                      </select>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="h-full border-slate-200 bg-[#f8fafc] dark:border-white/10 dark:bg-[#1a1a1a]">
+                  <CardContent className="flex items-center justify-between p-4">
+                    <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Docs Pending</p><p className="mt-1 text-xl font-semibold">{stats.pendingDocuments}</p></div>
+                    <FileText className="h-5 w-5 text-[#f97316]" />
+                  </CardContent>
+                </Card>
               </div>
-              <p className="text-[9px] text-warning mt-0.5">₹{Math.round(stats.pendingAmount).toLocaleString()} pending ({stats.pendingPayments})</p>
-              <div className="flex items-center gap-1 mt-1">
-                <select
-                  aria-label="Bucket size"
-                  className="h-5 rounded border border-border bg-background text-[9px] px-1"
-                  value={bucketSize}
-                  onChange={(e) => { setBucketSize(Number(e.target.value) as 4 | 6); setPeriodKey('all'); }}
-                >
-                  <option value={4}>4-month</option>
-                  <option value={6}>6-month</option>
-                </select>
-                <select
-                  aria-label="Revenue period"
-                  className="h-5 flex-1 min-w-0 rounded border border-border bg-background text-[9px] px-1"
-                  value={periodKey}
-                  onChange={(e) => setPeriodKey(e.target.value)}
-                >
-                  <option value="all">All time</option>
-                  {periods.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
-                </select>
-              </div>
-            </CardContent>
-          </Card>
 
-          <Card><CardContent className="py-2 px-2.5"><div className="flex items-center justify-between"><div><p className="text-[9px] text-muted-foreground font-medium">Docs Pending</p><p className="text-base font-bold">{stats.pendingDocuments}</p></div><FileText className="h-3.5 w-3.5 text-primary" /></div></CardContent></Card>
-        </div>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+                <Card className="border-slate-200 bg-[#f8fafc] dark:border-white/10 dark:bg-[#1a1a1a]">
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="mb-4 flex items-center gap-2">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/10"><AlertCircle className="h-4 w-4 text-[#f97316]" /></div>
+                      <div><h2 className="text-sm font-semibold">Action Needed</h2><p className="text-xs text-slate-500 dark:text-slate-400">Time-sensitive work and updates</p></div>
+                    </div>
+                    <Tabs defaultValue="applications">
+                      <TabsList className="grid h-9 w-full grid-cols-3 bg-slate-200/70 dark:bg-white/5">
+                        <TabsTrigger value="applications" className="px-1 text-xs">Applications</TabsTrigger>
+                        <TabsTrigger value="payments" className="px-1 text-xs">Payments</TabsTrigger>
+                        <TabsTrigger value="deadlines" className="px-1 text-xs">Deadlines</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="applications" className="mt-3">
+                        {stats.urgentTasks.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No urgent applications</p> : (
+                          <div className="divide-y divide-slate-200 dark:divide-white/10">
+                            {stats.urgentTasks.slice(0, 5).map((app: any) => {
+                              const daysLeft = getDaysUntilDeadline(app.application_end_date);
+                              return <div key={app.id} className="flex items-center justify-between gap-3 py-3 first:pt-1">
+                                <div className="min-w-0"><p className="truncate text-sm font-medium">{app.university_name}</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">{app.profiles?.full_name || 'Unknown'}</p></div>
+                                <Badge variant={daysLeft < 0 ? 'destructive' : daysLeft <= 3 ? 'secondary' : 'outline'} className="shrink-0 text-[10px]">{daysLeft < 0 ? 'Overdue' : daysLeft === 0 ? 'Today' : `${daysLeft}d left`}</Badge>
+                              </div>;
+                            })}
+                          </div>
+                        )}
+                      </TabsContent>
+                      <TabsContent value="payments" className="mt-3">
+                        {stats.recentPayments.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No recent payments</p> : (
+                          <div className="divide-y divide-slate-200 dark:divide-white/10">
+                            {stats.recentPayments.slice(0, 5).map((payment: any) => (
+                              <div key={payment.id} className="flex items-center justify-between gap-3 py-3 first:pt-1">
+                                <div className="flex min-w-0 items-center gap-2"><SIC status={payment.type === 'commission' ? 'commission' : payment.status} /><div className="min-w-0"><p className="truncate text-sm font-medium">₹{payment.amount?.toLocaleString()} {payment.type === 'commission' && <span className="text-xs font-normal text-purple-500">commission</span>}</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">{payment.type === 'commission' ? payment.full_name : new Date(payment.created_at).toLocaleDateString()}</p></div></div>
+                                <Badge variant={payment.status === 'received' ? 'default' : payment.type === 'commission' ? 'secondary' : 'outline'} className="shrink-0 text-[10px]">{payment.type === 'commission' ? 'Commission' : payment.status === 'received' ? 'Verified' : payment.status}</Badge>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </TabsContent>
+                      <TabsContent value="deadlines" className="mt-3"><UpcomingDeadlineReminders compact /></TabsContent>
+                    </Tabs>
+                  </CardContent>
+                </Card>
 
-        <UpcomingDeadlineReminders />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <Card><CardContent className="p-3 space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold"><TrendingUp className="h-3.5 w-3.5" /> Recent Payments</div>
-            {stats.recentPayments.length === 0 ? <p className="text-center text-muted-foreground py-3 text-[11px]">No payments yet</p> : stats.recentPayments.map((p: any) => (
-              <div key={p.id} className="flex items-center justify-between p-1.5 border rounded text-[11px]">
-                <div className="flex items-center gap-2 min-w-0">
-                  <SIC status={p.type === 'commission' ? 'commission' : p.status} />
-                  <div className="min-w-0">
-                    {p.type === 'commission' ? (
-                      <>
-                        <p className="font-medium text-[11px]">₹{p.amount?.toLocaleString()} <span className="text-[9px] text-purple-500 font-normal">commission</span></p>
-                        <p className="text-[9px] text-muted-foreground truncate">{p.full_name} · {p.full_fees}</p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-medium text-[11px]">₹{p.amount?.toLocaleString()}</p>
-                        <p className="text-[10px] text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</p>
-                      </>
+                <Card className="border-slate-200 bg-[#f8fafc] dark:border-white/10 dark:bg-[#1a1a1a]">
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/10"><Users className="h-4 w-4 text-[#f97316]" /></div><div><h2 className="text-sm font-semibold">Recent Students</h2><p className="text-xs text-slate-500 dark:text-slate-400">Latest sign-ups</p></div></div>
+                      <Link to="/admin/students" className="text-xs font-medium text-[#f97316] hover:underline">View all</Link>
+                    </div>
+                    {stats.recentStudents.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No recent students</p> : (
+                      <div className="divide-y divide-slate-200 dark:divide-white/10">
+                        {stats.recentStudents.map((student: any) => (
+                          <Link key={student.id} to={`/admin/students/${student.id}`} className="flex items-center justify-between gap-3 py-3 first:pt-1 hover:opacity-80">
+                            <div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500/10"><Users className="h-4 w-4 text-[#f97316]" /></div><div className="min-w-0"><p className="truncate text-sm font-medium">{student.full_name || 'Unknown'}</p><p className="text-xs text-slate-500 dark:text-slate-400">{new Date(student.created_at).toLocaleDateString()}</p></div></div>
+                            <Badge variant="outline" className="shrink-0 text-[10px]">New</Badge>
+                          </Link>
+                        ))}
+                      </div>
                     )}
-                  </div>
-                </div>
-                <Badge variant={p.status === 'received' ? 'default' : p.type === 'commission' ? 'secondary' : p.status === 'pending' ? 'secondary' : 'destructive'} 
-                  className={`text-[9px] px-1.5 py-0 ${p.type === 'commission' ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300' : ''}`}>
-                  {p.type === 'commission' ? 'Commission' : p.status}
-                </Badge>
+                  </CardContent>
+                </Card>
               </div>
-            ))}
-          </CardContent></Card>
-
-          <Card><CardContent className="p-3 space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold"><AlertCircle className="h-3.5 w-3.5 text-destructive" /> Urgent Applications</div>
-            {stats.urgentTasks.length === 0 ? <p className="text-center text-muted-foreground py-3 text-[11px]">No urgent applications</p> : stats.urgentTasks.slice(0, 5).map((app: any) => {
-              const daysLeft = getDaysUntilDeadline(app.application_end_date);
-              return <div key={app.id} className="flex items-center justify-between p-1.5 border rounded text-[11px]"><div><p className="font-medium text-[11px]">{app.university_name}</p><p className="text-[10px] text-muted-foreground">{app.profiles?.full_name || 'Unknown'}</p></div><Badge variant={daysLeft <= 3 ? 'destructive' : 'secondary'} className="text-[9px] px-1.5 py-0">{daysLeft > 0 ? `${daysLeft}d` : 'Overdue'}</Badge></div>;
-            })}
-          </CardContent></Card>
-        </div>
-
-        <Card><CardContent className="p-3 space-y-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold"><Users className="h-3.5 w-3.5" /> Recent Students</div>
-          {stats.recentStudents.length === 0 ? <p className="text-center text-muted-foreground py-3 text-[11px]">No recent students</p> : stats.recentStudents.map((s: any) => (
-            <Link key={s.id} to={`/admin/students/${s.id}`}><div className="flex items-center justify-between p-1.5 border rounded hover:bg-muted/30 transition-colors"><div className="flex items-center gap-2"><div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center"><Users className="h-3 w-3 text-primary" /></div><div><p className="font-medium text-[11px]">{s.full_name || 'Unknown'}</p><p className="text-[10px] text-muted-foreground">{new Date(s.created_at).toLocaleDateString()}</p></div></div><Badge variant="outline" className="text-[9px]">New</Badge></div></Link>
-          ))}
-        </CardContent></Card>
-
-        <BulkEmailPanel />
+            </div>
       </div>
     </Layout>
   );
