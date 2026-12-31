@@ -9,7 +9,7 @@ describe('CV date formatting', () => {
       { full_name: 'Test Student' },
       [{ degree_title: 'Bachelor', institution: 'Test University', start_date: '2020', end_date: '2023' }],
       [{ job_title: 'Analyst', organisation: 'Test Company', start_date: 'Jun 2024', end_date: '2025' }],
-    ] as const;
+    ];
 
     for (const builder of [buildCVHtml, buildPdfCVHtml]) {
       const html = builder(...data);

@@ -12,7 +12,10 @@ import { useToast } from '@/hooks/use-toast';
 import { PROFILE_CHECK_QUESTIONS } from '@/lib/profileCheckQuestions';
 import { Trash2 } from 'lucide-react';
 
-type LeadRow = Database['public']['Tables']['contact_submissions']['Row'];
+type LeadRow = Database['public']['Tables']['contact_submissions']['Row'] & {
+  admin_notes: string | null;
+  call_outcome: string | null;
+};
 
 const STATUSES = [
   'New',
@@ -51,7 +54,7 @@ export default function AdminLeads() {
     if (error) {
       toast({ title: 'Could not load leads', description: error.message, variant: 'destructive' });
     } else {
-      setLeads(data || []);
+      setLeads((data || []) as LeadRow[]);
     }
     setLoading(false);
   }, [toast]);
@@ -222,6 +225,11 @@ export default function AdminLeads() {
           <div className="divide-y rounded-lg border">
             {filtered.map((lead) => {
               const followupDue = lead.next_followup_at && new Date(lead.next_followup_at).getTime() <= Date.now();
+              const profileCheckAnswers = lead.profile_check_answers
+                && typeof lead.profile_check_answers === 'object'
+                && !Array.isArray(lead.profile_check_answers)
+                ? lead.profile_check_answers
+                : null;
               return (
                 <div key={lead.id} className="space-y-2 p-3">
                   <div className="flex items-start justify-between gap-2">
@@ -262,10 +270,7 @@ export default function AdminLeads() {
                         <section className="space-y-2">
                           <h3 className="text-xs font-semibold">Profile check answers</h3>
                           {PROFILE_CHECK_QUESTIONS.map((question, index) => {
-                            const answers = lead.profile_check_answers;
-                            const answer = answers && typeof answers === 'object' && !Array.isArray(answers)
-                              ? answers[`q${index + 1}`]
-                              : null;
+                            const answer = profileCheckAnswers?.[`q${index + 1}`];
                             return (
                               <div key={question.prompt} className="rounded-lg border bg-background p-3">
                                 <p className="text-xs font-medium text-muted-foreground">{question.prompt}</p>
@@ -273,10 +278,10 @@ export default function AdminLeads() {
                               </div>
                             );
                           })}
-                          {answers && typeof answers === 'object' && !Array.isArray(answers) && typeof answers.german_grade === 'string' && (
+                          {typeof profileCheckAnswers?.german_grade === 'string' && (
                             <div className="rounded-lg border bg-background p-3">
                               <p className="text-xs font-medium text-muted-foreground">German grade estimate</p>
-                              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{answers.german_grade}</p>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{profileCheckAnswers.german_grade}</p>
                             </div>
                           )}
                         </section>
