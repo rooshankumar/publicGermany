@@ -1,51 +1,37 @@
-# publicgermany - Study in Germany Platform
+# Public Germany
 
-Complete redesign implemented with all improvements from the checklist:
+Public Germany helps students from India plan their next steps toward studying at public universities in Germany. The platform combines practical guidance with tools to organize a student's profile, documents, applications, and progress.
 
-## ✅ Completed Improvements
+## Who it is for
 
-### 1. Dashboard Overhaul
-- **Modern Hero Header** with gradient background and progress indicator
-- **Next Action Cards** showing priority tasks with smart recommendations
-- **Module Progress Grid** with visual completion indicators and green success states
-- **Responsive Design** with mobile-first approach and desktop optimization
+- Students finishing school and exploring Studienkolleg or direct Bachelor's routes
+- Bachelor's graduates planning a Master's in Germany
+- Students who want clearer guidance on eligibility, university choices, APS, applications, and visa preparation
 
-### 2. Navigation & UI
-- **New Logo** generated and integrated
-- **Mobile Navigation** with slide-out menu and touch-friendly interface
-- **Desktop Sidebar** with enhanced user profile section and modern icons
-- **Consistent Visual Hierarchy** with proper spacing and typography
+## What it helps students do
 
-### 3. Auto-Save & Profile
-- **Working Auto-Save** with 3-second delay and visual feedback indicators
-- **Dynamic APS Pathways** with automatic pathway detection
-- **Form Validation** with real-time error handling
-- **Progress Tracking** for profile completion
+- Start with a free profile check and understand possible next steps
+- Explore study pathways and shortlist suitable universities and programs
+- Organize application documents, deadlines, and progress in one place
+- Prepare application materials such as a CV and statement of purpose
+- Find guidance and resources for APS and visa preparation
 
-### 4. Advanced Features
-- **Document Upload System** with drag-and-drop interface
-- **Progress Tracking** with weighted calculations and visual indicators
-- **Smart Recommendations** based on user progress and pathway
-- **Modern Loading States** with skeleton animations
+Guidance and application support depend on the service selected. Students keep control of their own email and university portal accounts. Admission and visa decisions are made by universities and authorities; outcomes are not guaranteed.
 
-### 5. Design System
-- **Success-Focused Colors** with emerald green for completed tasks
-- **Professional Gradients** and shadow system
-- **Modern Typography** with consistent spacing
-- **Accessibility** compliant design (WCAG standards)
+## Student reviews and outcomes
 
-## 🎨 Key Visual Improvements
-- Green checkmarks and success indicators for completed tasks
-- Modern card layouts with hover effects and animations
-- Responsive grid system for optimal viewing on all devices
-- Professional gradient backgrounds and shadow effects
-- Enhanced loading states with shimmer animations
+Read student-submitted reviews and shared outcomes on the [Public Germany website](https://publicgermany.vercel.app/reviews/all). University names and achievements are shown when included in a published review.
 
-## 🔧 Technical Implementation
-- TypeScript with full type safety
-- React 18 with modern hooks and patterns
-- Tailwind CSS with custom design tokens
-- Supabase integration for real-time data
-- Component-based architecture for maintainability
+## Follow Public Germany
 
-The platform now provides a modern, intuitive, and comprehensive experience for students planning to study in Germany.
+- [Website](https://publicgermany.vercel.app)
+- [Instagram](https://www.instagram.com/publicgermany/)
+- [YouTube](https://www.youtube.com/@publicgermany)
+- [Telegram](https://t.me/publicgermany)
+- [WhatsApp](https://wa.me/917320867522)
+- [WhatsApp community](https://chat.whatsapp.com/HK3gSiuMuzNJtuQLgD24nx?s=cl&p=a&ilr=1)
+- [Email](mailto:publicgermany@outlook.com)
+
+## Project
+
+This repository contains the Public Germany web platform, built with React, TypeScript, Vite, Tailwind CSS, and Supabase.
