@@ -230,6 +230,15 @@ export default function AdminLeads() {
                 && !Array.isArray(lead.profile_check_answers)
                 ? lead.profile_check_answers
                 : null;
+              const profileCheckResponses = Array.isArray(profileCheckAnswers?.responses)
+                ? profileCheckAnswers.responses.map((response) => {
+                    if (typeof response !== 'object' || response === null || Array.isArray(response)) return null;
+                    const row = response as Record<string, unknown>;
+                    return typeof row.label === 'string' && typeof row.answer === 'string'
+                      ? { label: row.label, answer: row.answer }
+                      : null;
+                  }).filter((response): response is { label: string; answer: string } => response !== null)
+                : [];
               return (
                 <div key={lead.id} className="space-y-2 p-3">
                   <div className="flex items-start justify-between gap-2">
@@ -269,15 +278,25 @@ export default function AdminLeads() {
                       {lead.inquiry_type === 'free_profile_check' && (
                         <section className="space-y-2">
                           <h3 className="text-xs font-semibold">Profile check answers</h3>
-                          {PROFILE_CHECK_QUESTIONS.map((question, index) => {
-                            const answer = profileCheckAnswers?.[`q${index + 1}`];
-                            return (
-                              <div key={question.prompt} className="rounded-lg border bg-background p-3">
-                                <p className="text-xs font-medium text-muted-foreground">{question.prompt}</p>
-                                <p className="mt-1 whitespace-pre-wrap break-words text-sm">{typeof answer === 'string' && answer.trim() ? answer : 'Not provided'}</p>
-                              </div>
-                            );
-                          })}
+                          {typeof profileCheckAnswers?.track === 'string' && (
+                            <Badge variant="outline">{profileCheckAnswers.track}</Badge>
+                          )}
+                          {profileCheckResponses.length > 0
+                            ? profileCheckResponses.map((response, index) => (
+                                <div key={`${response.label}-${index}`} className="rounded-lg border bg-background p-3">
+                                  <p className="text-xs font-medium text-muted-foreground">{response.label}</p>
+                                  <p className="mt-1 whitespace-pre-wrap break-words text-sm">{response.answer || 'Not provided'}</p>
+                                </div>
+                              ))
+                            : PROFILE_CHECK_QUESTIONS.map((question, index) => {
+                                const answer = profileCheckAnswers?.[`q${index + 1}`];
+                                return (
+                                  <div key={question.prompt} className="rounded-lg border bg-background p-3">
+                                    <p className="text-xs font-medium text-muted-foreground">{question.prompt}</p>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-sm">{typeof answer === 'string' && answer.trim() ? answer : 'Not provided'}</p>
+                                  </div>
+                                );
+                              })}
                           {typeof profileCheckAnswers?.german_grade === 'string' && (
                             <div className="rounded-lg border bg-background p-3">
                               <p className="text-xs font-medium text-muted-foreground">German grade estimate</p>

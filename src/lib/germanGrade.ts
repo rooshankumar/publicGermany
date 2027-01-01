@@ -52,6 +52,19 @@ export function calculateModifiedBavarianGrade(
   return Math.trunc((germanGrade + Number.EPSILON) * 10) / 10;
 }
 
+export function calculateDirectBachelorGermanGrade(
+  class12GradeAnswer: string,
+  class12PassingGradeAnswer: string,
+  firstYearGradeAnswer: string,
+  firstYearPassingGradeAnswer: string,
+): number | null {
+  const class12Grade = calculateModifiedBavarianGrade(class12GradeAnswer, class12PassingGradeAnswer);
+  const firstYearGrade = calculateModifiedBavarianGrade(firstYearGradeAnswer, firstYearPassingGradeAnswer);
+  if (class12Grade === null || firstYearGrade === null) return null;
+
+  return Math.trunc((((class12Grade + firstYearGrade) / 2) + Number.EPSILON) * 10) / 10;
+}
+
 export function formatGermanGradeEstimate(grade: number | null): string {
   return grade === null
     ? 'German grade estimate: Could not calculate; please check the grade scale and minimum passing grade.'

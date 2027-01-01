@@ -4,6 +4,8 @@ export const WHATSAPP_PREFILL =
 export const WHATSAPP_GROUP_INVITE =
   'https://chat.whatsapp.com/HK3gSiuMuzNJtuQLgD24nx?s=cl&p=a&ilr=1';
 
+export const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/publicgermany';
+
 const personalizeMessage = (text: string) => {
   const message = text.trim();
   if (/^hey\s+roshn\b/i.test(message)) return message;

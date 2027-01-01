@@ -4,3 +4,4 @@
 - [x] Validate the public pages in the preview.
 - [ ] Set every service package advance to ₹5,000 across public and student-facing views.
 - [ ] Resolve the PWA runtime error in the development preview.
+- [ ] Add Master’s and Bachelor’s / Studienkolleg profile-check tracks with GPA estimates and lead details.

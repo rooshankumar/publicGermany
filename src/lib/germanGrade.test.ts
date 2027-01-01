@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calculateModifiedBavarianGrade, formatGermanGradeEstimate } from './germanGrade';
+import { calculateDirectBachelorGermanGrade, calculateModifiedBavarianGrade, formatGermanGradeEstimate } from './germanGrade';
 
 describe('Modified Bavarian German grade conversion', () => {
   it('converts a CGPA on a 10-point scale using the entered pass grade', () => {
@@ -22,5 +22,13 @@ describe('Modified Bavarian German grade conversion', () => {
     assert.equal(calculateModifiedBavarianGrade('pending', '5'), null);
     assert.equal(calculateModifiedBavarianGrade('8/10', '10'), null);
     assert.equal(calculateModifiedBavarianGrade('11/10', '5'), null);
+  });
+
+  it('weights the 12th and first-year German grades equally for Direct Bachelor’s', () => {
+    assert.equal(calculateDirectBachelorGermanGrade('70%', '40%', '6.0/10', '5 CGPA'), 2.9);
+  });
+
+  it('requires both component grades for the Direct Bachelor’s estimate', () => {
+    assert.equal(calculateDirectBachelorGermanGrade('70%', '40%', '', '5 CGPA'), null);
   });
 });
