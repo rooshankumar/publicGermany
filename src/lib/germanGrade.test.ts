@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calculateModifiedBavarianGrade, formatGermanGradeEstimate } from './germanGrade';
+import {
+  calculateModifiedBavarianGrade,
+  calculateWeightedGermanGrade,
+  formatGermanGradeEstimate,
+} from './germanGrade';
 
 describe('Modified Bavarian German grade conversion', () => {
   it('converts a CGPA on a 10-point scale using the entered pass grade', () => {
@@ -16,6 +20,13 @@ describe('Modified Bavarian German grade conversion', () => {
   it('truncates to one decimal without rounding', () => {
     assert.equal(calculateModifiedBavarianGrade('6.666666666666667/10', '2'), 2.2);
     assert.match(formatGermanGradeEstimate(2.2), /2\.2/);
+  });
+
+  it('calculates the 50/50 Bachelor grade only when both estimates are available', () => {
+    const twelfthGrade = calculateModifiedBavarianGrade('84%', '33%');
+    const firstYearGrade = calculateModifiedBavarianGrade('7.8/10', '5 CGPA');
+    assert.equal(calculateWeightedGermanGrade(twelfthGrade, firstYearGrade), 2);
+    assert.equal(calculateWeightedGermanGrade(twelfthGrade, null), null);
   });
 
   it('does not calculate when the score or grading scale is invalid', () => {

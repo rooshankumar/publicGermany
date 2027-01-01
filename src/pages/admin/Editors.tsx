@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -63,6 +64,7 @@ const PERMISSION_LABELS: Record<string, string> = {
 };
 
 export default function Editors() {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [editors, setEditors] = useState<EditorProfile[]>([]);
   const [allStudents, setAllStudents] = useState<StudentProfile[]>([]);
@@ -226,13 +228,13 @@ export default function Editors() {
 
               return (
                 <div key={editor.user_id} className="border-b last:border-b-0">
-                  {/* Editor header row */}
-                  <button
-                    type="button"
-                    onClick={() => setExpandedEditor(isExpanded ? null : editor.user_id)}
-                    className="grid grid-cols-[1fr_1.2fr_0.8fr_0.9fr_32px] gap-3 w-full items-center px-4 py-3 hover:bg-muted/30 transition-colors text-left"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="grid grid-cols-[1fr_1.2fr_0.8fr_0.9fr_32px] gap-3 w-full items-center px-4 py-3 hover:bg-muted/30 transition-colors">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedEditor(isExpanded ? null : editor.user_id)}
+                      className="flex items-center gap-2.5 min-w-0 text-left"
+                    >
                       <Avatar className="h-8 w-8 shrink-0">
                         <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
                           {editor.full_name?.charAt(0)?.toUpperCase() || 'E'}
@@ -242,7 +244,7 @@ export default function Editors() {
                         <p className="text-sm font-medium text-card-foreground truncate">{editor.full_name || 'Editor'}</p>
                         <p className="text-[11px] text-muted-foreground/70">Editor</p>
                       </div>
-                    </div>
+                    </button>
                     <div className="flex items-center gap-2">
                       <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="text-sm font-medium text-card-foreground">{perms.length}</span>
@@ -255,16 +257,24 @@ export default function Editors() {
                     </div>
                     <div className="flex items-center gap-1">
                       <button
-                        onClick={e => { e.stopPropagation(); window.location.assign(`/admin/editors/${editor.user_id}`); }}
+                        type="button"
+                        onClick={() => navigate(`/admin/editors/${editor.user_id}`)}
                         className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/30 transition-colors"
                       >
                         Profile <ArrowRight className="h-3 w-3" />
                       </button>
                     </div>
                     <div className="flex justify-center">
-                      <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                      <button
+                        type="button"
+                        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${editor.full_name || 'editor'}`}
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedEditor(isExpanded ? null : editor.user_id)}
+                      >
+                        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                      </button>
                     </div>
-                  </button>
+                  </div>
 
                   {/* Expanded content */}
                   {isExpanded && (

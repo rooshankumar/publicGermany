@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { PROFILE_CHECK_QUESTIONS } from '@/lib/profileCheckQuestions';
+import { readSavedProfileCheckDetails } from '@/lib/profileCheckTracks';
 import { Trash2 } from 'lucide-react';
 
 type LeadRow = Database['public']['Tables']['contact_submissions']['Row'];
@@ -222,6 +222,9 @@ export default function AdminLeads() {
           <div className="divide-y rounded-lg border">
             {filtered.map((lead) => {
               const followupDue = lead.next_followup_at && new Date(lead.next_followup_at).getTime() <= Date.now();
+              const profileCheckDetails = lead.inquiry_type === 'free_profile_check'
+                ? readSavedProfileCheckDetails(lead.profile_check_answers)
+                : null;
               return (
                 <div key={lead.id} className="space-y-2 p-3">
                   <div className="flex items-start justify-between gap-2">
@@ -258,25 +261,29 @@ export default function AdminLeads() {
                         {lead.utm_medium && <div><dt className="text-muted-foreground">UTM medium</dt><dd className="break-words font-medium">{lead.utm_medium}</dd></div>}
                         {lead.utm_campaign && <div><dt className="text-muted-foreground">UTM campaign</dt><dd className="break-words font-medium">{lead.utm_campaign}</dd></div>}
                       </dl>
-                      {lead.inquiry_type === 'free_profile_check' && (
+                      {profileCheckDetails && (
                         <section className="space-y-2">
                           <h3 className="text-xs font-semibold">Profile check answers</h3>
-                          {PROFILE_CHECK_QUESTIONS.map((question, index) => {
-                            const answers = lead.profile_check_answers;
-                            const answer = answers && typeof answers === 'object' && !Array.isArray(answers)
-                              ? answers[`q${index + 1}`]
-                              : null;
-                            return (
-                              <div key={question.prompt} className="rounded-lg border bg-background p-3">
-                                <p className="text-xs font-medium text-muted-foreground">{question.prompt}</p>
-                                <p className="mt-1 whitespace-pre-wrap break-words text-sm">{typeof answer === 'string' && answer.trim() ? answer : 'Not provided'}</p>
-                              </div>
-                            );
-                          })}
-                          {answers && typeof answers === 'object' && !Array.isArray(answers) && typeof answers.german_grade === 'string' && (
+                          <div className="rounded-lg border bg-background p-3">
+                            <p className="text-xs font-medium text-muted-foreground">Study track</p>
+                            <p className="mt-1 text-sm">{profileCheckDetails.trackLabel}</p>
+                            {profileCheckDetails.pathwayLabel && (
+                              <>
+                                <p className="mt-2 text-xs font-medium text-muted-foreground">Pathway</p>
+                                <p className="mt-1 text-sm">{profileCheckDetails.pathwayLabel}</p>
+                              </>
+                            )}
+                          </div>
+                          {profileCheckDetails.answers.map(({ prompt, answer }) => (
+                            <div key={prompt} className="rounded-lg border bg-background p-3">
+                              <p className="text-xs font-medium text-muted-foreground">{prompt}</p>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{answer.trim() || 'Not provided'}</p>
+                            </div>
+                          ))}
+                          {profileCheckDetails.germanGrade && (
                             <div className="rounded-lg border bg-background p-3">
                               <p className="text-xs font-medium text-muted-foreground">German grade estimate</p>
-                              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{answers.german_grade}</p>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{profileCheckDetails.germanGrade}</p>
                             </div>
                           )}
                         </section>

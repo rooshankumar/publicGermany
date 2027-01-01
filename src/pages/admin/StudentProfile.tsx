@@ -578,6 +578,19 @@ export default function StudentProfile() {
     }
   };
 
+  if (!studentId) {
+    return (
+      <Layout>
+        <div className="text-center space-y-3">
+          <h1 className="text-2xl font-bold">No Student Selected</h1>
+          <Link to="/admin/students" className="text-primary hover:underline">
+            Back to Students
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
+
   if (loading) {
     return (
       <Layout>

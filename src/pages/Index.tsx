@@ -182,7 +182,7 @@ const Hero: React.FC = () => {
               className="h-full w-full object-cover object-[50%_26%]"
               src="/kia-homepage.png"
               alt="Kia, in a close portrait on a German university campus"
-              fetchPriority="high"
+              loading="eager"
             />
           </a>
           <div className="absolute bottom-[3%] right-[0%] rounded-full border border-pg-sep bg-pg-bg px-3 py-2 text-[11px] font-semibold text-pg-label shadow-lg sm:px-4 sm:text-sm">

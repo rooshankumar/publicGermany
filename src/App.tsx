@@ -250,7 +250,7 @@ const AppRoutes = () => {
             <StudentPayments />
           </ProtectedRoute>
         } />
-        <Route path="/admin/student-profile" element={
+        <Route path="/admin/student-profile/:studentId?" element={
           <ProtectedRoute requiredRole="admin">
             <StudentProfile />
           </ProtectedRoute>

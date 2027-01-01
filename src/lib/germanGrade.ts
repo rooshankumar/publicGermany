@@ -57,3 +57,8 @@ export function formatGermanGradeEstimate(grade: number | null): string {
     ? 'German grade estimate: Could not calculate; please check the grade scale and minimum passing grade.'
     : `German grade estimate: ${grade.toFixed(1)} (Modified Bavarian Formula; truncated to one decimal).`;
 }
+
+export function calculateWeightedGermanGrade(firstGrade: number | null, secondGrade: number | null): number | null {
+  if (firstGrade === null || secondGrade === null) return null;
+  return Math.trunc(((firstGrade + secondGrade) / 2 + Number.EPSILON) * 10) / 10;
+}

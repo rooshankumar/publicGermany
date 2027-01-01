@@ -10,7 +10,7 @@ import PublicFooter from '@/components/PublicFooter';
 const Contact: React.FC = () => {
   useEffect(() => {
     document.title = 'Contact | Public Germany';
-    document.querySelector('meta[name="description"]')?.setAttribute('content', 'Get a free Germany profile check. Contact hours, 24-hour reply promise and WhatsApp support.');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', 'Contact Public Germany with questions about admissions, visa documents, or our services. Reply within 24 hours.');
   }, []);
   return (
   <div className="min-h-screen bg-pg-bg text-pg-label">
