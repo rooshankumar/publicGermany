@@ -181,19 +181,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function readSavedProfileCheckDetails(value: unknown): SavedProfileCheckDetails {
   const saved = isRecord(value) ? value : {};
-  const track: ProfileCheckTrack = saved.track === 'bachelors' ? 'bachelors' : 'masters';
-  const pathway: ProfileCheckPathway =
-    saved.pathway === 'direct-bachelors' ? 'direct-bachelors' : 'studienkolleg';
-  const questions = saved.track === 'bachelors'
+  const isBachelorsTrack = saved.track === 'bachelors'
+    || saved.track === 'bachelor'
+    || (typeof saved.track === 'string' && saved.track.toLowerCase().includes('bachelor'));
+  const track: ProfileCheckTrack = isBachelorsTrack ? 'bachelors' : 'masters';
+  const pathway: ProfileCheckPathway = saved.pathway === 'direct-bachelors'
+    || (typeof saved.pathway === 'string' && saved.pathway.toLowerCase().includes('direct'))
+    ? 'direct-bachelors'
+    : 'studienkolleg';
+  const questions = saved.track === 'bachelors' || saved.track === 'masters' || isBachelorsTrack
     ? getProfileCheckQuestions(track, pathway)
-    : saved.track === 'masters'
-      ? getProfileCheckQuestions(track, pathway)
-      : PROFILE_CHECK_QUESTIONS.map(({ prompt }, index) => ({
-          key: `q${index + 1}`,
-          prompt,
-        }));
+    : PROFILE_CHECK_QUESTIONS.map(({ prompt }, index) => ({ key: `q${index + 1}`, prompt }));
   const answerValues = isRecord(saved.answers) ? saved.answers : saved;
-  const answers = questions.map(({ key, prompt }, index) => {
+  const savedResponses = Array.isArray(saved.responses)
+    ? saved.responses.flatMap((response) => {
+        if (!isRecord(response) || typeof response.label !== 'string' || typeof response.answer !== 'string') {
+          return [];
+        }
+        return [{ prompt: response.label, answer: response.answer }];
+      })
+    : [];
+  const answers = savedResponses.length > 0
+    ? savedResponses
+    : questions.map(({ key, prompt }, index) => {
     const stored = answerValues[key] ?? saved[`q${index + 1}`];
     if (typeof stored !== 'string') return { prompt, answer: '' };
     const legacyPrompt = PROFILE_CHECK_QUESTIONS[index]?.prompt;
@@ -202,11 +212,15 @@ export function readSavedProfileCheckDetails(value: unknown): SavedProfileCheckD
       ? stored.slice(legacyPrefix.length)
       : stored;
     return { prompt, answer };
-  });
+    });
 
   return {
     trackLabel: PROFILE_CHECK_TRACK_LABELS[track],
-    pathwayLabel: saved.track === 'bachelors' ? PROFILE_CHECK_PATHWAY_LABELS[pathway] : null,
+    pathwayLabel: isBachelorsTrack
+      ? typeof saved.pathway === 'string' && !['direct-bachelors', 'studienkolleg'].includes(saved.pathway)
+        ? saved.pathway
+        : PROFILE_CHECK_PATHWAY_LABELS[pathway]
+      : null,
     answers,
     germanGrade: typeof saved.german_grade === 'string' ? saved.german_grade : null,
   };

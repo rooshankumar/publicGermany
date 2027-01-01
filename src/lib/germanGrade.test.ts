@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  calculateDirectBachelorGermanGrade,
   calculateModifiedBavarianGrade,
   calculateWeightedGermanGrade,
   formatGermanGradeEstimate,
@@ -27,6 +28,11 @@ describe('Modified Bavarian German grade conversion', () => {
     const firstYearGrade = calculateModifiedBavarianGrade('7.8/10', '5 CGPA');
     assert.equal(calculateWeightedGermanGrade(twelfthGrade, firstYearGrade), 2);
     assert.equal(calculateWeightedGermanGrade(twelfthGrade, null), null);
+  });
+
+  it('calculates the direct Bachelor estimate and requires both grades', () => {
+    assert.equal(calculateDirectBachelorGermanGrade('70%', '40%', '6.0/10', '5 CGPA'), 2.9);
+    assert.equal(calculateDirectBachelorGermanGrade('70%', '40%', '', '5 CGPA'), null);
   });
 
   it('does not calculate when the score or grading scale is invalid', () => {

@@ -51,4 +51,24 @@ describe('Profile Check tracks', () => {
     assert.equal(bachelors.pathwayLabel, "Direct Bachelor's");
     assert.equal(bachelors.answers.find(({ prompt }) => prompt.includes('12th marks'))?.answer, '84%');
   });
+
+  it('reads profile-check submissions saved with response rows', () => {
+    const saved = readSavedProfileCheckDetails({
+      track: "Bachelor's / Studienkolleg",
+      pathway: 'Direct Bachelor’s',
+      responses: [
+        { label: '12th marks', answer: '84%' },
+        { label: 'IELTS', answer: 'Not required' },
+      ],
+      german_grade: 'German GPA estimate: 2.4',
+    });
+
+    assert.equal(saved.trackLabel, "Bachelor's / Studienkolleg");
+    assert.equal(saved.pathwayLabel, 'Direct Bachelor’s');
+    assert.deepEqual(saved.answers, [
+      { prompt: '12th marks', answer: '84%' },
+      { prompt: 'IELTS', answer: 'Not required' },
+    ]);
+    assert.equal(saved.germanGrade, 'German GPA estimate: 2.4');
+  });
 });

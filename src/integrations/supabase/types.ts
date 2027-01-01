@@ -309,8 +309,6 @@ export type Database = {
       contact_submissions: {
         Row: {
           created_at: string
-          admin_notes: string | null
-          call_outcome: string | null
           duplicate_key: string | null
           email: string
           id: string
@@ -323,17 +321,15 @@ export type Database = {
           referral_name: string | null
           status: string
           subject: string
+          updated_at: string
           utm_campaign: string | null
           utm_medium: string | null
           utm_source: string | null
-          updated_at: string
           whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          admin_notes?: string | null
-          call_outcome?: string | null
           duplicate_key?: string | null
           email: string
           id?: string
@@ -346,16 +342,14 @@ export type Database = {
           referral_name?: string | null
           status?: string
           subject: string
+          updated_at?: string
           utm_campaign?: string | null
           utm_medium?: string | null
           utm_source?: string | null
-          updated_at?: string
           whatsapp?: string | null
         }
         Update: {
           created_at?: string
-          admin_notes?: string | null
-          call_outcome?: string | null
           duplicate_key?: string | null
           email?: string
           id?: string
@@ -368,10 +362,10 @@ export type Database = {
           referral_name?: string | null
           status?: string
           subject?: string
+          updated_at?: string
           utm_campaign?: string | null
           utm_medium?: string | null
           utm_source?: string | null
-          updated_at?: string
           whatsapp?: string | null
         }
         Relationships: []

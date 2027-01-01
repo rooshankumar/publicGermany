@@ -190,7 +190,13 @@ function APSRequiredDocuments({ activeCategory, requiredDocuments, additionalDoc
       requiredList.forEach(doc => { docMap[doc.key] = null; });
       if (data && data.length > 0) {
         data.forEach((doc) => {
-          if (doc.category in docMap) docMap[doc.category] = doc;
+          if (doc.category in docMap) {
+            const status: DocumentMeta['status'] =
+              doc.status === 'approved' || doc.status === 'rejected' || doc.status === 'pending'
+                ? doc.status
+                : 'pending';
+            docMap[doc.category] = { ...doc, status };
+          }
         });
       }
       setDocs(docMap);
