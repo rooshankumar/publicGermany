@@ -20,6 +20,30 @@ describe('Profile Check tracks', () => {
     }
   });
 
+  it('keeps grade and passing-grade questions in the requested track order', () => {
+    const mastersKeys = getProfileCheckQuestions('masters', 'studienkolleg').map(({ key }) => key);
+    const studienkollegKeys = getProfileCheckQuestions('bachelors', 'studienkolleg').map(({ key }) => key);
+    const directBachelorsKeys = getProfileCheckQuestions('bachelors', 'direct-bachelors').map(({ key }) => key);
+
+    assert.deepEqual(mastersKeys.slice(1, 5), [
+      'degree_grade',
+      'minimum_passing_grade',
+      'degree_duration',
+      'degree_credits',
+    ]);
+    assert.deepEqual(studienkollegKeys.slice(1, 3), [
+      'twelfth_marks',
+      'twelfth_minimum_passing_mark',
+    ]);
+    assert.deepEqual(directBachelorsKeys.slice(1, 6), [
+      'twelfth_marks',
+      'twelfth_minimum_passing_mark',
+      'first_year_degree_university',
+      'first_year_grade',
+      'first_year_minimum_passing_grade',
+    ]);
+  });
+
   it('offers Not required for Bachelor IELTS while keeping the Masters choices unchanged', () => {
     const bachelorsIelts = getProfileCheckQuestions('bachelors', 'studienkolleg')
       .find(({ key }) => key === 'ielts');
@@ -49,7 +73,7 @@ describe('Profile Check tracks', () => {
     });
     assert.equal(bachelors.trackLabel, "Bachelor's / Studienkolleg");
     assert.equal(bachelors.pathwayLabel, "Direct Bachelor's");
-    assert.equal(bachelors.answers.find(({ prompt }) => prompt.includes('12th marks'))?.answer, '84%');
+    assert.equal(bachelors.answers.find(({ prompt }) => prompt.includes('12th percentage'))?.answer, '84%');
   });
 
   it('reads profile-check submissions saved with response rows', () => {

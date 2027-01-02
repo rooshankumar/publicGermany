@@ -26,8 +26,6 @@ const GERMAN_LEVEL_OPTIONS = ['None', 'A1', 'A2', 'B1', 'B2'];
 const APS_OPTIONS = ['Yes', 'No', 'Applied'];
 const WORK_EXPERIENCE_OPTIONS = ['Fresher', '1 year', '2+ years'];
 const INTAKE_OPTIONS = ['Summer 2027', 'Winter 2027', 'Summer 2028', 'Winter 2028'];
-const PASSING_GRADE_OPTIONS = ['4 CGPA', '5 CGPA', '40%', '50%'];
-
 const MASTERS_QUESTIONS: ProfileCheckQuestion[] = [
   {
     key: 'degree_university',
@@ -36,8 +34,11 @@ const MASTERS_QUESTIONS: ProfileCheckQuestion[] = [
   },
   {
     key: 'degree_grade',
-    prompt: 'CGPA/percentage and maximum scale',
-    example: '6.18/10, 78%, or 3.2/4',
+    prompt: "Bachelor's grade",
+  },
+  {
+    key: 'minimum_passing_grade',
+    prompt: 'Minimum passing grade on that same scale',
   },
   {
     key: 'degree_duration',
@@ -48,11 +49,6 @@ const MASTERS_QUESTIONS: ProfileCheckQuestion[] = [
     key: 'degree_credits',
     prompt: 'Total credits in your degree',
     example: '160 credits',
-  },
-  {
-    key: 'minimum_passing_grade',
-    prompt: 'Minimum passing grade on that same scale',
-    options: PASSING_GRADE_OPTIONS,
   },
   {
     key: 'ielts',
@@ -119,13 +115,11 @@ const STUDIENKOLLEG_QUESTIONS: ProfileCheckQuestion[] = [
   },
   {
     key: 'twelfth_marks',
-    prompt: '12th marks or percentage out of 100',
-    example: '84%',
+    prompt: '12th percentage (%)',
   },
   {
     key: 'twelfth_minimum_passing_mark',
     prompt: 'Minimum passing mark in 12th',
-    options: ['33%', '35%', '40%', '50%'],
   },
 ];
 
@@ -138,13 +132,11 @@ const DIRECT_BACHELORS_QUESTIONS: ProfileCheckQuestion[] = [
   },
   {
     key: 'first_year_grade',
-    prompt: "1st-year Bachelor's CGPA/percentage and maximum scale",
-    example: '7.8/10 or 75%',
+    prompt: "1st-year Bachelor's grade",
   },
   {
     key: 'first_year_minimum_passing_grade',
     prompt: 'Minimum passing grade on that same scale',
-    options: PASSING_GRADE_OPTIONS,
   },
 ];
 

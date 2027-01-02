@@ -52,6 +52,57 @@ export function calculateModifiedBavarianGrade(
   return Math.trunc((germanGrade + Number.EPSILON) * 10) / 10;
 }
 
+export function getModifiedBavarianGradeValidationError(
+  obtainedAnswer: string,
+  maxAnswer: string,
+  passingGradeAnswer: string,
+): string | null {
+  const obtained = obtainedAnswer.trim() ? Number(obtainedAnswer) : null;
+  const max = maxAnswer.trim() ? Number(maxAnswer) : null;
+  const passingGrade = passingGradeAnswer.trim() ? Number(passingGradeAnswer) : null;
+
+  if (max !== null && (!Number.isFinite(max) || max <= 0)) {
+    return 'Maximum scale must be greater than 0.';
+  }
+  if (obtained !== null && (!Number.isFinite(obtained) || obtained < 0)) {
+    return 'Obtained grade must be 0 or higher.';
+  }
+  if (passingGrade !== null && (!Number.isFinite(passingGrade) || passingGrade < 0)) {
+    return 'Minimum passing grade must be 0 or higher.';
+  }
+  if (obtained !== null && max !== null && obtained > max) {
+    return 'Obtained grade cannot exceed the maximum scale.';
+  }
+  if (passingGrade !== null && max !== null && passingGrade >= max) {
+    return 'Minimum passing grade must be below the maximum scale.';
+  }
+  if (obtained !== null && passingGrade !== null && obtained < passingGrade) {
+    return 'Obtained grade must be at least the minimum passing grade.';
+  }
+  return null;
+}
+
+export function calculateModifiedBavarianGradeOnScale(
+  obtainedAnswer: string,
+  maxAnswer: string,
+  passingGradeAnswer: string,
+): number | null {
+  if (
+    !obtainedAnswer.trim()
+    || !maxAnswer.trim()
+    || !passingGradeAnswer.trim()
+    || getModifiedBavarianGradeValidationError(obtainedAnswer, maxAnswer, passingGradeAnswer)
+  ) {
+    return null;
+  }
+
+  const obtained = Number(obtainedAnswer);
+  const max = Number(maxAnswer);
+  const passingGrade = Number(passingGradeAnswer);
+  const germanGrade = 1 + (3 * (max - obtained)) / (max - passingGrade);
+  return Math.trunc((germanGrade + Number.EPSILON) * 10) / 10;
+}
+
 export function calculateDirectBachelorGermanGrade(
   class12GradeAnswer: string,
   class12PassingGradeAnswer: string,

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, Target, Plane, FileText, MessagesSquare, Luggage, Menu, X } from 'lucide-react';
 import FlowerThemeToggle from '@/components/FlowerThemeToggle';
 import SocialLinks from '@/components/SocialLinks';
+import GoogleProfileCard from '@/components/GoogleProfileCard';
 import {
   ADMISSION_DEFINITION,
   PAY_AFTER_ADMISSION_PATH_A_RULE,
@@ -722,6 +723,11 @@ const Index: React.FC = () => {
         <Hero />
         <Features />
         <Testimonials />
+        <section className="py-8 sm:py-10">
+          <div className="mx-auto max-w-[1080px] px-6">
+            <GoogleProfileCard />
+          </div>
+        </section>
         <Process />
         <PartnerServices />
         <Pricing />

@@ -3,11 +3,29 @@ import { describe, it } from 'node:test';
 import {
   calculateDirectBachelorGermanGrade,
   calculateModifiedBavarianGrade,
+  calculateModifiedBavarianGradeOnScale,
   calculateWeightedGermanGrade,
   formatGermanGradeEstimate,
+  getModifiedBavarianGradeValidationError,
 } from './germanGrade';
 
 describe('Modified Bavarian German grade conversion', () => {
+  it('calculates obtained and passing grades on the same explicit scale', () => {
+    assert.equal(calculateModifiedBavarianGradeOnScale('7.6', '10', '4'), 2.2);
+    assert.equal(calculateModifiedBavarianGradeOnScale('74', '100', '35'), 2.2);
+    assert.equal(calculateModifiedBavarianGradeOnScale('3.2', '4', '2'), 2.2);
+  });
+
+  it('rejects invalid same-scale grade values', () => {
+    assert.equal(calculateModifiedBavarianGradeOnScale('7', '10', '8'), null);
+    assert.equal(calculateModifiedBavarianGradeOnScale('11', '10', '4'), null);
+    assert.equal(calculateModifiedBavarianGradeOnScale('8', '10', '10'), null);
+    assert.equal(
+      getModifiedBavarianGradeValidationError('7', '10', '8'),
+      'Obtained grade must be at least the minimum passing grade.',
+    );
+  });
+
   it('converts a CGPA on a 10-point scale using the entered pass grade', () => {
     assert.equal(calculateModifiedBavarianGrade('6.18', '5.0'), 3.2);
   });

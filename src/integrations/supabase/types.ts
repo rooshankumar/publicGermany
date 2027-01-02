@@ -2380,6 +2380,10 @@ export type Database = {
       }
     }
     Functions: {
+      submit_profile_check: {
+        Args: { p_submission: Json }
+        Returns: string
+      }
       admin_get_user_documents: {
         Args: { p_user_id: string }
         Returns: {

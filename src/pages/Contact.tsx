@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { ContactForm } from '@/components/ContactForm';
+import GoogleProfileCard from '@/components/GoogleProfileCard';
 import { useEffect } from 'react';
 import SocialLinks from '@/components/SocialLinks';
 import PublicHeader from '@/components/PublicHeader';
@@ -26,7 +27,8 @@ const Contact: React.FC = () => {
           </p>
           <div className="mt-5 rounded-[24px] bg-pg-bg2 p-4 text-sm text-pg-label2">
             <p className="font-semibold text-pg-label">Counselling hours</p>
-            <p className="mt-1">Monday–Saturday, 10:00 AM–7:00 PM IST</p>
+            <p className="mt-1">Monday–Saturday, 10:00 AM–8:00 PM IST</p>
+            <p className="mt-1">Sunday closed.</p>
             <p className="mt-2">Reply within 24 hours.</p>
           </div>
           <Link
@@ -36,7 +38,14 @@ const Contact: React.FC = () => {
             Start free profile check
           </Link>
 
+          <div className="mt-5">
+            <GoogleProfileCard />
+          </div>
+
           <div className="mt-6 flex flex-col items-start gap-3 text-sm">
+            <a href="tel:+917320867522" className="inline-flex items-center gap-2 text-primary hover:underline">
+              <Phone className="h-4 w-4" />+91 7320867522
+            </a>
             <a href="mailto:publicgermany@outlook.com" className="inline-flex items-center gap-2 text-primary hover:underline">
               <Mail className="h-4 w-4" />publicgermany@outlook.com
             </a>

@@ -12,6 +12,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import { GradeInput } from '@/components/GradeInput';
+import {
+  createGradeInputValue,
+  formatGradeValue,
+  type GradeInputValue,
+} from '@/lib/gradeInput';
 import { useToast } from '@/hooks/use-toast';
 import { getLeadAttribution } from '@/lib/leadCapture';
 import {
@@ -31,8 +37,9 @@ import {
   type ProfileCheckTrack,
 } from '@/lib/profileCheckTracks';
 import {
-  calculateModifiedBavarianGrade,
+  calculateModifiedBavarianGradeOnScale,
   calculateWeightedGermanGrade,
+  getModifiedBavarianGradeValidationError,
 } from '@/lib/germanGrade';
 
 const ACADEMIC_ANSWER_KEYS = new Set([
@@ -48,6 +55,14 @@ const ACADEMIC_ANSWER_KEYS = new Set([
   'first_year_grade',
   'first_year_minimum_passing_grade',
 ]);
+const GRADE_ANSWER_KEYS = new Set([
+  'degree_grade',
+  'minimum_passing_grade',
+  'twelfth_marks',
+  'twelfth_minimum_passing_mark',
+  'first_year_grade',
+  'first_year_minimum_passing_grade',
+]);
 
 export default function ProfileCheckForm() {
   const [track, setTrack] = useState<ProfileCheckTrack>('masters');
@@ -58,6 +73,9 @@ export default function ProfileCheckForm() {
   const [answers, setAnswers] = useState<Record<string, string>>(
     () => makeEmptyAnswers('masters', 'studienkolleg'),
   );
+  const [mastersGradeInput, setMastersGradeInput] = useState(() => createGradeInputValue('flexibleScale'));
+  const [twelfthGradeInput, setTwelfthGradeInput] = useState(() => createGradeInputValue('percentageOnly'));
+  const [firstYearGradeInput, setFirstYearGradeInput] = useState(() => createGradeInputValue('flexibleScale'));
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -66,21 +84,23 @@ export default function ProfileCheckForm() {
   const questions = getProfileCheckQuestions(track, pathway);
   const fullWhatsappNumber = formatInternationalPhoneNumber(callingCode, whatsapp);
   const validWhatsapp = isValidInternationalPhoneNumber(callingCode, whatsapp);
-  const answeredCount = questions.filter(({ key }) => answers[key]?.trim()).length;
-  const progress = Math.round((answeredCount / questions.length) * 100);
-  const showSubmitRequirements = answeredCount === questions.length && (!consent || !validWhatsapp);
-  const mastersGrade = calculateModifiedBavarianGrade(
-    answers.degree_grade || '',
-    answers.minimum_passing_grade || '',
+  const mastersGrade = calculateModifiedBavarianGradeOnScale(
+    mastersGradeInput.obtained,
+    mastersGradeInput.max,
+    mastersGradeInput.minPass,
   );
-  const twelfthGrade = calculateModifiedBavarianGrade(
-    answers.twelfth_marks || '',
-    answers.twelfth_minimum_passing_mark || '',
+  const twelfthGrade = calculateModifiedBavarianGradeOnScale(
+    twelfthGradeInput.obtained,
+    twelfthGradeInput.max,
+    twelfthGradeInput.minPass,
   );
-  const firstYearGrade = calculateModifiedBavarianGrade(
-    answers.first_year_grade || '',
-    answers.first_year_minimum_passing_grade || '',
-  );
+  const firstYearGrade = firstYearGradeInput.pending
+    ? null
+    : calculateModifiedBavarianGradeOnScale(
+        firstYearGradeInput.obtained,
+        firstYearGradeInput.max,
+        firstYearGradeInput.minPass,
+      );
   const weightedBachelorsGrade = track === 'bachelors' && pathway === 'direct-bachelors'
     ? calculateWeightedGermanGrade(twelfthGrade, firstYearGrade)
     : null;
@@ -89,16 +109,63 @@ export default function ProfileCheckForm() {
     ? `German GPA estimate: ${gradeValue(mastersGrade)}`
     : pathway === 'studienkolleg'
       ? `12th German GPA estimate: ${gradeValue(twelfthGrade)}`
-      : [
-          `12th: ${gradeValue(twelfthGrade)}`,
-          `1st year: ${gradeValue(firstYearGrade)}`,
-          `50/50 estimate: ${gradeValue(weightedBachelorsGrade)}`,
-        ].join(' · ');
+      : firstYearGradeInput.pending
+        ? `12th: ${gradeValue(twelfthGrade)} · 1st year: Pending`
+        : [
+            `12th: ${gradeValue(twelfthGrade)}`,
+            `1st year: ${gradeValue(firstYearGrade)}`,
+            `50/50 estimate: ${gradeValue(weightedBachelorsGrade)}`,
+          ].join(' · ');
   const germanGradeMessage = track === 'masters'
     ? gradeValue(mastersGrade)
     : pathway === 'studienkolleg'
       ? `12th: ${gradeValue(twelfthGrade)}`
-      : `12th: ${gradeValue(twelfthGrade)}; 1st year: ${gradeValue(firstYearGrade)}; 50/50 estimate: ${gradeValue(weightedBachelorsGrade)}`;
+      : firstYearGradeInput.pending
+        ? `12th: ${gradeValue(twelfthGrade)}; 1st year: Pending`
+        : `12th: ${gradeValue(twelfthGrade)}; 1st year: ${gradeValue(firstYearGrade)}; 50/50 estimate: ${gradeValue(weightedBachelorsGrade)}`;
+  const mastersGradeError = getModifiedBavarianGradeValidationError(
+    mastersGradeInput.obtained,
+    mastersGradeInput.max,
+    mastersGradeInput.minPass,
+  );
+  const twelfthGradeError = getModifiedBavarianGradeValidationError(
+    twelfthGradeInput.obtained,
+    twelfthGradeInput.max,
+    twelfthGradeInput.minPass,
+  );
+  const firstYearGradeError = firstYearGradeInput.pending
+    ? null
+    : getModifiedBavarianGradeValidationError(
+        firstYearGradeInput.obtained,
+        firstYearGradeInput.max,
+        firstYearGradeInput.minPass,
+      );
+  const gradesValid = track === 'masters'
+    ? mastersGrade !== null
+    : twelfthGrade !== null
+      && (pathway !== 'direct-bachelors' || firstYearGradeInput.pending || firstYearGrade !== null);
+  const completedGradeKeys = new Set<string>();
+  if (track === 'masters' && mastersGrade !== null) {
+    completedGradeKeys.add('degree_grade');
+    completedGradeKeys.add('minimum_passing_grade');
+  }
+  if (track === 'bachelors' && twelfthGrade !== null) {
+    completedGradeKeys.add('twelfth_marks');
+    completedGradeKeys.add('twelfth_minimum_passing_mark');
+  }
+  if (
+    track === 'bachelors'
+    && pathway === 'direct-bachelors'
+    && (firstYearGradeInput.pending || firstYearGrade !== null)
+  ) {
+    completedGradeKeys.add('first_year_grade');
+    completedGradeKeys.add('first_year_minimum_passing_grade');
+  }
+  const answeredCount = questions.filter(({ key }) => (
+    completedGradeKeys.has(key) || (!GRADE_ANSWER_KEYS.has(key) && answers[key]?.trim())
+  )).length;
+  const progress = Math.round((answeredCount / questions.length) * 100);
+  const showSubmitRequirements = answeredCount === questions.length && (!consent || !validWhatsapp);
   const answerText = (key: string) => answers[key]?.trim() || 'Not provided';
   const formatAnswer = (key: string, prompt: string) => `*${prompt}:* ${answerText(key)}`;
   const academicAnswers = questions.filter(({ key }) => ACADEMIC_ANSWER_KEYS.has(key));
@@ -127,13 +194,53 @@ export default function ProfileCheckForm() {
     if (nextTrack === track) return;
     setTrack(nextTrack);
     setAnswers(makeEmptyAnswers(nextTrack, pathway));
+    setMastersGradeInput(createGradeInputValue('flexibleScale'));
+    setTwelfthGradeInput(createGradeInputValue('percentageOnly'));
+    setFirstYearGradeInput(createGradeInputValue('flexibleScale'));
   };
 
   const changePathway = (nextPathway: ProfileCheckPathway) => {
     if (nextPathway === pathway) return;
     setPathway(nextPathway);
     setAnswers(makeEmptyAnswers(track, nextPathway));
+    setMastersGradeInput(createGradeInputValue('flexibleScale'));
+    setTwelfthGradeInput(createGradeInputValue('percentageOnly'));
+    setFirstYearGradeInput(createGradeInputValue('flexibleScale'));
   };
+
+  const updateGradeInput = (
+    value: GradeInputValue,
+    setGradeInput: (nextValue: GradeInputValue) => void,
+    obtainedKey: string,
+    passingKey: string,
+  ) => {
+    setGradeInput(value);
+    setAnswers((current) => ({
+      ...current,
+      [obtainedKey]: formatGradeValue(value, 'obtained'),
+      [passingKey]: formatGradeValue(value, 'minPass'),
+    }));
+  };
+
+  const gradeEstimateBadge = (text: string) => (
+    <div className="flex items-center justify-between gap-3 rounded-lg bg-pg-bg2 p-3 text-sm text-pg-label2" aria-live="polite">
+      <p>{text}</p>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label="How the German GPA estimate is calculated"
+            className="shrink-0 rounded-full p-1 text-pg-label2 hover:bg-pg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Info className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-[280px] text-xs">
+          Estimate calculated with the Modified Bavarian Formula. Direct Bachelor's uses the 12th and 1st-year estimates as an equal 50/50 average.
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  );
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -141,51 +248,40 @@ export default function ProfileCheckForm() {
       questions.some(({ key }) => !answers[key]?.trim())
       || !validWhatsapp
       || !consent
+      || !gradesValid
     ) return;
     const duplicateDigits = callingCode === DEFAULT_CALLING_CODE ? whatsapp : fullWhatsappNumber.replace(/\D/g, '');
     const duplicateKey = `profile-check:${duplicateDigits}`;
-    const lastSubmitted = Number(localStorage.getItem(duplicateKey) || '0');
-    if (Date.now() - lastSubmitted < 30 * 60 * 1000) {
-      toast({
-        title: 'Profile check already submitted',
-        description: 'Please wait 30 minutes before submitting again.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
     setSaving(true);
     const whatsappTab = window.open('about:blank', '_blank');
     if (whatsappTab) whatsappTab.opener = null;
     const attribution = getLeadAttribution();
-    const { error } = await supabase.from('contact_submissions').insert([{
-      name: 'Free profile check',
-      email: email.trim() || 'profile-check@publicgermany.local',
-      inquiry_type: 'free_profile_check',
-      subject: 'Free profile check',
-      message: whatsappMessage,
-      whatsapp: fullWhatsappNumber,
-      status: 'New',
-      duplicate_key: duplicateKey,
-      next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      profile_check_answers: {
-        track,
-        ...(track === 'bachelors' ? { pathway } : {}),
-        answers: Object.fromEntries(
-          questions.map(({ key }) => [key, answers[key].trim()]),
-        ),
-        german_grade: germanGrade,
+    const { error } = await supabase.rpc('submit_profile_check', {
+      p_submission: {
+        email: email.trim() || 'profile-check@publicgermany.local',
+        inquiry_type: 'free_profile_check',
+        message: whatsappMessage,
+        whatsapp: fullWhatsappNumber,
+        duplicate_key: duplicateKey,
+        next_followup_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        profile_check_answers: {
+          track,
+          ...(track === 'bachelors' ? { pathway } : {}),
+          answers: Object.fromEntries(
+            questions.map(({ key }) => [key, answers[key].trim()]),
+          ),
+          german_grade: germanGrade,
+        },
+        ...attribution,
       },
-      ...attribution,
-    }]);
+    });
     setSaving(false);
     if (error) {
       whatsappTab?.close();
-      if (error.code === '23505') {
-        localStorage.setItem(duplicateKey, Date.now().toString());
+      if (error.message.includes('different contact details')) {
         toast({
-          title: 'Profile check already submitted',
-          description: 'We already have a profile check for this WhatsApp number.',
+          title: 'Contact details do not match',
+          description: 'To update your saved profile check, use the same WhatsApp number and email as before.',
           variant: 'destructive',
         });
         return;
@@ -193,7 +289,6 @@ export default function ProfileCheckForm() {
       toast({ title: 'Could not save the profile check', description: 'Please continue with WhatsApp instead.', variant: 'destructive' });
       return;
     }
-    localStorage.setItem(duplicateKey, Date.now().toString());
     setSubmitted(true);
     const hasWhatsAppTab = Boolean(whatsappTab && !whatsappTab.closed);
     setWhatsappOpened(hasWhatsAppTab);
@@ -205,7 +300,7 @@ export default function ProfileCheckForm() {
       <div className="rounded-[44px] bg-pg-bg2 p-6 sm:p-8">
         <h2 className="text-2xl font-bold">Your next step.</h2>
         <p className="mt-3 text-pg-label2">
-          Your profile check is saved on our website. {whatsappOpened ? 'WhatsApp opened in a new tab; review and send your answers there.' : 'Open WhatsApp to send your answers.'}
+          Your profile check is saved or updated on our website. {whatsappOpened ? 'WhatsApp opened in a new tab; review and send your answers there.' : 'Open WhatsApp to send your answers.'}
         </p>
         <p className="mt-3 text-sm text-pg-label2">To join our WhatsApp group, tap the invite below and confirm Join in WhatsApp. Group membership requires your confirmation.</p>
         <p className="mt-4 text-sm text-pg-label2">Reply within 24 hours.</p>
@@ -320,72 +415,133 @@ export default function ProfileCheckForm() {
         </label>
       </div>
 
-      {questions.map(({ key, prompt, example, options, multiline }, index) => (
-        <div key={key} className="space-y-2">
-          {options ? (
-            <p id={`profile-check-label-${key}`} className="text-sm font-medium text-pg-label">
-              {index + 1}. {prompt} *
-            </p>
-          ) : (
-            <label htmlFor={`profile-check-${key}`} className="block text-sm font-medium text-pg-label">
-              {index + 1}. {prompt} *
-            </label>
-          )}
-          {example && <p className="text-xs italic text-pg-label2">Example: {example}</p>}
-          {options ? (
-            <div role="group" aria-labelledby={`profile-check-label-${key}`} className="flex flex-wrap gap-2">
-              {options.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={answers[key] === option}
-                  className={`rounded-full border px-3 py-2 text-sm transition-colors ${
-                    answers[key] === option
-                      ? 'border-[#FF6A00] bg-[#FF6A00] text-white'
-                      : 'border-pg-sep bg-pg-bg2 text-pg-label2 hover:border-[#FF6A00]'
-                  }`}
-                  onClick={() => setAnswers((current) => ({ ...current, [key]: option }))}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          ) : multiline ? (
-            <Textarea
-              id={`profile-check-${key}`}
-              rows={2}
-              required
-              value={answers[key] || ''}
-              onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
-            />
-          ) : (
-            <Input
-              id={`profile-check-${key}`}
-              required
-              value={answers[key] || ''}
-              onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
-            />
-          )}
-        </div>
-      ))}
+      {questions.map(({ key, prompt, example, options, multiline }, index) => {
+        const gradeQuestion = key === 'degree_grade'
+          || key === 'minimum_passing_grade'
+          || key === 'twelfth_marks'
+          || key === 'twelfth_minimum_passing_mark'
+          || key === 'first_year_grade'
+          || key === 'first_year_minimum_passing_grade';
+        const questionLabel = (
+          <p
+            id={`profile-check-label-${key}`}
+            className="text-sm font-medium text-pg-label"
+          >
+            {index + 1}. {prompt} *
+          </p>
+        );
 
-      <div className="flex items-center justify-between gap-3 rounded-lg bg-pg-bg2 p-3 text-sm text-pg-label2" aria-live="polite">
-        <p>{germanGrade}</p>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label="How the German GPA estimate is calculated"
-              className="shrink-0 rounded-full p-1 text-pg-label2 hover:bg-pg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Info className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-[280px] text-xs">
-            Estimate calculated with the Modified Bavarian Formula. Direct Bachelor's uses the 12th and 1st-year estimates as an equal 50/50 average.
-          </TooltipContent>
-        </Tooltip>
-      </div>
+        return (
+          <div key={key} className="space-y-2">
+            {options || gradeQuestion ? questionLabel : (
+              <label htmlFor={`profile-check-${key}`} className="block text-sm font-medium text-pg-label">
+                {index + 1}. {prompt} *
+              </label>
+            )}
+            {example && <p className="text-xs italic text-pg-label2">Example: {example}</p>}
+            {key === 'degree_grade' && (
+              <GradeInput
+                mode="flexibleScale"
+                value={mastersGradeInput}
+                onChange={(value) => updateGradeInput(value, setMastersGradeInput, 'degree_grade', 'minimum_passing_grade')}
+                gradeLabel={prompt}
+              />
+            )}
+            {key === 'minimum_passing_grade' && (
+              <>
+                <GradeInput
+                  mode="flexibleScale"
+                  value={mastersGradeInput}
+                  onChange={(value) => updateGradeInput(value, setMastersGradeInput, 'degree_grade', 'minimum_passing_grade')}
+                  gradeLabel="Bachelor's grade"
+                  section="minimumPass"
+                  validationError={mastersGradeError}
+                />
+                {track === 'masters' && mastersGrade !== null && gradeEstimateBadge(germanGrade)}
+              </>
+            )}
+            {key === 'twelfth_marks' && (
+              <GradeInput
+                mode="percentageOnly"
+                value={twelfthGradeInput}
+                onChange={(value) => updateGradeInput(value, setTwelfthGradeInput, 'twelfth_marks', 'twelfth_minimum_passing_mark')}
+                gradeLabel={prompt}
+              />
+            )}
+            {key === 'twelfth_minimum_passing_mark' && (
+              <>
+                <GradeInput
+                  mode="percentageOnly"
+                  value={twelfthGradeInput}
+                  onChange={(value) => updateGradeInput(value, setTwelfthGradeInput, 'twelfth_marks', 'twelfth_minimum_passing_mark')}
+                  gradeLabel="12th percentage (%)"
+                  section="minimumPass"
+                  validationError={twelfthGradeError}
+                />
+                {twelfthGrade !== null && gradeEstimateBadge(germanGrade)}
+              </>
+            )}
+            {key === 'first_year_grade' && (
+              <GradeInput
+                mode="flexibleScale"
+                value={firstYearGradeInput}
+                onChange={(value) => updateGradeInput(value, setFirstYearGradeInput, 'first_year_grade', 'first_year_minimum_passing_grade')}
+                gradeLabel={prompt}
+                allowPending
+              />
+            )}
+            {key === 'first_year_minimum_passing_grade' && (
+              <>
+                <GradeInput
+                  mode="flexibleScale"
+                  value={firstYearGradeInput}
+                  onChange={(value) => updateGradeInput(value, setFirstYearGradeInput, 'first_year_grade', 'first_year_minimum_passing_grade')}
+                  gradeLabel="1st-year Bachelor's grade"
+                  section="minimumPass"
+                  allowPending
+                  validationError={firstYearGradeError}
+                />
+                {twelfthGrade !== null && (firstYearGradeInput.pending || firstYearGrade !== null)
+                  && gradeEstimateBadge(germanGrade)}
+              </>
+            )}
+            {!gradeQuestion && (options ? (
+              <div role="group" aria-labelledby={`profile-check-label-${key}`} className="flex flex-wrap gap-2">
+                {options.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={answers[key] === option}
+                    className={`rounded-full border px-3 py-2 text-sm transition-colors ${
+                      answers[key] === option
+                        ? 'border-[#FF6A00] bg-[#FF6A00] text-white'
+                        : 'border-pg-sep bg-pg-bg2 text-pg-label2 hover:border-[#FF6A00]'
+                    }`}
+                    onClick={() => setAnswers((current) => ({ ...current, [key]: option }))}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            ) : multiline ? (
+              <Textarea
+                id={`profile-check-${key}`}
+                rows={2}
+                required
+                value={answers[key] || ''}
+                onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
+              />
+            ) : (
+              <Input
+                id={`profile-check-${key}`}
+                required
+                value={answers[key] || ''}
+                onChange={(event) => setAnswers((current) => ({ ...current, [key]: event.target.value }))}
+              />
+            ))}
+          </div>
+        );
+      })}
       <p className="text-sm text-pg-label2">
         If you provide wrong or dummy WhatsApp or email details, please don't expect a reply from our side. Thank you.
       </p>
@@ -400,7 +556,7 @@ export default function ProfileCheckForm() {
       </label>
       <Button
         type="submit"
-        disabled={saving || !consent || !validWhatsapp || answeredCount !== questions.length}
+        disabled={saving || !consent || !validWhatsapp || !gradesValid || answeredCount !== questions.length}
         aria-describedby={showSubmitRequirements ? 'profile-check-submit-help' : undefined}
         className="w-full bg-[#FF6A00] hover:bg-[#D95500]"
       >
