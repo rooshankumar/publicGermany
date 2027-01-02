@@ -1890,6 +1890,7 @@ export type Database = {
           rating: number
           review_text: string
           service_type: string | null
+          state: string | null
           university_name: string | null
           updated_at: string
           user_id: string
@@ -1904,6 +1905,7 @@ export type Database = {
           rating: number
           review_text: string
           service_type?: string | null
+          state?: string | null
           university_name?: string | null
           updated_at?: string
           user_id: string
@@ -1917,6 +1919,7 @@ export type Database = {
           rating?: number
           review_text?: string
           service_type?: string | null
+          state?: string | null
           university_name?: string | null
           updated_at?: string
           user_id?: string

@@ -17,6 +17,7 @@ export interface Database {
           rating: number
           review_text: string
           service_type: string | null
+          state: string | null
           university_name: string | null
           is_featured: boolean
           is_approved: boolean
@@ -30,6 +31,7 @@ export interface Database {
           rating: number
           review_text: string
           service_type?: string | null
+          state?: string | null
           university_name?: string | null
           is_featured?: boolean
           is_approved?: boolean
@@ -43,6 +45,7 @@ export interface Database {
           rating?: number
           review_text?: string
           service_type?: string | null
+          state?: string | null
           university_name?: string | null
           is_featured?: boolean
           is_approved?: boolean

@@ -26,6 +26,9 @@ const Privacy: React.FC = () => {
             <strong>Account and study information:</strong> Name, email address, profile and academic details, application and shortlist information, documents you upload, and service requests.
           </li>
           <li>
+            <strong>Reviews:</strong> Reviews may include optional university, outcome, and state details. A state is displayed with an approved public review only when you opt in.
+          </li>
+          <li>
             <strong>Messages and transactions:</strong> The details you submit through our contact form or send to us, plus payment amount, status, and reference information needed to administer a service. Do not send card details, passwords, or UPI PINs through messages.
           </li>
           <li>

@@ -3,10 +3,51 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Star, Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+
+const INDIAN_STATES_AND_UNION_TERRITORIES = [
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+  'Andaman and Nicobar Islands',
+  'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Jammu and Kashmir',
+  'Ladakh',
+  'Lakshadweep',
+  'Puducherry',
+] as const;
 
 interface ReviewFormProps {
   onSubmitSuccess?: () => void;
@@ -25,6 +66,8 @@ export function ReviewForm({
   const [review, setReview] = useState(initialReview);
   const [universityName, setUniversityName] = useState('');
   const [achievementNote, setAchievementNote] = useState('');
+  const [studentState, setStudentState] = useState('');
+  const [showStatePublicly, setShowStatePublicly] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -65,6 +108,7 @@ export function ReviewForm({
           service_type: serviceType,
           university_name: universityName.trim() || null,
           achievement_note: achievementNote.trim() || null,
+          state: showStatePublicly ? studentState.trim() || null : null,
           is_approved: false, // Needs admin approval
         },
       ]);
@@ -80,6 +124,8 @@ export function ReviewForm({
       setReview('');
       setUniversityName('');
       setAchievementNote('');
+      setStudentState('');
+      setShowStatePublicly(false);
       
       if (onSubmitSuccess) {
         onSubmitSuccess();
@@ -154,6 +200,42 @@ export function ReviewForm({
           className="mt-1"
           disabled={isSubmitting}
         />
+      </div>
+
+      <div>
+        <Label htmlFor="review-state">State (optional)</Label>
+        <Select
+          value={studentState || 'none'}
+          onValueChange={(value) => {
+            setStudentState(value === 'none' ? '' : value);
+            if (value === 'none') setShowStatePublicly(false);
+          }}
+          disabled={isSubmitting}
+        >
+          <SelectTrigger id="review-state" className="mt-1">
+            <SelectValue placeholder="Select your state or union territory" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Prefer not to share</SelectItem>
+            {INDIAN_STATES_AND_UNION_TERRITORIES.map((state) => (
+              <SelectItem key={state} value={state}>{state}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Only your state name is collected, not a residence address. It will be shown with your public review only if you opt in.
+        </p>
+        {studentState.trim() && (
+          <label className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
+            <Checkbox
+              checked={showStatePublicly}
+              onCheckedChange={(checked) => setShowStatePublicly(checked === true)}
+              disabled={isSubmitting}
+              aria-label="Agree to show my state with my public review"
+            />
+            <span>I agree to show my state with my public review.</span>
+          </label>
+        )}
       </div>
       
       <div className="flex justify-end">

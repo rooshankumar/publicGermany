@@ -4,6 +4,7 @@ import { ClipboardList, Target, Plane, FileText, MessagesSquare, Luggage, Menu, 
 import FlowerThemeToggle from '@/components/FlowerThemeToggle';
 import SocialLinks from '@/components/SocialLinks';
 import GoogleProfileCard from '@/components/GoogleProfileCard';
+import StudentUniversityWall from '@/components/StudentUniversityWall';
 import {
   ADMISSION_DEFINITION,
   PAY_AFTER_ADMISSION_PATH_A_RULE,
@@ -48,6 +49,7 @@ type LiveReview = {
   rating: number;
   review_text: string;
   achievement_note?: string | null;
+  state?: string | null;
   service_type: string | null;
   created_at: string;
   profiles?: {
@@ -63,7 +65,7 @@ const useLiveReviews = (limit = 8) => {
     (async () => {
       const { data } = await (supabase as any)
         .from('reviews')
-        .select('id, user_id, rating, review_text, university_name, achievement_note, service_type, created_at, profiles ( full_name, avatar_url )')
+        .select('id, user_id, rating, review_text, university_name, achievement_note, service_type, state, created_at, profiles ( full_name, avatar_url )')
         .eq('is_approved', true)
         .order('created_at', { ascending: false })
         .limit(limit);
@@ -262,6 +264,7 @@ const ReviewCard: React.FC<{ r: LiveReview }> = ({ r }) => {
           <div className="text-[11.5px] text-pg-label3">
             {university || (r.service_type && r.service_type !== 'general' ? r.service_type : 'Verified student review')}
           </div>
+          {r.state && <div className="text-[11.5px] text-pg-label3">State: {r.state}</div>}
           {r.achievement_note && <div className="text-[11.5px] text-pg-label3">{r.achievement_note}</div>}
         </div>
       </div>
@@ -723,6 +726,7 @@ const Index: React.FC = () => {
         <Hero />
         <Features />
         <Testimonials />
+        <StudentUniversityWall />
         <section className="py-8 sm:py-10">
           <div className="mx-auto max-w-[1080px] px-6">
             <GoogleProfileCard />

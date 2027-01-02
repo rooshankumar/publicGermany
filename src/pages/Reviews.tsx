@@ -26,7 +26,7 @@ export default function ReviewsPage() {
         setMyLoading(true);
         const { data, error } = await (supabase as any)
           .from('reviews')
-          .select(`id, user_id, rating, review_text, university_name, achievement_note, service_type, created_at, is_approved`)
+          .select(`id, user_id, rating, review_text, university_name, achievement_note, service_type, state, created_at, is_approved`)
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(20);
@@ -100,6 +100,7 @@ export default function ReviewsPage() {
                                       <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
                                     </div>
                                     {r.university_name && <p className="mt-2 text-xs font-medium text-primary">{r.university_name}</p>}
+                                    {r.state && <p className="mt-1 text-xs text-muted-foreground">State: {r.state}</p>}
                                     {r.achievement_note && <p className="mt-1 text-xs text-muted-foreground">{r.achievement_note}</p>}
                                     <p className="mt-2 text-sm text-foreground break-words">{r.review_text}</p>
                                     {r.service_type && (

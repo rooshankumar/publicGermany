@@ -16,6 +16,7 @@ type Review = {
   review_text: string;
   university_name: string | null;
   achievement_note: string | null;
+  state: string | null;
   service_type: string | null;
   is_approved: boolean;
   is_featured: boolean | null;
@@ -194,6 +195,7 @@ export default function AdminReviews() {
                   {r.service_type && <Badge variant="outline" className="text-[8px] px-1 py-0 capitalize">{r.service_type}</Badge>}
                 </div>
                 {r.university_name && <p className="text-[11px] font-medium text-primary">{r.university_name}</p>}
+                {r.state && <p className="text-[11px] text-muted-foreground">State: {r.state}</p>}
                 {r.achievement_note && <p className="text-[11px] text-muted-foreground">{r.achievement_note}</p>}
                 <div className={cn('text-[11px] break-words whitespace-pre-wrap', expanded[r.id] ? '' : 'max-h-16 overflow-hidden')}>
                   {r.review_text}
